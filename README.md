@@ -1,18 +1,10 @@
-# 问小诺 Android MVP + APP 测试工作台
+# 问小诺 Android MVP
 
-「问小诺」健康 App 的 Android 端 MVP 前端（uni-app x 蒸汽模式：`.uvue` 页面 + TS 逻辑 + UTS 插件边界），以及配套的 **APP 测试工作台**：在浏览器里模拟一台手机（设备边框 / 状态栏 / 触摸 / 拖拽滚动 / 键盘输入），既能手动交互测试，也能接入 LLM 自动点击测试。按 2026-12-16《问小诺多端 App 与海外市场布局建议》及配套《技术选型 v0.2》《设计文档 v0.2》《需求拆解 v0.2》落地，版本列车以 Android 先行；iOS / 鸿蒙共享同一份 `.uvue` + `core/` 代码，本期未构建。
+「问小诺」健康 App 的 Android 端 MVP 前端（uni-app x 蒸汽模式：`.uvue` 页面 + TS 逻辑 + UTS 插件边界）。按 2026-12-16《问小诺多端 App 与海外市场布局建议》及配套《技术选型 v0.2》《设计文档 v0.2》《需求拆解 v0.2》落地，版本列车以 Android 先行；iOS / 鸿蒙共享同一份 `.uvue` + `core/` 代码，本期未构建。
 
-> 预览壳与测试工作台只使用虚构演示数据，不连真实后端 / 模型；真机行为仍以 HBuilderX 真机为准。
+> 预览壳只使用虚构演示数据，不连真实后端 / 模型；真机行为仍以 HBuilderX 真机为准。
 
-## 快速开始（APP 测试工作台）
-
-```bash
-npm install
-export LLM_API_KEY=sk-...      # Windows PowerShell: $env:LLM_API_KEY="sk-..."
-npm run workbench              # 工作台默认 http://127.0.0.1:5190，自动弹出主窗口
-```
-
-Windows 也可双击仓库根目录的 `start-workbench.bat`（自动查找可用的 `node.exe`）。工作台会复用或拉起浏览器预览壳（5183），用 Playwright 打开主窗口，右侧填写测试目标即可让 LLM 自己看快照、点手机屏、出报告。完整说明（界面、动作协议、安全闸门、独立验收判定员、Dry-run、分段计时、自检、离线假模型）见 [workbench/README.md](workbench/README.md)。
+> **APP 测试工作台已解耦为独立仓库**：[WwwwwHM/app-test-workbench](https://github.com/WwwwwHM/app-test-workbench)。本仓库不再包含 `workbench/` 代码；接入问小诺的示例配置在新仓库的 `examples/xiaonuo/`（`WORKBENCH_CONFIG=examples/xiaonuo/workbench.config.json npm run workbench`，会自动拉起本仓库的预览壳 `npm run preview`）。
 
 ## 目录
 
@@ -35,8 +27,6 @@ xiaonuo-app/
 │  ├─ main.ts / vite.config.ts / preview.css / index.html
 │  ├─ smoke.mjs           Playwright 冒烟（28 步 + 39 张截图）
 │  └─ screenshots/        冒烟产物截图
-├─ workbench/             APP 测试工作台（模拟手机交互 + LLM 自动点击测试，见 workbench/README.md）
-├─ start-workbench.bat    Windows 一键启动工作台
 ├─ tools/validate-uvue.mjs  uni-app x 蒸汽模式静态门禁
 ├─ App.uvue / main.uts / pages.json / manifest.json
 ```
@@ -70,10 +60,9 @@ npm run check           # validate-uvue + tsc --noEmit + node:test（34 个用�
 npm run preview         # 浏览器预览壳：http://127.0.0.1:5183
 npm run verify:preview  # Playwright 冒烟：28 步全过并输出 preview/screenshots/*.png
 npm run build:preview   # 产出纯静态预览包到 preview/dist
-npm run workbench       # APP 测试工作台：模拟手机交互 + LLM 自动点击测试（详见 workbench/README.md）
 ```
 
-- Windows 一键启动：双击仓库根目录 `start-workbench.bat`，等价于 `npm run workbench`（首次需先 `npm install`）。
+- APP 测试工作台（模拟手机交互 + LLM 自动点击测试）已独立到 [WwwwwHM/app-test-workbench](https://github.com/WwwwwHM/app-test-workbench)，通过 `examples/xiaonuo/` 配置接入本仓库的预览壳（5183）。
 
 - 预览壳**只使用虚构演示数据**，不连接真实后端/模型；`mock/backend.ts` 按真实 `/v1` 契约实现（含把 NDJSON 非 ASCII 转义为 `\uXXXX`，与线上一致）。
 - `verify:preview` 自动探测本机 Chromium（`%LOCALAPPDATA%/ms-playwright/chromium-*/chrome-win64/chrome.exe`）、Chrome 或 Edge；也可用环境变量 `CHROME_PATH` 指定。
@@ -101,5 +90,5 @@ npm run workbench       # APP 测试工作台：模拟手机交互 + LLM 自动�
 
 - `xiaonuo-app`：`validate-uvue` 页面 17（16 页 + App.uvue）0 错误 1 警告（appid 为空）；`tsc --noEmit` 通过；`node:test` 34/34 通过。
 - 预览壳冒烟：28/28 步通过，39 张截图，0 页面异常 / 0 控制台错误（新增会话历史、清空=新对话、到期提醒收件箱送达且不重复、删除/清空确认）。
-- 测试工作台（2026-12-22）：`node --test workbench/lib/*.test.mjs` 11/11 通过；内置 5 个用例真模型全部通过；安全闸门拦截、独立验收判定驳回、Dry-run 预演、分段耗时、`/api/doctor` 自检均实测通过（离线假模型 `workbench/tools/fake-llm.mjs` 可确定性复现闸门与验收分支）。
+- 测试工作台已解耦为独立仓库 `app-test-workbench`（2026-12-23）：单元测试 11/11；内置 Demo App 真模型 `demo-create` 通过；问小诺示例配置（`examples/xiaonuo/`）真模型 `privacy-guest` 通过，安全闸门 / 独立验收判定 / Dry-run / 分段耗时 / 自检均实测通过。
 - 本轮未改后端；`Xiaonuo-main/backend` 上次基线（12-16）：`npm test` 848 项，847 pass / 1 skip / 0 fail。
