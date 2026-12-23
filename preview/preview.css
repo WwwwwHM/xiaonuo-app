@@ -1,0 +1,33 @@
+/* 预览壳专用样式：只做 HTML 宿主适配（复位表单默认外观、滚动容器、层级），不改变页面自身的 uvue 样式。 */
+html, body { margin: 0; padding: 0; height: 100%; background-color: #eef1ef; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; -webkit-font-smoothing: antialiased; }
+
+#shell { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+#preview-bar { flex-shrink: 0; }
+#app { flex: 1; min-height: 0; position: relative; overflow: hidden; overflow: clip; }
+
+/* 页面根容器模拟原生页面窗口：固定为一屏高，内部滚动（#app 直系子元素提高优先级，覆盖页面的 min-height:100vh） */
+#app > .xn-page, #app > .clinic { height: 100%; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+#app > .xn-page::-webkit-scrollbar, #app > .clinic::-webkit-scrollbar { display: none; }
+
+/* 聊天页滚动区在 flex 列内自行滚动；底部说明条在预览里让开 tabBar 高度 */
+.chat__scroll { overflow-y: auto; min-height: 0; }
+.chat__voice-note { bottom: 126px; }
+/* Vite 预览里全局 app.css 晚于页面样式注入，会盖掉 .chat 的 padding-bottom；加上预览底部 tabBar 以浮层占位，
+   这里按实际叠放预留滚动区底部空间，避免最后一条消息 / 提醒卡片被输入区遮住 */
+#app > .xn-page.chat { padding-bottom: 168px; }
+
+/* HTML 表单控件默认外观复位 */
+input, textarea { font-family: inherit; border: 0; outline: none; background: transparent; margin: 0; }
+textarea { resize: none; width: 100%; }
+input::placeholder, textarea::placeholder { color: #8ba0a3; }
+
+img { object-fit: cover; }
+.xn-md__img { width: 100%; object-fit: cover; }
+
+/* 预览壳层级：普通弹层盖住 tabBar，toast 最高 */
+.xn-overlay { z-index: 20; }
+#preview-tabbar { z-index: 15; }
+.xn-toast { z-index: 30; }
+
+.preview-fatal { margin: 16px; padding: 16px; border-radius: 12px; background-color: #fff2ee; color: #b23b2e; font-size: 13px; line-height: 20px; white-space: pre-wrap; word-break: break-all; }

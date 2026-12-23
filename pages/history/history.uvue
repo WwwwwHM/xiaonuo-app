@@ -1,0 +1,313 @@
+<template>
+  <view class="xn-page history">
+    <view class="xn-topbar">
+      <view class="xn-topbar__back" @click="goBack">
+        <text class="xn-topbar__back-text">‹</text>
+      </view>
+      <text class="xn-topbar__title">对话历史</text>
+      <view class="xn-topbar__action history__new" @click="newChat">
+        <text class="history__new-text">新对话</text>
+      </view>
+    </view>
+
+    <text class="xn-t--muted">只看当前成员（{{ memberName }}）的对话。点开可继续追问；删除后不可恢复。</text>
+
+    <view v-if="error" class="xn-card xn-card--warn">
+      <text class="xn-t--body">{{ error }}</text>
+      <view class="xn-spacer"></view>
+      <view class="xn-btn xn-btn--secondary xn-btn--small" @click="reload">
+        <text class="xn-btn__text xn-btn__text--secondary xn-btn__text--small">重新加载</text>
+      </view>
+    </view>
+
+    <view v-if="loading" class="xn-card">
+      <text class="xn-t--muted">正在加载对话历史…</text>
+    </view>
+
+    <view v-else-if="!items.length" class="xn-card xn-card--flat history__empty">
+      <text class="xn-t--muted">还没有对话历史。去「问小诺」问一个问题，对话会自动保存在这里。</text>
+      <view class="xn-spacer"></view>
+      <view class="xn-btn xn-btn--secondary" @click="newChat">
+        <text class="xn-btn__text xn-btn__text--secondary">去问小诺</text>
+      </view>
+    </view>
+
+    <view v-for="item in items" :key="item.id" class="xn-card history__item">
+      <view class="history__open" @click="open(item)">
+        <view class="xn-row--between">
+          <text class="history__title">{{ item.title || '新对话' }}</text>
+          <view v-if="item.id === activeId" class="xn-pill">
+            <text class="xn-pill__text">当前</text>
+          </view>
+        </view>
+        <text class="history__meta">{{ contextLabel(item.context) }} · {{ timeLabel(item.updatedAt) }}</text>
+        <text class="history__preview">{{ item.preview || '还没有提问内容' }}</text>
+      </view>
+      <view class="history__actions">
+        <view class="xn-btn xn-btn--secondary xn-btn--small history__rename" @click="askRename(item)">
+          <text class="xn-btn__text xn-btn__text--secondary xn-btn__text--small">重命名</text>
+        </view>
+        <view class="history__gap"></view>
+        <view class="xn-btn xn-btn--danger xn-btn--small history__delete" @click="askDelete(item)">
+          <text class="xn-btn__text xn-btn__text--danger xn-btn__text--small">删除</text>
+        </view>
+      </view>
+    </view>
+
+    <view v-if="nextCursor" class="history__more-box">
+      <view class="xn-btn xn-btn--quiet history__more" @click="loadMore">
+        <text class="xn-btn__text xn-btn__text--quiet">{{ busy ? '正在加载…' : '加载更多' }}</text>
+      </view>
+    </view>
+
+    <view v-if="items.length" class="history__clear-box">
+      <view class="xn-btn xn-btn--quiet history__clear" @click="askClearAll">
+        <text class="xn-btn__text xn-btn__text--quiet">清空全部历史对话</text>
+      </view>
+    </view>
+
+    <text class="xn-note">对话内容属于当前账号成员；切换家庭成员后只会看到该成员自己的对话。</text>
+
+    <view v-if="renameTarget" class="xn-overlay" @click="renameTarget = null">
+      <view class="xn-sheet" @click.stop>
+        <text class="xn-t--section">重命名对话</text>
+        <text class="xn-field-label history__sheet-gap">最多 40 个字</text>
+        <input class="xn-input xn-input--white history__rename-input" v-model="renameText" placeholder="对话名称" placeholder-style="color:#8ba0a3" maxlength="40" />
+        <text v-if="renameError" class="xn-error">{{ renameError }}</text>
+        <view class="xn-spacer"></view>
+        <view class="xn-row">
+          <view class="xn-btn xn-btn--quiet history__half" @click="renameTarget = null">
+            <text class="xn-btn__text xn-btn__text--quiet">取消</text>
+          </view>
+          <view class="history__gap"></view>
+          <view class="xn-btn xn-btn--primary history__half history__rename-save" @click="saveRename">
+            <text class="xn-btn__text xn-btn__text--primary">保存</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view v-if="deleteTarget" class="xn-overlay" @click="deleteTarget = null">
+      <view class="xn-sheet" @click.stop>
+        <text class="xn-t--section">删除这段对话？</text>
+        <text class="xn-t--muted history__sheet-gap">{{ deleteTarget.title || '新对话' }}</text>
+        <text class="xn-t--small history__sheet-gap">删除后这段对话的消息与上下文无法恢复；已记到复诊单的问题不受影响。</text>
+        <view class="xn-spacer"></view>
+        <view class="xn-row">
+          <view class="xn-btn xn-btn--quiet history__half" @click="deleteTarget = null">
+            <text class="xn-btn__text xn-btn__text--quiet">先留着</text>
+          </view>
+          <view class="history__gap"></view>
+          <view class="xn-btn xn-btn--danger history__half history__delete-confirm" @click="confirmDelete">
+            <text class="xn-btn__text xn-btn__text--danger">确认删除</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view v-if="clearOpen" class="xn-overlay" @click="clearOpen = false">
+      <view class="xn-sheet" @click.stop>
+        <text class="xn-t--section">清空全部历史对话</text>
+        <text class="xn-t--muted history__sheet-gap">会删除当前账号下所有家庭成员的历史对话，且无法恢复。</text>
+        <text class="xn-field-label history__sheet-gap">请完整输入「清空历史对话」以确认</text>
+        <input class="xn-input xn-input--white history__clear-input" v-model="clearInput" placeholder="清空历史对话" placeholder-style="color:#8ba0a3" maxlength="20" />
+        <text v-if="clearError" class="xn-error">{{ clearError }}</text>
+        <view class="xn-spacer"></view>
+        <view class="xn-row">
+          <view class="xn-btn xn-btn--quiet history__half" @click="clearOpen = false">
+            <text class="xn-btn__text xn-btn__text--quiet">取消</text>
+          </view>
+          <view class="history__gap"></view>
+          <view class="xn-btn xn-btn--danger history__half history__clear-confirm" @click="confirmClearAll">
+            <text class="xn-btn__text xn-btn__text--danger">确认清空</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</template>
+
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { onShow } from '@dcloudio/uni-app'
+import { ensureSession, session, currentMember } from '../../composables/useSession'
+import {
+  chatState, ensureChatFor, openConversation, startNewChat, forgetConversation, clearAllConversationsState
+} from '../../composables/useChat'
+import { api } from '../../core/api/client'
+import { beijingDateTime, conversationContextLabel } from '../../core/logic/conversations'
+import type { ConversationMeta } from '../../core/logic/conversations'
+
+const loading = ref(true)
+const busy = ref(false)
+const error = ref('')
+const items = ref<ConversationMeta[]>([])
+const nextCursor = ref('')
+const renameTarget = ref<ConversationMeta | null>(null)
+const renameText = ref('')
+const renameError = ref('')
+const deleteTarget = ref<ConversationMeta | null>(null)
+const clearOpen = ref(false)
+const clearInput = ref('')
+const clearError = ref('')
+
+const activeId = computed(() => chatState.conversationId)
+const memberName = computed(() => {
+  const m = currentMember()
+  return (m && m.name) || '当前成员'
+})
+
+function contextLabel(context: any) { return conversationContextLabel(context) }
+function timeLabel(iso?: string) { return beijingDateTime(iso) || '时间未知' }
+function goBack() { uni.navigateBack({ delta: 1 }) }
+
+onShow(async () => {
+  const ok = await ensureSession()
+  if (!ok) return
+  ensureChatFor(session.memberId)
+  await reload()
+})
+
+async function reload() {
+  if (!session.memberId) return
+  loading.value = true
+  error.value = ''
+  try {
+    const page = await api.conversations.list(session.memberId)
+    items.value = page.items || []
+    nextCursor.value = page.nextCursor || ''
+  } catch (err: any) {
+    error.value = err?.message || '对话历史加载失败，请重试'
+  } finally {
+    loading.value = false
+  }
+}
+
+async function loadMore() {
+  const cursor = nextCursor.value
+  if (!cursor || busy.value || loading.value) return
+  busy.value = true
+  try {
+    const page = await api.conversations.list(session.memberId, { cursor })
+    const existing = new Set(items.value.map(item => item.id))
+    items.value = items.value.concat((page.items || []).filter(item => !existing.has(item.id)))
+    nextCursor.value = page.nextCursor || ''
+    error.value = ''
+  } catch (err: any) {
+    error.value = err?.message || '加载更多失败，请重试'
+  } finally {
+    busy.value = false
+  }
+}
+
+async function open(item: ConversationMeta) {
+  if (busy.value) return
+  busy.value = true
+  error.value = ''
+  try {
+    await openConversation(item.id)
+    uni.switchTab({ url: '/pages/chat/chat' })
+  } catch (err: any) {
+    error.value = err?.message || '打开对话失败，请重试'
+  } finally {
+    busy.value = false
+  }
+}
+
+function newChat() {
+  if (busy.value) return
+  if (chatState.phase === 'running') {
+    uni.showToast({ title: '小诺还在生成回答，请稍后再开始新对话', icon: 'none' })
+    return
+  }
+  startNewChat()
+  uni.switchTab({ url: '/pages/chat/chat' })
+}
+
+function askRename(item: ConversationMeta) {
+  renameTarget.value = item
+  renameText.value = String(item.title || '新对话')
+  renameError.value = ''
+}
+
+async function saveRename() {
+  const target = renameTarget.value
+  if (!target || busy.value) return
+  const title = renameText.value.trim()
+  if (!title) { renameError.value = '请输入对话名称'; return }
+  if (title.length > 40) { renameError.value = '名称最多 40 个字'; return }
+  busy.value = true
+  try {
+    await api.conversations.rename(target.id, title)
+    items.value = items.value.map(item => (item.id === target.id ? { ...item, title, titlePending: false } : item))
+    renameTarget.value = null
+  } catch (err: any) {
+    renameError.value = err?.message || '改名失败，请重试'
+  } finally {
+    busy.value = false
+  }
+}
+
+function askDelete(item: ConversationMeta) { deleteTarget.value = item }
+
+async function confirmDelete() {
+  const target = deleteTarget.value
+  if (!target || busy.value) return
+  busy.value = true
+  try {
+    await api.conversations.remove(target.id)
+    forgetConversation(target.id)
+    items.value = items.value.filter(item => item.id !== target.id)
+    deleteTarget.value = null
+    uni.showToast({ title: '已删除对话', icon: 'none' })
+  } catch (err: any) {
+    error.value = err?.message || '删除失败，请重试'
+    deleteTarget.value = null
+  } finally {
+    busy.value = false
+  }
+}
+
+function askClearAll() {
+  clearInput.value = ''
+  clearError.value = ''
+  clearOpen.value = true
+}
+
+async function confirmClearAll() {
+  if (busy.value) return
+  if (clearInput.value.trim() !== '清空历史对话') { clearError.value = '请完整输入「清空历史对话」'; return }
+  busy.value = true
+  try {
+    await api.conversations.clearAll()
+    clearAllConversationsState()
+    items.value = []
+    nextCursor.value = ''
+    clearOpen.value = false
+    uni.showToast({ title: '已清空历史对话', icon: 'none' })
+  } catch (err: any) {
+    clearError.value = err?.message || '清空失败，请重试'
+  } finally {
+    busy.value = false
+  }
+}
+</script>
+
+<style>
+.history__new-text { font-size: 14px; line-height: 20px; color: #078b80; font-weight: 600; }
+.history__empty { margin-top: 12px; }
+.history__item { margin-top: 10px; }
+.history__open { display: flex; flex-direction: column; }
+.history__title { flex: 1; font-size: 17px; line-height: 24px; font-weight: 700; color: #092b31; margin-right: 8px; }
+.history__meta { font-size: 12px; line-height: 18px; color: #7d9295; margin-top: 4px; }
+.history__preview { font-size: 14px; line-height: 22px; color: #4d6669; margin-top: 6px; }
+.history__actions { display: flex; flex-direction: row; align-items: center; margin-top: 10px; }
+.history__actions .xn-btn { align-self: flex-start; }
+.history__gap { width: 10px; height: 1px; }
+.history__half { flex: 1; }
+.history__more-box { display: flex; flex-direction: column; margin-top: 12px; }
+.history__more { width: 100%; }
+.history__clear-box { display: flex; flex-direction: column; margin-top: 12px; }
+.history__clear { width: 100%; }
+.history__sheet-gap { margin-top: 8px; }
+</style>

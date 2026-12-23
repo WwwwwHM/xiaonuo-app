@@ -1,0 +1,133 @@
+<template>
+  <view class="xn-page">
+    <view class="xn-topbar">
+      <view class="xn-topbar__back" @click="goBack">
+        <text class="xn-topbar__back-text">‹</text>
+      </view>
+      <text class="xn-topbar__title">家庭成员</text>
+      <view class="xn-topbar__action"></view>
+    </view>
+
+    <text class="xn-t--muted">不同成员的复诊单、报告和问题清单互相独立。切换成员后，首页与资料会跟着切换。</text>
+
+    <view class="xn-card">
+      <text class="xn-t--section">当前账号下的成员</text>
+      <view v-for="m in members" :key="m.id" class="members__row">
+        <view class="members__main">
+          <view class="xn-row">
+            <text class="members__name">{{ m.name }}</text>
+            <view v-if="m.id === session.memberId" class="xn-pill members__badge">
+              <text class="xn-pill__text">当前成员</text>
+            </view>
+          </view>
+          <text class="members__meta">{{ relationLabel(m.relation) }}{{ m.age !== null && m.age !== undefined ? ' · ' + m.age + ' 岁' : '' }}</text>
+        </view>
+        <view v-if="m.id !== session.memberId" class="xn-btn xn-btn--secondary xn-btn--small" @click="choose(m.id)">
+          <text class="xn-btn__text xn-btn__text--secondary xn-btn__text--small">切换</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="xn-card">
+      <text class="xn-t--section">添加家庭成员</text>
+      <view class="xn-spacer"></view>
+      <text class="xn-field-label">称呼</text>
+      <input class="xn-input" v-model="name" placeholder="如 母亲、父亲、本人" placeholder-style="color:#8ba0a3" maxlength="40" />
+      <view class="xn-spacer"></view>
+      <text class="xn-field-label">关系</text>
+      <input class="xn-input" v-model="relation" placeholder="如 母亲 / 父亲 / 配偶 / 家属" placeholder-style="color:#8ba0a3" maxlength="20" />
+      <view class="xn-spacer"></view>
+      <text class="xn-field-label">年龄（选填）</text>
+      <input class="xn-input" v-model="age" type="number" placeholder="0–150" placeholder-style="color:#8ba0a3" maxlength="3" />
+      <text v-if="error" class="xn-error">{{ error }}</text>
+      <view class="xn-spacer"></view>
+      <view v-if="busy" class="xn-btn xn-btn--quiet">
+        <text class="xn-btn__text xn-btn__text--quiet">正在保存…</text>
+      </view>
+      <view v-else class="xn-btn xn-btn--secondary" @click="add">
+        <text class="xn-btn__text xn-btn__text--secondary">添加成员</text>
+      </view>
+    </view>
+
+    <text class="xn-note">成员只是同一账号下的资料分区，不是独立账号；暂不支持多人共同编辑同一成员。</text>
+  </view>
+</template>
+
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { onShow } from '@dcloudio/uni-app'
+import { ensureSession, session, switchMember, refresh } from '../../composables/useSession'
+import { resetVisitStore } from '../../composables/useVisitStore'
+import { resetChat } from '../../composables/useChat'
+import { api } from '../../core/api/client'
+
+const name = ref('')
+const relation = ref('家属')
+const age = ref('')
+const error = ref('')
+const busy = ref(false)
+
+const members = computed(() => session.members || [])
+
+onShow(async () => {
+  const ok = await ensureSession()
+  if (!ok) return
+  try { await refresh(session.memberId) } catch { /* 保留下已有成员列表 */ }
+})
+
+function goBack() { uni.navigateBack() }
+function relationLabel(value: string) {
+  if (value === 'self' || value === '本人') return '本人'
+  return value || '家属'
+}
+
+async function choose(memberId: string) {
+  try {
+    await switchMember(memberId)
+    resetVisitStore()
+    resetChat(memberId)
+    uni.showToast({ title: '已切换成员', icon: 'none' })
+    setTimeout(() => uni.navigateBack(), 200)
+  } catch (err: any) {
+    uni.showToast({ title: err?.message || '切换失败，请重试', icon: 'none' })
+  }
+}
+
+async function add() {
+  if (busy.value) return
+  const memberName = String(name.value ?? '').trim()
+  if (!memberName) { error.value = '请填写成员称呼'; return }
+  if (memberName === '本人') { error.value = '「本人」由账号自动创建，不需要重复添加'; return }
+  let ageValue: number | null = null
+  // 部分运行时（浏览器 / type=number 输入）v-model 会给出数字，这里统一按文本判定。
+  const ageText = String(age.value ?? '').trim()
+  if (ageText) {
+    const parsed = Number(ageText)
+    if (!Number.isInteger(parsed) || parsed < 0 || parsed > 150) { error.value = '年龄请填写 0 到 150 之间的整数'; return }
+    ageValue = parsed
+  }
+  error.value = ''
+  busy.value = true
+  try {
+    const relationText = String(relation.value ?? '').trim()
+    const member = await api.members.create({ name: memberName, relation: relationText || '家属', age: ageValue })
+    session.members.push(member)
+    name.value = ''
+    relation.value = '家属'
+    age.value = ''
+    uni.showToast({ title: '已添加' + memberName, icon: 'none' })
+  } catch (err: any) {
+    error.value = err?.message || '添加失败，请重试'
+  } finally {
+    busy.value = false
+  }
+}
+</script>
+
+<style>
+.members__row { display: flex; flex-direction: row; align-items: center; justify-content: space-between; padding-top: 12px; padding-bottom: 12px; border-bottom: 1px solid #edf2f1; }
+.members__main { display: flex; flex-direction: column; flex: 1; }
+.members__name { font-size: 17px; line-height: 24px; font-weight: 700; color: #092b31; }
+.members__badge { margin-left: 8px; }
+.members__meta { font-size: 13px; line-height: 20px; color: #6b8184; margin-top: 2px; }
+</style>

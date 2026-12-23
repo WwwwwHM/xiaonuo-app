@@ -1,0 +1,113 @@
+<template>
+  <view class="xn-page">
+    <view class="privacy__head">
+      <text class="xn-t--title">{{ gate ? '开始前，请先了解我们如何保护你的资料' : '隐私政策与权限说明' }}</text>
+      <text class="privacy__sub">{{ gate ? '问小诺是肿瘤患者与家属的复诊准备工具。同意前，我们不会上传任何资料，也不会初始化第三方 SDK。' : '当前为内测版摘要；正式上架前会公示完整协议、第三方清单与备案信息。' }}</text>
+    </view>
+
+    <view v-for="(section, index) in sections" :key="section.key" class="xn-card">
+      <view class="xn-row--between" @click="toggle(section.key)">
+        <text class="xn-t--section">{{ section.title }}</text>
+        <text class="xn-t--small">{{ open[section.key] ? '收起' : '展开' }}</text>
+      </view>
+      <view v-if="open[section.key]" class="privacy__body">
+        <text v-for="(line, lineIndex) in section.lines" :key="lineIndex" class="xn-t--muted privacy__line">{{ line }}</text>
+      </view>
+    </view>
+
+    <view v-if="declined" class="xn-card xn-card--warn">
+      <text class="xn-t--body">你选择暂不同意。我们不会收集或上传任何信息；你可以关闭应用，需要时再回来查看并同意。</text>
+      <view class="xn-spacer"></view>
+      <view class="xn-btn xn-btn--secondary" @click="declined = false">
+        <text class="xn-btn__text xn-btn__text--secondary">重新查看协议</text>
+      </view>
+    </view>
+
+    <view v-if="gate && !declined" class="privacy__actions">
+      <view class="xn-btn xn-btn--primary" @click="agree">
+        <text class="xn-btn__text xn-btn__text--primary">同意并继续</text>
+      </view>
+      <view class="xn-spacer"></view>
+      <view class="xn-btn xn-btn--quiet" @click="disagree">
+        <text class="xn-btn__text xn-btn__text--quiet">暂不同意</text>
+      </view>
+      <text class="xn-note">同意后才会申请相机、文件等权限；权限只在你使用对应功能时申请，拒绝不影响打字与查看已有资料。</text>
+    </view>
+
+    <view v-if="!gate" class="privacy__actions">
+      <view class="xn-btn xn-btn--secondary" @click="back">
+        <text class="xn-btn__text xn-btn__text--secondary">返回</text>
+      </view>
+    </view>
+  </view>
+</template>
+
+<script setup lang="ts">
+import { reactive, ref } from 'vue'
+import { onLoad } from '@dcloudio/uni-app'
+import { acceptPrivacy, hasConsent, session } from '../../composables/useSession'
+import { readString } from '../../core/storage'
+import { STORAGE_KEYS } from '../../core/logic/session-flow'
+
+const gate = ref(true)
+const declined = ref(false)
+const open = reactive<Record<string, boolean>>({ data: true, use: false, third: false, rights: false, boundary: true })
+
+const sections = [
+  { key: 'data', title: '我们收集哪些信息', lines: [
+    '你主动填写的报告文字或上传的报告文件、复诊问题、医生答复记录、下次复诊日期。',
+    '家庭成员称呼、关系与年龄（用于区分不同家人的资料）。',
+    '设备本地生成的随机标识（用于游客会话与限频），不采集通讯录、位置、IMEI 或机型。'
+  ] },
+  { key: 'use', title: '这些信息用来做什么', lines: [
+    '整理报告文字、提取术语、生成科普解读，并保存你的复诊准备单。',
+    'AI 回答与术语整理会把必要文字发往模型服务处理，仅用于生成本次结果；我们不会把报告原文写入业务日志。',
+    '不用于广告投放，不出售给任何第三方。'
+  ] },
+  { key: 'third', title: '权限与第三方清单', lines: [
+    '相机：扫描智诺分享二维码、拍摄报告（仅在使用时申请）。',
+    '相册 / 文件：选择报告图片或 PDF（仅在使用时申请）。',
+    '麦克风：语音输入（xn-speech 接入后才会申请，当前版本仅支持文字输入）。',
+    '通知：复诊提醒（推送接入后才会申请，锁屏通知不显示病种与报告内容）。',
+    '当前内测版未接入广告、统计或崩溃上报 SDK；接入前会更新本清单并再次说明。'
+  ] },
+  { key: 'rights', title: '你的权利', lines: [
+    '在「我的」中可随时导出账号数据、注销账号、退出登录并清除本地会话。',
+    '撤回同意：退出登录并清除应用数据即可停止使用；已上传的资料可在注销时一并删除。',
+    '账号注销后服务端删除对应资料与文件，不可恢复。'
+  ] },
+  { key: 'boundary', title: '医疗边界与 AI 生成内容说明', lines: [
+    '问小诺是复诊准备与科普工具，不提供诊断、治疗方案或用药剂量建议。',
+    'AI 生成的回答与整理内容会明确标注，可能存在错误，请与主管医生核对。',
+    '报告与病理结论请以正式报告及医生解读为准；智诺结果仅作整理展示，不改写其结论。'
+  ] }
+]
+
+onLoad((query: any) => {
+  gate.value = !query || query.mode !== 'view'
+  if (!gate.value) { open.data = false; open.use = false; open.third = false; open.rights = false; open.boundary = false }
+})
+
+function toggle(key: string) { open[key] = !open[key] }
+
+function agree() {
+  acceptPrivacy()
+  const token = readString(STORAGE_KEYS.token)
+  uni.reLaunch({ url: token ? '/pages/visits/visits' : '/pages/login/login' })
+}
+
+function disagree() { declined.value = true }
+
+function back() {
+  if (session.ready || readString(STORAGE_KEYS.privacy)) { uni.navigateBack(); return }
+  uni.reLaunch({ url: '/pages/launch/launch' })
+}
+</script>
+
+<style>
+.privacy__head { display: flex; flex-direction: column; padding-top: 28px; padding-bottom: 8px; }
+.privacy__sub { font-size: 14px; line-height: 23px; color: #4d6669; margin-top: 10px; }
+.privacy__body { display: flex; flex-direction: column; margin-top: 10px; }
+.privacy__line { margin-top: 4px; }
+.privacy__actions { display: flex; flex-direction: column; margin-top: 18px; }
+</style>

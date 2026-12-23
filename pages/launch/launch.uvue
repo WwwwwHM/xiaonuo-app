@@ -1,0 +1,39 @@
+<template>
+  <view class="launch">
+    <view class="launch__logo">
+      <text class="launch__logo-text">诺</text>
+    </view>
+    <text class="launch__name">问小诺</text>
+    <text class="launch__tag">复诊准备助手</text>
+    <text class="launch__hint">正在准备…</text>
+  </view>
+</template>
+
+<script setup lang="ts">
+import { onLoad } from '@dcloudio/uni-app'
+import { session, restoreSession, readStoredPrivacy, PRIVACY_VERSION } from '../../composables/useSession'
+
+onLoad(() => {
+  // 1) 隐私同意门先于任何网络请求与 SDK 初始化；2) 已同意再恢复会话；3) 无 token 去登录页。
+  const consent = readStoredPrivacy()
+  session.privacyVersion = consent
+  if (consent !== PRIVACY_VERSION) {
+    uni.reLaunch({ url: '/pages/privacy/privacy?mode=gate' })
+    return
+  }
+  restoreSession().then(ok => {
+    uni.reLaunch({ url: ok ? '/pages/visits/visits' : '/pages/login/login' })
+  }, () => {
+    uni.reLaunch({ url: '/pages/login/login' })
+  })
+})
+</script>
+
+<style>
+.launch { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; background-color: #eef1ef; }
+.launch__logo { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 84px; height: 84px; border-radius: 28px; background-color: #08aa9f; }
+.launch__logo-text { font-size: 40px; line-height: 48px; font-weight: 700; color: #ffffff; }
+.launch__name { font-size: 24px; line-height: 34px; font-weight: 700; color: #092b31; margin-top: 18px; }
+.launch__tag { font-size: 15px; line-height: 22px; color: #4d6669; margin-top: 4px; }
+.launch__hint { font-size: 13px; line-height: 20px; color: #7d9295; margin-top: 28px; }
+</style>

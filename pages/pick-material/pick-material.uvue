@@ -1,0 +1,114 @@
+<template>
+  <view class="xn-page">
+    <view class="xn-topbar">
+      <view class="xn-topbar__back" @click="goBack">
+        <text class="xn-topbar__back-text">‹</text>
+      </view>
+      <text class="xn-topbar__title">选择本次资料</text>
+      <view class="xn-topbar__action"></view>
+    </view>
+
+    <text class="xn-t--muted">只添加资料的引用与标题，不复制报告原文；原文件过期时会明确标注。</text>
+
+    <view class="xn-card">
+      <text class="xn-t--section">报告</text>
+      <view v-if="!reports.length" class="xn-empty">
+        <text class="xn-empty__text">还没有报告。回到「资料」页粘贴报告文字或上传报告。</text>
+      </view>
+      <view v-for="r in reports" :key="r.id" class="pick__row">
+        <view class="pick__row-main">
+          <text class="pick__row-title">{{ r.title || '报告解读' }}</text>
+          <text class="pick__row-meta">{{ r.date || '日期待核对' }} · {{ reportStatus(r) }}</text>
+        </view>
+        <view class="xn-btn xn-btn--secondary xn-btn--small" @click="chooseReport(r)">
+          <text class="xn-btn__text xn-btn__text--secondary xn-btn__text--small">加入</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="xn-card">
+      <text class="xn-t--section">病历夹资料</text>
+      <view v-if="!records.length" class="xn-empty">
+        <text class="xn-empty__text">还没有病历资料。可在「资料」页查看或后续从小程序同步。</text>
+      </view>
+      <view v-for="r in records" :key="r.id" class="pick__row">
+        <view class="pick__row-main">
+          <text class="pick__row-title">{{ r.title || '病历资料' }}</text>
+          <text class="pick__row-meta">{{ r.date || '日期待核对' }}</text>
+        </view>
+        <view class="xn-btn xn-btn--secondary xn-btn--small" @click="chooseRecord(r)">
+          <text class="xn-btn__text xn-btn__text--secondary xn-btn__text--small">加入</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="xn-spacer--lg"></view>
+    <view class="xn-btn xn-btn--secondary" @click="goNewReport">
+      <text class="xn-btn__text xn-btn__text--secondary">去新增一份报告</text>
+    </view>
+    <text v-if="error" class="xn-error">{{ error }}</text>
+  </view>
+</template>
+
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { onLoad } from '@dcloudio/uni-app'
+import { ensureSession, session } from '../../composables/useSession'
+import { addMaterial } from '../../core/logic/visit-sheet'
+import { saveMaterials } from '../../composables/useVisitStore'
+import { api } from '../../core/api/client'
+import type { Visit } from '../../core/logic/visit-sheet'
+
+const visit = ref<Visit | null>(null)
+const error = ref('')
+const reports = computed(() => (session.bootstrap && session.bootstrap.reports) || [])
+const records = computed(() => (session.bootstrap && session.bootstrap.records) || [])
+
+onLoad(async (query: any) => {
+  const ok = await ensureSession()
+  if (!ok) return
+  try {
+    const id = query && query.visitId
+    if (id && session.memberId) visit.value = await api.visits.get(id, session.memberId)
+  } catch (err: any) {
+    error.value = err?.message || '读取准备单失败'
+  }
+})
+
+function goBack() { uni.navigateBack() }
+function goNewReport() { uni.navigateTo({ url: '/pages/report-new/report-new' }) }
+
+function reportStatus(r: any) {
+  if (r.sourceType === 'paste') return '文字版'
+  if (r.sourceDeleted) return '原文件已过期，仅保留电子版文字'
+  if (r.expiresAt && new Date(r.expiresAt).getTime() <= Date.now()) return '原文件已过期，仅保留电子版文字'
+  return '原文可查看'
+}
+
+async function append(kind: 'report' | 'document', item: any) {
+  if (!visit.value) { error.value = '没有找到准备单，请返回重试'; return }
+  const result = addMaterial(visit.value.materials, {
+    kind, refId: item.id, title: item.title || (kind === 'report' ? '报告解读' : '病历资料'), date: item.date || '',
+    source: kind
+  })
+  if (result.error) { error.value = result.error; return }
+  if (!result.added) { uni.showToast({ title: '这份资料已在本次准备单里', icon: 'none' }); return }
+  try {
+    await saveMaterials(visit.value, result.materials)
+    uni.showToast({ title: '已加入本次资料', icon: 'none' })
+    uni.navigateBack()
+  } catch (err: any) {
+    error.value = err?.message || '添加失败，请重试'
+  }
+}
+
+function chooseReport(r: any) { append('report', r) }
+function chooseRecord(r: any) { append('document', r) }
+</script>
+
+<style>
+.pick__row { display: flex; flex-direction: row; align-items: center; justify-content: space-between; margin-top: 10px; }
+.pick__row-main { display: flex; flex-direction: column; flex: 1; margin-right: 10px; }
+.pick__row-title { font-size: 15px; line-height: 22px; color: #092b31; font-weight: 600; }
+.pick__row-meta { font-size: 12px; line-height: 18px; color: #6b8184; margin-top: 2px; }
+</style>

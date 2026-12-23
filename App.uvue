@@ -1,0 +1,13 @@
+<script setup lang="ts">
+import { onLaunch } from '@dcloudio/uni-app'
+import { installSessionHandlers } from './composables/useSession'
+
+onLaunch(() => {
+  // 只做本地状态准备（401/额度用尽回调、token 恢复）；不在这里初始化任何第三方 SDK 或发请求。
+  installSessionHandlers()
+})
+</script>
+
+<style>
+@import './styles/app.css';
+</style>

@@ -1,0 +1,229 @@
+<template>
+  <view class="xn-page">
+    <view class="xn-topbar">
+      <view class="xn-topbar__back" @click="goBack">
+        <text class="xn-topbar__back-text">‹</text>
+      </view>
+      <text class="xn-topbar__title">智诺病理结果</text>
+      <view class="xn-topbar__action"></view>
+    </view>
+
+    <view class="xn-card">
+      <text class="xn-t--section">扫描或粘贴智诺分享链接</text>
+      <text class="xn-t--muted path__desc">支持智诺（希诺 MSAC）只读分享二维码、链接或分享码。二维码内容只在本地解析，不上传。</text>
+      <view class="xn-spacer"></view>
+      <input class="xn-input" v-model="linkInput" placeholder="粘贴智诺分享链接或分享码" placeholder-style="color:#8ba0a3" maxlength="1000" />
+      <view class="xn-spacer"></view>
+      <view class="xn-row">
+        <view class="xn-btn xn-btn--secondary path__half" @click="scan">
+          <text class="xn-btn__text xn-btn__text--secondary">扫码识别</text>
+        </view>
+        <view class="path__gap"></view>
+        <view class="xn-btn xn-btn--primary path__half" @click="lookup">
+          <text class="xn-btn__text xn-btn__text--primary">查看结果</text>
+        </view>
+      </view>
+    </view>
+
+    <view v-if="loading" class="xn-card xn-card--brand">
+      <text class="xn-t--body">正在读取智诺分析结果，请稍候…</text>
+    </view>
+
+    <view v-if="error" class="xn-card xn-card--warn">
+      <text class="xn-t--danger">{{ error }}</text>
+      <text v-if="errorHint" class="xn-t--small path__desc">{{ errorHint }}</text>
+    </view>
+
+    <view v-if="links.length" class="xn-card">
+      <text class="xn-t--section">识别到的链接（{{ links.length }}）</text>
+      <text class="xn-t--small path__desc">这不是智诺分享链接，可以复制到浏览器打开；问小诺不会访问它。</text>
+      <view v-for="(link, index) in links" :key="index" class="path__link">
+        <text class="path__link-text">{{ link }}</text>
+        <view class="xn-btn xn-btn--secondary xn-btn--small" @click="copy(link)">
+          <text class="xn-btn__text xn-btn__text--secondary xn-btn__text--small">复制</text>
+        </view>
+      </view>
+    </view>
+
+    <view v-if="scannedText" class="xn-card">
+      <text class="xn-t--section">二维码内容</text>
+      <text class="xn-t--muted path__desc">没有识别到网页链接，以下为内容原文（最多显示 300 字）：</text>
+      <text class="xn-t--body path__pre">{{ scannedText }}</text>
+    </view>
+
+    <view v-if="result">
+      <view class="xn-card xn-card--brand">
+        <text class="xn-t--section">{{ result.sourceName || '智诺（希诺 MSAC）' }}</text>
+        <text class="xn-t--small path__desc">共 {{ result.caseCount }} 例 · {{ result.slideCount }} 张切片。本结果由第三方病理分析系统生成，问小诺仅作整理展示，不改写结论，不替代医生诊断与正式病理报告。</text>
+      </view>
+
+      <view class="xn-card">
+        <view class="xn-md">
+          <view v-for="block in blocks" :key="block.id" class="path__block">
+            <text v-if="block.type === 'heading'" :class="headingClass(block.level)"><text v-for="seg in block.segments" :key="seg.id">{{ seg.text }}</text></text>
+            <text v-if="block.type === 'paragraph'" class="xn-md__p"><text v-for="seg in block.segments" :key="seg.id" :class="seg.strong ? 'xn-seg--strong' : ''">{{ seg.text }}</text></text>
+            <view v-if="block.type === 'quote'" class="xn-md__quote">
+              <text class="xn-md__quote-text"><text v-for="seg in block.segments" :key="seg.id" :class="seg.strong ? 'xn-seg--strong' : ''">{{ seg.text }}</text></text>
+            </view>
+            <view v-if="block.type === 'bullet'" class="xn-md__bullet">
+              <text class="xn-md__bullet-dot">•</text>
+              <view class="xn-md__bullet-body">
+                <text class="xn-md__p"><text v-for="seg in block.segments" :key="seg.id" :class="seg.strong ? 'xn-seg--strong' : ''">{{ seg.text }}</text></text>
+              </view>
+            </view>
+            <image v-if="block.type === 'image'" class="xn-md__img" :src="block.url" mode="widthFix" @click="previewImage(block.url)" />
+          </view>
+        </view>
+      </view>
+
+      <view class="xn-spacer--lg"></view>
+      <view class="xn-btn xn-btn--primary" @click="askFollowUp">
+        <text class="xn-btn__text xn-btn__text--primary">向小诺追问这份结果</text>
+      </view>
+      <view class="xn-spacer"></view>
+      <view class="xn-btn xn-btn--secondary" @click="addToVisit">
+        <text class="xn-btn__text xn-btn__text--secondary">加入本次复诊资料</text>
+      </view>
+      <text class="xn-note">「考虑」「倾向」「不除外」等表述请按原意理解，具体诊断与后续安排请以主管医生意见为准。</text>
+    </view>
+
+    <view v-if="!result && !loading && !error && !links.length && !scannedText" class="xn-card xn-card--flat">
+      <text class="xn-t--muted">拿到智诺分享二维码后，点「扫码识别」；或在微信里复制分享链接后回到这里粘贴。</text>
+    </view>
+  </view>
+</template>
+
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { onLoad } from '@dcloudio/uni-app'
+import { ensureSession, session } from '../../composables/useSession'
+import { addMaterialToCurrent } from '../../composables/useVisitStore'
+import { setChatContext } from '../../composables/useChat'
+import { api } from '../../core/api/client'
+import { extractLinks, plainText, shareCodeOf } from '../../core/logic/qr-links'
+import { markdownBlocks } from '../../core/logic/markdown-blocks'
+
+const linkInput = ref('')
+const loading = ref(false)
+const error = ref('')
+const errorHint = ref('')
+const links = ref<string[]>([])
+const scannedText = ref('')
+const result = ref<any>(null)
+
+const blocks = computed<any[]>(() => (result.value && result.value.markdown ? markdownBlocks(result.value.markdown) : []))
+const shareCode = computed(() => (result.value && result.value.shareCode) || shareCodeOf(linkInput.value))
+
+onLoad(async (query: any) => {
+  const ok = await ensureSession()
+  if (!ok) return
+  if (query && query.link) {
+    linkInput.value = decodeURIComponent(String(query.link))
+    lookup()
+  } else if (query && query.scan) {
+    scan()
+  }
+})
+
+function goBack() { uni.navigateBack() }
+function headingClass(level: number) { return level <= 1 ? 'xn-md__h1' : level === 2 ? 'xn-md__h2' : 'xn-md__h3' }
+
+function scan() {
+  const anyUni = uni as any
+  if (typeof anyUni.scanCode !== 'function') { uni.showToast({ title: '当前环境不支持扫码', icon: 'none' }); return }
+  anyUni.scanCode({
+    onlyFromCamera: false,
+    scanType: ['qrCode'],
+    success: (res: any) => { handleScanned(res.result || '') },
+    fail: () => { uni.showToast({ title: '没有扫码，可手动粘贴分享链接', icon: 'none' }) }
+  })
+}
+
+function resetFeedback() {
+  error.value = ''
+  errorHint.value = ''
+  links.value = []
+  scannedText.value = ''
+  result.value = null
+}
+
+function handleScanned(raw: string) {
+  resetFeedback()
+  const found = extractLinks(raw)
+  const withShare = found.find(link => shareCodeOf(link))
+  if (withShare) { linkInput.value = withShare; resolveLink(withShare); return }
+  if (found.length) { links.value = found; return }
+  const text = plainText(raw)
+  if (!text) { error.value = '没有从二维码里识别到内容，请换一个二维码或手动粘贴分享链接'; return }
+  scannedText.value = text
+}
+
+function lookup() {
+  resetFeedback()
+  const input = linkInput.value.trim()
+  if (!input) { error.value = '请先粘贴智诺分享链接或分享码'; return }
+  const code = shareCodeOf(input)
+  if (code) { resolveLink(input); return }
+  const found = extractLinks(input)
+  if (found.length) {
+    const withShare = found.find(link => shareCodeOf(link))
+    if (withShare) { linkInput.value = withShare; resolveLink(withShare); return }
+    links.value = found
+    return
+  }
+  scannedText.value = plainText(input)
+}
+
+async function resolveLink(link: string) {
+  loading.value = true
+  error.value = ''
+  errorHint.value = ''
+  try {
+    result.value = await api.pathology.resolve(link)
+  } catch (err: any) {
+    error.value = err?.message || '暂时无法获取智诺分析结果，请稍后再试'
+    if (err?.code === 'PATHOLOGY_SHARE_EXPIRED') errorHint.value = '分享链接可能已过期或被撤销，请在智诺平台重新分享后再试。'
+    else if (err?.code === 'PATHOLOGY_SHARE_PENDING') errorHint.value = '病例的分析结果尚未生成，可以稍后再打开。'
+  } finally {
+    loading.value = false
+  }
+}
+
+function copy(text: string) {
+  uni.setClipboardData({ data: text })
+  uni.showToast({ title: '已复制链接', icon: 'none' })
+}
+
+function previewImage(url: string) {
+  const anyUni = uni as any
+  if (typeof anyUni.previewImage === 'function') anyUni.previewImage({ urls: [url], current: url })
+}
+
+function askFollowUp() {
+  if (!result.value) return
+  const code = shareCode.value
+  if (!code) { uni.showToast({ title: '缺少分享码，请重新打开结果', icon: 'none' }); return }
+  setChatContext({ type: 'pathology', shareCode: code }, '智诺病理结果')
+  uni.switchTab({ url: '/pages/chat/chat' })
+}
+
+async function addToVisit() {
+  if (!result.value || !session.memberId) return
+  const code = shareCode.value || ''
+  try {
+    const added = await addMaterialToCurrent(session.memberId, { kind: 'pathology', shareCode: code, refId: code, title: '智诺病理结果', source: 'pathology' })
+    if (added.error) { uni.showToast({ title: added.error, icon: 'none' }); return }
+    uni.showToast({ title: added.added ? '已加入本次复诊资料' : '这份结果已在复诊单里', icon: 'none' })
+  } catch (err: any) { uni.showToast({ title: err?.message || '加入失败，请重试', icon: 'none' }) }
+}
+</script>
+
+<style>
+.path__desc { margin-top: 6px; }
+.path__gap { width: 10px; height: 1px; }
+.path__half { flex: 1; }
+.path__link { display: flex; flex-direction: column; margin-top: 10px; }
+.path__link-text { font-size: 13px; line-height: 20px; color: #078b80; word-break: break-all; margin-bottom: 6px; }
+.path__pre { margin-top: 8px; white-space: pre-wrap; }
+.path__block { display: flex; flex-direction: column; }
+</style>

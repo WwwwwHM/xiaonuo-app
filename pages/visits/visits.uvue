@@ -1,0 +1,211 @@
+<template>
+  <view class="xn-page xn-page--tab">
+    <view class="visits__head">
+      <view class="xn-row--between">
+        <view class="visits__hello">
+          <text class="xn-t--tiny">复诊准备单</text>
+          <text class="xn-t--title">{{ titleText }}</text>
+        </view>
+        <view class="visits__member" @click="goMembers">
+          <text class="visits__member-text">{{ memberName }}</text>
+          <text class="visits__member-arrow">切换 ›</text>
+        </view>
+      </view>
+    </view>
+
+    <view v-if="error" class="xn-card xn-card--warn">
+      <text class="xn-t--body">{{ error }}</text>
+      <view class="xn-spacer"></view>
+      <view class="xn-btn xn-btn--secondary xn-btn--small" @click="reload">
+        <text class="xn-btn__text xn-btn__text--secondary xn-btn__text--small">重新加载</text>
+      </view>
+    </view>
+
+    <view v-if="!ready" class="xn-card">
+      <text class="xn-t--muted">正在整理 {{ memberName }} 的复诊准备单…</text>
+    </view>
+
+    <view v-else-if="!current && !past.length" class="xn-card xn-card--brand">
+      <text class="xn-t--section">把这次复诊要问的事，先记下来</text>
+      <text class="xn-t--muted visits__gap">不用先聊天。可以直接写下最想问医生的问题，再把这次要带的报告放进来，出门前核一遍。</text>
+      <view class="xn-spacer"></view>
+      <view class="xn-btn xn-btn--primary" @click="startVisit">
+        <text class="xn-btn__text xn-btn__text--primary">新建本次复诊准备单</text>
+      </view>
+      <view class="xn-spacer"></view>
+      <view class="xn-btn xn-btn--secondary" @click="goRecords">
+        <text class="xn-btn__text xn-btn__text--secondary">先添加本次资料</text>
+      </view>
+    </view>
+
+    <view v-else-if="current" class="xn-card">
+      <view class="xn-row--between">
+        <text class="xn-t--section">{{ visitTitle(current) }}</text>
+        <view class="xn-pill">
+          <text class="xn-pill__text">准备中</text>
+        </view>
+      </view>
+      <text class="xn-t--muted visits__gap">{{ appointmentPlace }}</text>
+      <text v-if="current.hospital || current.department" class="xn-t--small">{{ hospitalLine }}</text>
+      <view class="xn-divider"></view>
+      <text class="xn-t--small">{{ summary }}</text>
+
+      <view v-if="current.questions.some(q => q.key)" class="visits__block">
+        <text class="xn-t--small visits__block-title">最想问的 {{ keyQuestions.length }} 个问题</text>
+        <view v-for="(q, index) in keyQuestions" :key="q.id" class="visits__question">
+          <text class="visits__question-num">{{ index + 1 }}</text>
+          <text class="visits__question-text">{{ q.text }}</text>
+        </view>
+      </view>
+      <view v-if="carryCount" class="xn-pill xn-pill--warn visits__carry">
+        <text class="xn-pill__text">上次带回 {{ carryCount }} 个没问完 / 没记答复的问题</text>
+      </view>
+
+      <view v-if="topMaterials.length" class="visits__block">
+        <text class="xn-t--small visits__block-title">本次资料</text>
+        <view v-for="m in topMaterials" :key="m.id" class="visits__material">
+          <text class="visits__material-title">{{ m.title }}</text>
+          <text class="visits__material-status">{{ materialStatusLabel(m.status) }}</text>
+        </view>
+        <text v-if="current.materials.length > topMaterials.length" class="xn-t--tiny">还有 {{ current.materials.length - topMaterials.length }} 份，进入准备单查看</text>
+      </view>
+
+      <view class="xn-spacer"></view>
+      <view class="xn-btn xn-btn--primary" @click="goClinic">
+        <text class="xn-btn__text xn-btn__text--primary">{{ current.questions.length ? '进入诊室模式' : '先写下最关心的问题' }}</text>
+      </view>
+      <view class="xn-spacer"></view>
+      <view class="xn-row">
+        <view class="xn-btn xn-btn--secondary visits__half" @click="editVisit">
+          <text class="xn-btn__text xn-btn__text--secondary">编辑准备单</text>
+        </view>
+        <view class="xn-spacer visits__half-gap"></view>
+        <view class="xn-btn xn-btn--secondary visits__half" @click="goRecords">
+          <text class="xn-btn__text xn-btn__text--secondary">添加本次资料</text>
+        </view>
+      </view>
+    </view>
+
+    <view v-if="ready && current && !current.questions.length" class="xn-card xn-card--flat">
+      <text class="xn-t--muted">还没写问题？可以跳过问小诺，直接点「编辑准备单」写下最关心的事；出门前能改、能排序。</text>
+    </view>
+
+    <view v-if="ready && past.length" class="visits__section">
+      <text class="xn-t--section">过往复诊</text>
+      <view v-for="visit in past" :key="visit.id" class="xn-card visits__past" @click="openVisit(visit.id)">
+        <view class="xn-row--between">
+          <text class="visits__past-title">{{ visitTitle(visit) }}</text>
+          <text class="xn-t--small">已记录</text>
+        </view>
+        <text class="xn-t--small visits__gap">{{ pastSummary(visit) }}</text>
+        <text class="xn-t--small">{{ nextVisitLabel(visit) }}</text>
+      </view>
+    </view>
+
+    <text class="xn-note">问小诺是复诊准备与科普工具，不提供诊断或治疗建议；清单内容请与主管医生确认。</text>
+  </view>
+</template>
+
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { onShow } from '@dcloudio/uni-app'
+import { session, currentMember, ensureSession } from '../../composables/useSession'
+import { visitStore, loadVisits, ensureCurrentVisit, resetVisitStore } from '../../composables/useVisitStore'
+import {
+  visitTitle, appointmentLabel, visitSummaryLine, clinicQuestions, visitCounts, materialStatusLabel, nextVisitLabel
+} from '../../core/logic/visit-sheet'
+
+const ready = ref(false)
+const error = ref('')
+
+const member = computed(() => currentMember())
+const memberName = computed(() => (member.value && member.value.name) || '当前成员')
+const current = computed(() => visitStore.current)
+const past = computed(() => visitStore.visits.filter(v => v.state === 'completed'))
+const keyQuestions = computed(() => current.value ? current.value.questions.filter(q => q.key).slice(0, 3) : [])
+const topMaterials = computed(() => current.value ? current.value.materials.slice(0, 3) : [])
+const carryCount = computed(() => current.value ? current.value.questions.filter(q => q.source === 'carry' && !(q.asked && q.answer.trim())).length : 0)
+const summary = computed(() => current.value ? visitSummaryLine(current.value) : '')
+const titleText = computed(() => memberName.value + '的复诊')
+const appointmentPlace = computed(() => {
+  if (!current.value) return ''
+  const label = appointmentLabel(current.value)
+  return label === '还没填写复诊日期' ? label : '复诊时间：' + label
+})
+const hospitalLine = computed(() => {
+  if (!current.value) return ''
+  return [current.value.hospital, current.value.department].filter(Boolean).join(' · ')
+})
+
+async function reload() {
+  error.value = ''
+  const ok = await ensureSession()
+  if (!ok) return
+  if (!session.memberId) {
+    ready.value = true
+    return
+  }
+  try {
+    await loadVisits(session.memberId, true)
+  } catch (err: any) {
+    error.value = err?.message || '复诊单加载失败，请重试'
+  } finally {
+    ready.value = true
+  }
+}
+
+onShow(() => {
+  if (!session.memberId && visitStore.memberId) resetVisitStore()
+  reload()
+})
+
+async function startVisit() {
+  if (!session.memberId) return
+  try {
+    const visit = await ensureCurrentVisit(session.memberId)
+    uni.navigateTo({ url: '/pages/visit/visit?id=' + visit.id })
+  } catch (err: any) {
+    uni.showToast({ title: err?.message || '创建失败，请重试', icon: 'none' })
+  }
+}
+
+function editVisit() {
+  if (current.value) uni.navigateTo({ url: '/pages/visit/visit?id=' + current.value.id })
+  else startVisit()
+}
+function openVisit(id: string) { uni.navigateTo({ url: '/pages/visit/visit?id=' + id + '&readonly=1' }) }
+function goClinic() {
+  if (!current.value) return
+  if (!current.value.questions.length && !current.value.materials.length) { editVisit(); return }
+  uni.navigateTo({ url: '/pages/clinic/clinic?id=' + current.value.id })
+}
+function goMembers() { uni.navigateTo({ url: '/pages/members/members' }) }
+function goRecords() { uni.switchTab({ url: '/pages/records/records' }) }
+function pastSummary(visit: any) {
+  const c = visitCounts(visit)
+  return '记录 ' + c.questions + ' 个问题 · ' + c.materials + ' 份资料' + (c.answered ? ' · 已补记 ' + c.answered + ' 条答复' : '')
+}
+</script>
+
+<style>
+.visits__head { display: flex; flex-direction: column; padding-top: 18px; padding-bottom: 4px; }
+.visits__hello { display: flex; flex-direction: column; }
+.visits__member { display: flex; flex-direction: row; align-items: center; padding: 8px 12px; background-color: #ffffff; border-radius: 18px; border: 1px solid #d7e6e3; }
+.visits__member-text { font-size: 14px; line-height: 20px; color: #092b31; font-weight: 600; }
+.visits__member-arrow { font-size: 12px; line-height: 18px; color: #078b80; margin-left: 6px; }
+.visits__gap { margin-top: 6px; }
+.visits__block { display: flex; flex-direction: column; margin-top: 12px; }
+.visits__block-title { margin-bottom: 4px; }
+.visits__question { display: flex; flex-direction: row; align-items: flex-start; margin-top: 6px; }
+.visits__question-num { width: 22px; height: 22px; border-radius: 11px; background-color: #08aa9f; text-align: center; font-size: 12px; line-height: 22px; color: #ffffff; font-weight: 700; margin-right: 8px; }
+.visits__question-text { flex: 1; font-size: 16px; line-height: 24px; color: #092b31; }
+.visits__carry { align-self: flex-start; margin-top: 10px; }
+.visits__material { display: flex; flex-direction: row; align-items: center; justify-content: space-between; margin-top: 6px; }
+.visits__material-title { flex: 1; font-size: 14px; line-height: 20px; color: #092b31; }
+.visits__material-status { font-size: 12px; line-height: 18px; color: #6b8184; margin-left: 8px; }
+.visits__half { flex: 1; }
+.visits__half-gap { width: 10px; height: 1px; }
+.visits__section { display: flex; flex-direction: column; margin-top: 16px; }
+.visits__past { margin-top: 8px; }
+.visits__past-title { font-size: 16px; line-height: 22px; font-weight: 700; color: #092b31; }
+</style>

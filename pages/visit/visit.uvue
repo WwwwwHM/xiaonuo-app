@@ -1,0 +1,330 @@
+<template>
+  <view class="xn-page">
+    <view class="xn-topbar">
+      <view class="xn-topbar__back" @click="goBack">
+        <text class="xn-topbar__back-text">‹</text>
+      </view>
+      <text class="xn-topbar__title">复诊准备单</text>
+      <text class="xn-topbar__action-text" @click="saveAll">保存</text>
+    </view>
+
+    <view v-if="loading" class="xn-card">
+      <text class="xn-t--muted">正在读取准备单…</text>
+    </view>
+
+    <view v-else-if="!visit" class="xn-card">
+      <text class="xn-t--muted">没有找到这张复诊准备单，可能已被删除。</text>
+      <view class="xn-spacer"></view>
+      <view class="xn-btn xn-btn--secondary" @click="goBack">
+        <text class="xn-btn__text xn-btn__text--secondary">返回复诊首页</text>
+      </view>
+    </view>
+
+    <view v-else>
+      <view v-if="visit.state === 'completed'" class="xn-card xn-card--brand">
+        <text class="xn-t--section">这次就诊已记录完成</text>
+        <text class="xn-t--muted edit__text-gap">{{ completedText }}</text>
+        <text class="xn-t--small">{{ nextLabel }}</text>
+      </view>
+
+      <view class="xn-card">
+        <text class="xn-t--section">复诊时间与地点</text>
+        <view class="xn-spacer"></view>
+        <text class="xn-field-label">复诊日期（格式 2027-01-10，可先空着）</text>
+        <input class="xn-input" v-model="form.appointmentDate" placeholder="如 2027-01-10" placeholder-style="color:#8ba0a3" maxlength="10" />
+        <text v-if="dateLabel" class="xn-t--small edit__text-gap">{{ dateLabel }}</text>
+        <text v-if="dateError" class="xn-error">{{ dateError }}</text>
+        <view class="xn-spacer"></view>
+        <text class="xn-field-label">医院（选填）</text>
+        <input class="xn-input" v-model="form.hospital" placeholder="如 肿瘤医院" placeholder-style="color:#8ba0a3" maxlength="80" />
+        <view class="xn-spacer"></view>
+        <text class="xn-field-label">科室（选填）</text>
+        <input class="xn-input" v-model="form.department" placeholder="如 肿瘤内科" placeholder-style="color:#8ba0a3" maxlength="80" />
+      </view>
+
+      <view class="xn-card">
+        <view class="xn-row--between">
+          <text class="xn-t--section">本次资料</text>
+          <text class="xn-t--small">{{ visit.materials.length }} 份</text>
+        </view>
+        <view v-if="!visit.materials.length" class="xn-empty">
+          <text class="xn-empty__text">还没有资料。把这次要带给医生看的报告、病理结果放进来。</text>
+        </view>
+        <view v-for="m in visit.materials" :key="m.id" class="edit__material">
+          <view class="edit__material-main">
+            <text class="edit__material-title">{{ m.title }}</text>
+            <text class="edit__material-meta">{{ kindLabel(m.kind) }} · {{ materialStatusLabel(m.status) }}</text>
+          </view>
+          <view class="edit__remove" @click="removeMaterialRow(m.id)">
+            <text class="edit__remove-text">移除</text>
+          </view>
+        </view>
+        <view class="xn-spacer"></view>
+        <view class="xn-row">
+          <view class="xn-btn xn-btn--secondary edit__half" @click="pickMaterial">
+            <text class="xn-btn__text xn-btn__text--secondary">从资料中添加</text>
+          </view>
+          <view class="edit__hgap"></view>
+          <view class="xn-btn xn-btn--secondary edit__half" @click="openNote">
+            <text class="xn-btn__text xn-btn__text--secondary">手写一条</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="xn-card">
+        <view class="xn-row--between">
+          <text class="xn-t--section">想问医生的问题</text>
+          <text class="xn-t--small">已标记 {{ keyCount }} / 3 个最想问</text>
+        </view>
+        <text class="xn-t--small edit__text-gap">可以跳过问小诺，直接写下最关心的事。进诊室时最想问的会排在最前面。</text>
+        <view v-if="!visit.questions.length" class="xn-empty">
+          <text class="xn-empty__text">还没有问题。先写一条最想确认的。</text>
+        </view>
+        <view v-for="(q, index) in visit.questions" :key="q.id" class="edit__question">
+          <view class="edit__question-top">
+            <text class="edit__question-text">{{ q.text }}</text>
+            <text v-if="sourceLabel(q.source)" class="edit__question-source">{{ sourceLabel(q.source) }}</text>
+          </view>
+          <view class="edit__question-actions">
+            <view class="xn-pill" :class="'edit__action ' + (q.key ? 'xn-pill--good' : 'xn-pill--grey')" @click="toggleKey(q.id, !q.key)">
+              <text class="xn-pill__text">{{ q.key ? '已标最想问' : '标为最想问' }}</text>
+            </view>
+            <view class="xn-pill xn-pill--grey edit__action" @click="move(index, -1)">
+              <text class="xn-pill__text">上移</text>
+            </view>
+            <view class="xn-pill xn-pill--grey edit__action" @click="move(index, 1)">
+              <text class="xn-pill__text">下移</text>
+            </view>
+            <view class="xn-pill xn-pill--danger edit__action" @click="removeQuestionRow(q.id)">
+              <text class="xn-pill__text">删除</text>
+            </view>
+          </view>
+        </view>
+        <view class="xn-spacer"></view>
+        <view class="edit__add-row">
+          <input class="xn-input edit__add-input" v-model="newQuestion" placeholder="例如：下次复查间隔多久？" placeholder-style="color:#8ba0a3" maxlength="500" />
+          <view class="xn-btn xn-btn--primary edit__add-btn" @click="addQuestionRow">
+            <text class="xn-btn__text xn-btn__text--primary">添加</text>
+          </view>
+        </view>
+        <text v-if="questionError" class="xn-error">{{ questionError }}</text>
+      </view>
+
+      <view class="xn-card">
+        <text class="xn-t--section">备注（选填）</text>
+        <view class="xn-spacer"></view>
+        <textarea class="xn-textarea" v-model="form.notes" placeholder="比如：记得带医保卡、上次检查单" placeholder-style="color:#8ba0a3" maxlength="5000" auto-height />
+      </view>
+
+      <view class="xn-spacer--lg"></view>
+      <view class="xn-btn xn-btn--primary" @click="saveAndClinic">
+        <text class="xn-btn__text xn-btn__text--primary">保存并进入诊室模式</text>
+      </view>
+      <view class="xn-spacer"></view>
+      <text class="xn-note">就医记录仅你本人账号可见；清单帮助整理和记录，不替代医生诊断。</text>
+    </view>
+
+    <view v-if="noteOpen" class="xn-overlay" @click="noteOpen = false">
+      <view class="xn-sheet" @click.stop>
+        <text class="xn-t--section">手写一条资料</text>
+        <view class="xn-spacer"></view>
+        <text class="xn-field-label">资料名称</text>
+        <input class="xn-input xn-input--white" v-model="noteTitle" placeholder="如：出院小结要点" placeholder-style="color:#8ba0a3" maxlength="80" />
+        <view class="xn-spacer"></view>
+        <text class="xn-field-label">补充说明（选填）</text>
+        <textarea class="xn-textarea xn-input--white" v-model="noteBody" placeholder="可以写要点，例如：医生让带的证件或要问的事" placeholder-style="color:#8ba0a3" maxlength="500" />
+        <view class="xn-spacer"></view>
+        <view class="xn-row">
+          <view class="xn-btn xn-btn--quiet edit__half" @click="noteOpen = false">
+            <text class="xn-btn__text xn-btn__text--quiet">取消</text>
+          </view>
+          <view class="edit__hgap"></view>
+          <view class="xn-btn xn-btn--primary edit__half" @click="saveNote">
+            <text class="xn-btn__text xn-btn__text--primary">加入准备单</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</template>
+
+<script setup lang="ts">
+import { computed, reactive, ref } from 'vue'
+import { onLoad } from '@dcloudio/uni-app'
+import { ensureSession, session } from '../../composables/useSession'
+import { visitStore, saveVisitFields, saveQuestions, saveMaterials, addMaterialToCurrent } from '../../composables/useVisitStore'
+import { api } from '../../core/api/client'
+import {
+  createQuestion, formatDateCN, materialKindLabel, materialStatusLabel, moveQuestion,
+  questionSourceLabel, removeMaterial, removeQuestion, setQuestionKey, validateAppointmentDate, nextVisitLabel
+} from '../../core/logic/visit-sheet'
+import type { Visit, VisitQuestion } from '../../core/logic/visit-sheet'
+
+const visit = ref<Visit | null>(null)
+const loading = ref(true)
+const newQuestion = ref('')
+const questionError = ref('')
+const dateError = ref('')
+const noteOpen = ref(false)
+const noteTitle = ref('')
+const noteBody = ref('')
+const form = reactive({ appointmentDate: '', hospital: '', department: '', notes: '' })
+
+const keyCount = computed(() => (visit.value ? visit.value.questions.filter(q => q.key).length : 0))
+const dateLabel = computed(() => formatDateCN(form.appointmentDate))
+const completedText = computed(() => {
+  if (!visit.value) return ''
+  const answered = visit.value.questions.filter(q => q.asked && q.answer.trim()).length
+  return answered ? '已补记 ' + answered + ' 条医生答复，可以继续回看出处或补充。' : '还没有补记医生答复，可以在下方逐条补充。'
+})
+const nextLabel = computed(() => (visit.value ? nextVisitLabel(visit.value) : ''))
+
+function syncForm(source: Visit) {
+  form.appointmentDate = source.appointmentDate || ''
+  form.hospital = source.hospital || ''
+  form.department = source.department || ''
+  form.notes = source.notes || ''
+}
+
+onLoad(async (query: any) => {
+  const ok = await ensureSession()
+  if (!ok) return
+  try {
+    const id = query && query.id
+    let found: Visit | null = null
+    if (id) {
+      found = visitStore.visits.find(item => item.id === id) || (visitStore.current && visitStore.current.id === id ? visitStore.current : null)
+      if (!found && session.memberId) found = await api.visits.get(id, session.memberId)
+    }
+    visit.value = found
+    if (found) syncForm(found)
+  } catch (err: any) {
+    questionError.value = err?.message || '读取失败，请返回重试'
+  } finally {
+    loading.value = false
+  }
+})
+
+function sourceLabel(source: VisitQuestion['source']) { return questionSourceLabel(source) }
+function kindLabel(kind: any) { return materialKindLabel(kind) }
+
+function goBack() { uni.navigateBack() }
+
+async function persistQuestions(questions: VisitQuestion[]) {
+  if (!visit.value) return
+  questionError.value = ''
+  try {
+    const saved = await saveQuestions(visit.value, questions)
+    visit.value = saved
+  } catch (err: any) {
+    questionError.value = err?.message || '保存失败，请重试'
+    if (session.memberId) {
+      try { visit.value = await api.visits.get(visit.value.id, session.memberId) } catch { /* 保留当前显示 */ }
+    }
+  }
+}
+
+async function addQuestionRow() {
+  if (!visit.value) return
+  const text = newQuestion.value.trim()
+  if (!text) { questionError.value = '请先写下想问医生的问题'; return }
+  if (visit.value.questions.some(q => q.text === text)) { questionError.value = '这个问题已经在清单里了'; return }
+  if (visit.value.questions.length >= 50) { questionError.value = '问题最多保存 50 条'; return }
+  newQuestion.value = ''
+  questionError.value = ''
+  await persistQuestions([...visit.value.questions, createQuestion(text, 'manual')])
+}
+
+function toggleKey(id: string, key: boolean) {
+  if (!visit.value) return
+  const result = setQuestionKey(visit.value.questions, id, key)
+  if (result.error) { questionError.value = result.error; return }
+  persistQuestions(result.questions)
+}
+
+function move(index: number, delta: number) {
+  if (!visit.value) return
+  const next = moveQuestion(visit.value.questions, index, delta)
+  if (next === visit.value.questions) return
+  persistQuestions(next)
+}
+
+function removeQuestionRow(id: string) {
+  if (!visit.value) return
+  persistQuestions(removeQuestion(visit.value.questions, id))
+}
+
+async function removeMaterialRow(id: string) {
+  if (!visit.value) return
+  try {
+    const saved = await saveMaterials(visit.value, removeMaterial(visit.value.materials, id))
+    visit.value = saved
+  } catch (err: any) {
+    uni.showToast({ title: err?.message || '移除失败，请重试', icon: 'none' })
+  }
+}
+
+function pickMaterial() {
+  if (visit.value) uni.navigateTo({ url: '/pages/pick-material/pick-material?visitId=' + visit.value.id })
+}
+
+function openNote() { noteTitle.value = ''; noteBody.value = ''; noteOpen.value = true }
+
+async function saveNote() {
+  const title = noteTitle.value.trim()
+  if (!title) { uni.showToast({ title: '请填写资料名称', icon: 'none' }); return }
+  try {
+    const result = await addMaterialToCurrent(session.memberId, { kind: 'note', title, note: noteBody.value.trim(), source: 'manual' })
+    if (result.error) { uni.showToast({ title: result.error, icon: 'none' }); return }
+    visit.value = result.visit
+    noteOpen.value = false
+    uni.showToast({ title: result.added ? '已加入本次资料' : '这份资料已在清单里', icon: 'none' })
+  } catch (err: any) {
+    uni.showToast({ title: err?.message || '保存失败，请重试', icon: 'none' })
+  }
+}
+
+async function saveAll(): Promise<boolean> {
+  if (!visit.value) return false
+  if (!validateAppointmentDate(form.appointmentDate)) { dateError.value = '日期格式应为 2027-01-10 这样的有效日期'; return false }
+  dateError.value = ''
+  try {
+    const saved = await saveVisitFields(visit.value, {
+      appointmentDate: form.appointmentDate, hospital: form.hospital.trim(), department: form.department.trim(), notes: form.notes
+    })
+    visit.value = saved
+    uni.showToast({ title: '已保存', icon: 'none' })
+    return true
+  } catch (err: any) {
+    uni.showToast({ title: err?.message || '保存失败，请重试', icon: 'none' })
+    return false
+  }
+}
+
+async function saveAndClinic() {
+  const ok = await saveAll()
+  if (!ok || !visit.value) return
+  uni.navigateTo({ url: '/pages/clinic/clinic?id=' + visit.value.id })
+}
+</script>
+
+<style>
+.edit__hgap { width: 10px; height: 1px; }
+.edit__text-gap { margin-top: 8px; }
+.edit__half { flex: 1; }
+.edit__material { display: flex; flex-direction: row; align-items: center; justify-content: space-between; margin-top: 10px; }
+.edit__material-main { display: flex; flex-direction: column; flex: 1; }
+.edit__material-title { font-size: 15px; line-height: 22px; color: #092b31; font-weight: 600; }
+.edit__material-meta { font-size: 12px; line-height: 18px; color: #6b8184; margin-top: 2px; }
+.edit__remove { display: flex; flex-direction: row; align-items: center; padding: 6px 10px; }
+.edit__remove-text { font-size: 13px; line-height: 18px; color: #d85c4c; }
+.edit__question { display: flex; flex-direction: column; background-color: #f7f9f8; border-radius: 14px; padding: 12px; margin-top: 10px; }
+.edit__question-top { display: flex; flex-direction: column; }
+.edit__question-text { font-size: 16px; line-height: 24px; color: #092b31; }
+.edit__question-source { font-size: 12px; line-height: 18px; color: #078b80; margin-top: 3px; }
+.edit__question-actions { display: flex; flex-direction: row; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+.edit__action { margin-right: 6px; margin-top: 4px; }
+.edit__add-row { display: flex; flex-direction: row; align-items: center; }
+.edit__add-input { flex: 1; }
+.edit__add-btn { margin-left: 8px; min-height: 48px; padding-left: 16px; padding-right: 16px; }
+</style>

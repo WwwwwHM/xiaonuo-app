@@ -1,0 +1,38 @@
+{
+  "pages": [
+    { "path": "pages/launch/launch", "style": { "navigationStyle": "custom", "app-plus": { "bounce": "none" } } },
+    { "path": "pages/privacy/privacy", "style": { "navigationStyle": "custom" } },
+    { "path": "pages/login/login", "style": { "navigationStyle": "custom" } },
+    { "path": "pages/visits/visits", "style": { "navigationStyle": "custom" } },
+    { "path": "pages/chat/chat", "style": { "navigationStyle": "custom" } },
+    { "path": "pages/records/records", "style": { "navigationStyle": "custom" } },
+    { "path": "pages/profile/profile", "style": { "navigationStyle": "custom" } },
+    { "path": "pages/visit/visit", "style": { "navigationStyle": "custom" } },
+    { "path": "pages/clinic/clinic", "style": { "navigationStyle": "custom" } },
+    { "path": "pages/pick-material/pick-material", "style": { "navigationStyle": "custom" } },
+    { "path": "pages/report-new/report-new", "style": { "navigationStyle": "custom" } },
+    { "path": "pages/report/report", "style": { "navigationStyle": "custom" } },
+    { "path": "pages/pathology/pathology", "style": { "navigationStyle": "custom" } },
+    { "path": "pages/members/members", "style": { "navigationStyle": "custom" } },
+    { "path": "pages/reminders/reminders", "style": { "navigationStyle": "custom" } },
+    { "path": "pages/history/history", "style": { "navigationStyle": "custom" } }
+  ],
+  "tabBar": {
+    "color": "#7d9295",
+    "selectedColor": "#078b80",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      { "pagePath": "pages/visits/visits", "text": "复诊" },
+      { "pagePath": "pages/chat/chat", "text": "问小诺" },
+      { "pagePath": "pages/records/records", "text": "资料" },
+      { "pagePath": "pages/profile/profile", "text": "我的" }
+    ]
+  },
+  "globalStyle": {
+    "navigationStyle": "custom",
+    "backgroundColor": "#eef1ef",
+    "backgroundColorTop": "#eef1ef",
+    "backgroundColorBottom": "#eef1ef"
+  }
+}

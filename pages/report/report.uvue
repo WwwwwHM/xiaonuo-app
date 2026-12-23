@@ -1,0 +1,136 @@
+<template>
+  <view class="xn-page">
+    <view class="xn-topbar">
+      <view class="xn-topbar__back" @click="goBack">
+        <text class="xn-topbar__back-text">‹</text>
+      </view>
+      <text class="xn-topbar__title">报告详情</text>
+      <view class="xn-topbar__action"></view>
+    </view>
+
+    <view v-if="loading" class="xn-card">
+      <text class="xn-t--muted">正在读取报告…</text>
+    </view>
+
+    <view v-else-if="!report" class="xn-card">
+      <text class="xn-t--muted">没有找到这份报告，可能已被删除或不在当前成员名下。</text>
+    </view>
+
+    <view v-else>
+      <view class="xn-card">
+        <text class="xn-t--title report__title">{{ report.title || '报告解读' }}</text>
+        <text class="xn-t--small report__meta">{{ report.date || '日期待核对' }} · {{ sourceText }}</text>
+        <view v-if="expiredNotice" class="xn-card xn-card--warn report__notice">
+          <text class="xn-t--small">{{ expiredNotice }}</text>
+        </view>
+        <view v-if="terms.length" class="report__terms">
+          <text class="xn-t--small">报告里的常见术语（点下方「用这份报告问小诺」可逐个问）</text>
+          <view class="xn-chip-row">
+            <view v-for="term in terms" :key="term" class="xn-chip">
+              <text class="xn-chip__text">{{ term }}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="xn-card">
+        <text class="xn-t--section">报告文字</text>
+        <text class="xn-t--body xn-pre report__text">{{ report.text }}</text>
+      </view>
+
+      <view v-if="report.analysis" class="xn-card">
+        <text class="xn-t--section">整理说明</text>
+        <text class="xn-t--muted xn-pre report__text">{{ report.analysis }}</text>
+      </view>
+
+      <view class="xn-spacer--lg"></view>
+      <view class="xn-btn xn-btn--primary" @click="askWithReport">
+        <text class="xn-btn__text xn-btn__text--primary">用这份报告问小诺</text>
+      </view>
+      <view class="xn-spacer"></view>
+      <view class="xn-btn xn-btn--secondary" @click="addToVisit">
+        <text class="xn-btn__text xn-btn__text--secondary">加入本次复诊资料</text>
+      </view>
+      <text class="xn-note">报告文字请对照原件核对；AI 回答不构成诊断或治疗建议，结论以医生解读为准。</text>
+    </view>
+  </view>
+</template>
+
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { onLoad } from '@dcloudio/uni-app'
+import { ensureSession, session } from '../../composables/useSession'
+import { addMaterialToCurrent } from '../../composables/useVisitStore'
+import { setChatContext } from '../../composables/useChat'
+import { api } from '../../core/api/client'
+
+const report = ref<any>(null)
+const loading = ref(true)
+
+const terms = computed(() => {
+  if (!report.value) return []
+  const names: string[] = []
+  const push = (name: string) => { if (name && !names.includes(name)) names.push(name) }
+  for (const item of report.value.recommendedTerms || []) push(item && item.name)
+  for (const item of report.value.terms || []) push(item && item.name)
+  return names.slice(0, 12)
+})
+const sourceText = computed(() => {
+  const r = report.value
+  if (!r) return ''
+  if (r.sourceType === 'image') return '照片'
+  if (r.sourceType === 'file') return 'PDF/文件'
+  if (r.sourceType === 'demo') return '演示内容'
+  return '文字版'
+})
+const expiredNotice = computed(() => {
+  const r = report.value
+  if (!r) return ''
+  if (r.sourceType !== 'paste' && (r.sourceDeleted || (r.expiresAt && new Date(r.expiresAt).getTime() <= Date.now()))) {
+    return '这份报告的原文件已过期或已删除，当前仅保留你确认过的电子版文字，无法再查看原始图片/文件。'
+  }
+  return ''
+})
+
+onLoad(async (query: any) => {
+  const ok = await ensureSession()
+  if (!ok) return
+  try {
+    const id = query && query.id
+    if (!id) return
+    const list: any[] = (session.bootstrap && session.bootstrap.reports) || []
+    let found = list.find(item => item.id === id)
+    if (!found) found = await api.reports.detail(id)
+    report.value = found
+  } catch (err: any) {
+    uni.showToast({ title: err?.message || '读取失败', icon: 'none' })
+  } finally {
+    loading.value = false
+  }
+})
+
+function goBack() { uni.navigateBack() }
+
+function askWithReport() {
+  if (!report.value) return
+  setChatContext({ type: 'report', reportId: report.value.id }, '报告：' + (report.value.title || '报告解读'))
+  uni.switchTab({ url: '/pages/chat/chat' })
+}
+
+async function addToVisit() {
+  if (!report.value || !session.memberId) return
+  try {
+    const result = await addMaterialToCurrent(session.memberId, { kind: 'report', refId: report.value.id, title: report.value.title || '报告解读', date: report.value.date || '', source: 'report' })
+    if (result.error) { uni.showToast({ title: result.error, icon: 'none' }); return }
+    uni.showToast({ title: result.added ? '已加入本次复诊资料' : '这份报告已在复诊单里', icon: 'none' })
+  } catch (err: any) { uni.showToast({ title: err?.message || '加入失败，请重试', icon: 'none' }) }
+}
+</script>
+
+<style>
+.report__title { margin-top: 2px; }
+.report__meta { margin-top: 6px; }
+.report__notice { margin-top: 10px; }
+.report__terms { margin-top: 14px; }
+.report__text { margin-top: 8px; }
+</style>

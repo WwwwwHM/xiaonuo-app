@@ -1,0 +1,255 @@
+<template>
+  <view class="clinic">
+    <view class="clinic__top">
+      <view class="clinic__back" @click="goBack">
+        <text class="clinic__back-text">‹ 退出</text>
+      </view>
+      <text class="clinic__top-title">诊室模式</text>
+      <text class="clinic__top-hint">大字 · 逐项核对</text>
+    </view>
+
+    <view v-if="loading" class="clinic__card">
+      <text class="clinic__text">正在打开准备单…</text>
+    </view>
+
+    <view v-else-if="result" class="clinic__body">
+      <view class="clinic__card clinic__card--done">
+        <text class="clinic__done-title">本次就诊已记录</text>
+        <text class="clinic__text">{{ resultSummary }}</text>
+      </view>
+      <view class="clinic__card">
+        <text class="clinic__section-title">下次复诊准备单已生成</text>
+        <text class="clinic__text">{{ nextDateText }}</text>
+        <text class="clinic__text clinic__muted">已带回 {{ result.nextVisit.questions.length }} 个没问完 / 没记答复的问题，以及 {{ result.nextVisit.materials.length }} 份资料。</text>
+        <view class="clinic__gap"></view>
+        <view class="clinic__btn clinic__btn--primary" @click="openNext">
+          <text class="clinic__btn-text clinic__btn-text--white">查看下次准备单</text>
+        </view>
+        <view class="clinic__gap"></view>
+        <view class="clinic__btn clinic__btn--secondary" @click="goHome">
+          <text class="clinic__btn-text clinic__btn-text--brand">回到复诊首页</text>
+        </view>
+      </view>
+    </view>
+
+    <view v-else-if="visit" class="clinic__body">
+      <view class="clinic__card">
+        <text class="clinic__member">{{ memberText }}</text>
+        <text class="clinic__date">{{ dateText }}</text>
+        <text v-if="placeText" class="clinic__muted">{{ placeText }}</text>
+      </view>
+
+      <view class="clinic__card">
+        <text class="clinic__section-title">本次资料（{{ visit.materials.length }}）</text>
+        <view v-if="!visit.materials.length" class="clinic__muted">
+          <text class="clinic__text clinic__muted">这次没有添加资料，可直接给医生看手机里的报告。</text>
+        </view>
+        <view v-for="m in visit.materials" :key="m.id" class="clinic__material">
+          <text class="clinic__material-title">{{ m.title }}</text>
+          <text class="clinic__material-status">{{ materialStatusLabel(m.status) }}</text>
+        </view>
+      </view>
+
+      <view v-if="!draftQuestions.length" class="clinic__card">
+        <text class="clinic__section-title">还没写问题</text>
+        <text class="clinic__text clinic__muted">没关系，可以直接给医生看上面的资料；也可以退出后在准备单里补写。</text>
+      </view>
+
+      <view v-for="(q, index) in draftQuestions" :key="q.id" class="clinic__card">
+        <view class="clinic__q-head">
+          <text class="clinic__q-num">{{ index + 1 }}</text>
+          <view v-if="q.key" class="clinic__key-badge">
+            <text class="clinic__key-text">最想问</text>
+          </view>
+          <text v-if="q.source === 'carry'" class="clinic__carry-text">上次带回</text>
+        </view>
+        <text class="clinic__question">{{ q.text }}</text>
+        <view class="clinic__gap"></view>
+        <view :class="'clinic__ask ' + (q.asked ? 'clinic__ask--on' : '')" @click="toggleAsked(q.id)">
+          <text :class="'clinic__ask-text ' + (q.asked ? 'clinic__ask-text--on' : '')">{{ q.asked ? '已问 · 点一下可取消' : '问到了？点这里标记已问' }}</text>
+        </view>
+        <view class="clinic__gap"></view>
+        <textarea class="clinic__answer" v-model="q.answer" placeholder="医生答复（可离开后再补记）" placeholder-style="color:#8ba0a3" maxlength="5000" auto-height />
+      </view>
+
+      <view class="clinic__card">
+        <text class="clinic__section-title">医生安排的下次复诊</text>
+        <text class="clinic__text clinic__muted">日期由你确认，格式 2027-01-15；不确定可先空着。</text>
+        <view class="clinic__gap"></view>
+        <input class="clinic__input" v-model="nextVisitDate" placeholder="如 2027-04-10" placeholder-style="color:#8ba0a3" maxlength="10" />
+        <text v-if="dateError" class="clinic__error">{{ dateError }}</text>
+      </view>
+
+      <view class="clinic__btn clinic__btn--primary" @click="askConfirm">
+        <text class="clinic__btn-text clinic__btn-text--white">完成本次就诊</text>
+      </view>
+      <text class="clinic__note">清单只帮助整理与记录，不替代医生诊断；完成前请核对医生答复是否记录无误。</text>
+    </view>
+
+    <view v-else class="clinic__card">
+      <text class="clinic__text">没有找到这张准备单。</text>
+      <view class="clinic__gap"></view>
+      <view class="clinic__btn clinic__btn--secondary" @click="goHome">
+        <text class="clinic__btn-text clinic__btn-text--brand">回到复诊首页</text>
+      </view>
+    </view>
+
+    <view v-if="confirmOpen" class="xn-overlay" @click="confirmOpen = false">
+      <view class="xn-sheet" @click.stop>
+        <text class="xn-t--section">完成本次就诊？</text>
+        <text class="xn-t--muted clinic__confirm-text">完成后，这次的问题和答复会留在记录里；没问到的、问了但没记答复的问题，以及本次资料会带到下一张准备单。「{{ notDoneCount }}」个问题会带到下次。</text>
+        <view class="xn-spacer"></view>
+        <view class="xn-btn xn-btn--primary" @click="complete">
+          <text class="xn-btn__text xn-btn__text--primary">确认完成</text>
+        </view>
+        <view class="xn-spacer"></view>
+        <view class="xn-btn xn-btn--quiet" @click="confirmOpen = false">
+          <text class="xn-btn__text xn-btn__text--quiet">再检查一下</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</template>
+
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { onLoad } from '@dcloudio/uni-app'
+import { ensureSession, currentMember, session } from '../../composables/useSession'
+import { completeCurrentVisit } from '../../composables/useVisitStore'
+import { api } from '../../core/api/client'
+import {
+  appointmentLabel, clinicQuestions, formatDateCN, materialStatusLabel, validateAppointmentDate
+} from '../../core/logic/visit-sheet'
+import type { Visit } from '../../core/logic/visit-sheet'
+import type { CompleteVisitResult } from '../../core/logic/types'
+
+const visit = ref<Visit | null>(null)
+const loading = ref(true)
+const draftQuestions = ref<any[]>([])
+const nextVisitDate = ref('')
+const dateError = ref('')
+const confirmOpen = ref(false)
+const result = ref<CompleteVisitResult | null>(null)
+const completing = ref(false)
+
+const memberText = computed(() => {
+  const m = currentMember()
+  return (m && m.name) || '当前成员'
+})
+const dateText = computed(() => (visit.value ? appointmentLabel(visit.value) : ''))
+const placeText = computed(() => {
+  if (!visit.value) return ''
+  return [visit.value.hospital, visit.value.department].filter(Boolean).join(' · ')
+})
+const notDoneCount = computed(() => draftQuestions.value.filter(q => !(q.asked === true && String(q.answer || '').trim())).length)
+const resultSummary = computed(() => {
+  if (!result.value) return ''
+  const answered = result.value.visit.questions.filter(q => q.asked && q.answer.trim()).length
+  const total = result.value.visit.questions.length
+  return '共 ' + total + ' 个问题，已记录 ' + answered + ' 条医生答复。'
+})
+const nextDateText = computed(() => {
+  if (!result.value) return ''
+  const date = formatDateCN(result.value.nextVisit.appointmentDate)
+  return date ? '下次复诊：' + date : '还没填写下次复诊日期（可随时在准备单里补上）'
+})
+
+onLoad(async (query: any) => {
+  const ok = await ensureSession()
+  if (!ok) return
+  try {
+    const id = query && query.id
+    if (!id || !session.memberId) return
+    let found: Visit | null = null
+    try { found = await api.visits.get(id, session.memberId) } catch { found = null }
+    if (!found) return
+    if (found.state === 'completed') {
+      // 已完成的就诊直接展示结果页，不重复完成
+      uni.redirectTo({ url: '/pages/visit/visit?id=' + found.id })
+      return
+    }
+    visit.value = found
+    draftQuestions.value = clinicQuestions(found).map(q => ({ ...q, answer: q.answer || '' }))
+    nextVisitDate.value = found.nextVisitDate || ''
+  } catch (err: any) {
+    uni.showToast({ title: err?.message || '读取失败', icon: 'none' })
+  } finally {
+    loading.value = false
+  }
+})
+
+function goBack() { uni.navigateBack() }
+function goHome() { uni.switchTab({ url: '/pages/visits/visits' }) }
+function openNext() {
+  if (result.value) uni.redirectTo({ url: '/pages/visit/visit?id=' + result.value.nextVisit.id })
+}
+function toggleAsked(id: string) {
+  const target = draftQuestions.value.find(q => q.id === id)
+  if (target) target.asked = !target.asked
+}
+function askConfirm() {
+  if (!validateAppointmentDate(nextVisitDate.value)) { dateError.value = '日期格式应为 2027-04-10 这样的有效日期'; return }
+  dateError.value = ''
+  confirmOpen.value = true
+}
+
+async function complete() {
+  if (!visit.value || completing.value) return
+  completing.value = true
+  try {
+    const saved = await completeCurrentVisit(visit.value, {
+      nextVisitDate: nextVisitDate.value,
+      answers: draftQuestions.value.map(q => ({ id: q.id, asked: q.asked === true, answer: q.answer || '' }))
+    })
+    result.value = saved
+    confirmOpen.value = false
+  } catch (err: any) {
+    uni.showToast({ title: err?.message || '保存失败，请重试', icon: 'none' })
+  } finally {
+    completing.value = false
+  }
+}
+</script>
+
+<style>
+.clinic { display: flex; flex-direction: column; min-height: 100vh; background-color: #eef1ef; padding-left: 16px; padding-right: 16px; padding-bottom: 30px; box-sizing: border-box; }
+.clinic__top { display: flex; flex-direction: row; align-items: center; justify-content: space-between; height: 56px; }
+.clinic__back { display: flex; flex-direction: row; align-items: center; height: 44px; padding-right: 10px; }
+.clinic__back-text { font-size: 16px; line-height: 22px; color: #078b80; font-weight: 600; }
+.clinic__top-title { font-size: 18px; line-height: 24px; font-weight: 700; color: #092b31; }
+.clinic__top-hint { font-size: 12px; line-height: 18px; color: #6b8184; }
+.clinic__body { display: flex; flex-direction: column; }
+.clinic__card { display: flex; flex-direction: column; background-color: #ffffff; border-radius: 18px; padding: 18px; margin-top: 12px; }
+.clinic__card--done { background-color: #e9f7f4; }
+.clinic__member { font-size: 22px; line-height: 30px; font-weight: 700; color: #092b31; }
+.clinic__date { font-size: 20px; line-height: 28px; color: #092b31; margin-top: 4px; }
+.clinic__section-title { font-size: 18px; line-height: 26px; font-weight: 700; color: #092b31; margin-bottom: 6px; }
+.clinic__done-title { font-size: 24px; line-height: 34px; font-weight: 700; color: #092b31; }
+.clinic__text { font-size: 18px; line-height: 28px; color: #092b31; }
+.clinic__muted { font-size: 15px; line-height: 24px; color: #5b7376; margin-top: 4px; }
+.clinic__material { display: flex; flex-direction: column; padding-top: 8px; padding-bottom: 8px; border-bottom: 1px solid #edf2f1; }
+.clinic__material-title { font-size: 19px; line-height: 27px; color: #092b31; font-weight: 600; }
+.clinic__material-status { font-size: 14px; line-height: 21px; color: #6b8184; margin-top: 2px; }
+.clinic__q-head { display: flex; flex-direction: row; align-items: center; margin-bottom: 6px; }
+.clinic__q-num { width: 28px; height: 28px; border-radius: 14px; background-color: #08aa9f; text-align: center; font-size: 15px; line-height: 28px; color: #ffffff; font-weight: 700; margin-right: 8px; }
+.clinic__key-badge { display: flex; flex-direction: row; align-items: center; padding: 3px 9px; border-radius: 12px; background-color: #fff1dd; margin-right: 8px; }
+.clinic__key-text { font-size: 13px; line-height: 18px; color: #b26408; font-weight: 700; }
+.clinic__carry-text { font-size: 13px; line-height: 18px; color: #078b80; }
+.clinic__question { font-size: 23px; line-height: 34px; font-weight: 700; color: #092b31; }
+.clinic__ask { display: flex; flex-direction: row; align-items: center; justify-content: center; min-height: 54px; border-radius: 27px; background-color: #f1f6f5; border: 1px solid #d7e6e3; }
+.clinic__ask--on { background-color: #e8f8ed; border-color: #9fd8b3; }
+.clinic__ask-text { font-size: 17px; line-height: 24px; color: #4d6669; font-weight: 600; }
+.clinic__ask-text--on { color: #1e8a52; }
+.clinic__answer { display: flex; flex-direction: column; min-height: 96px; padding: 12px 14px; background-color: #f4f7f6; border-radius: 12px; font-size: 18px; line-height: 27px; color: #092b31; box-sizing: border-box; }
+.clinic__input { display: flex; flex-direction: row; align-items: center; min-height: 54px; padding-left: 14px; padding-right: 14px; background-color: #f4f7f6; border-radius: 12px; font-size: 20px; color: #092b31; box-sizing: border-box; }
+.clinic__btn { display: flex; flex-direction: row; align-items: center; justify-content: center; min-height: 58px; border-radius: 29px; margin-top: 16px; padding-left: 18px; padding-right: 18px; }
+.clinic__btn--primary { background-color: #08aa9f; }
+.clinic__btn--secondary { background-color: #ffffff; border: 1px solid #a7ddd8; margin-top: 0; }
+.clinic__btn-text { font-size: 19px; line-height: 26px; font-weight: 700; }
+.clinic__btn-text--white { color: #ffffff; }
+.clinic__btn-text--brand { color: #078f87; }
+.clinic__error { font-size: 14px; line-height: 21px; color: #d85c4c; margin-top: 6px; }
+.clinic__gap { height: 10px; }
+.clinic__note { font-size: 12px; line-height: 19px; color: #7d9295; margin-top: 12px; }
+.clinic__confirm-text { margin-top: 8px; }
+</style>

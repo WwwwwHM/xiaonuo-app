@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" href="data:," />
+    <title>问小诺 · 预览壳（演示数据）</title>
+  </head>
+  <body>
+    <div id="shell">
+      <div id="preview-bar" class="xn-demo-bar">
+        <span class="xn-demo-bar__text">预览壳 · 全部为虚构演示数据，不连接真实模型与服务器</span>
+        <div id="preview-reset" class="xn-demo-bar__btn" role="button" tabindex="0">
+          <span class="xn-demo-bar__btn-text">重置演示</span>
+        </div>
+      </div>
+      <div id="app"></div>
+      <div id="preview-tabbar" class="xn-tabbar" style="display: none"></div>
+    </div>
+    <div id="preview-toast" class="xn-toast" style="display: none">
+      <span id="preview-toast-text" class="xn-toast__text"></span>
+    </div>
+    <script type="module" src="/main.ts"></script>
+  </body>
+</html>

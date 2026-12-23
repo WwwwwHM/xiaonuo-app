@@ -1,0 +1,209 @@
+<template>
+  <view class="xn-page xn-page--tab">
+    <view class="records__head">
+      <text class="xn-t--title">资料</text>
+      <text class="xn-t--small records__sub">{{ memberName }} 的报告与病历（{{ reports.length + records.length }} 份）</text>
+    </view>
+
+    <view v-if="uploading" class="xn-card xn-card--brand">
+      <text class="xn-t--body">{{ uploadLabel }} 上传中 {{ uploadPercent }}%…</text>
+    </view>
+
+    <view class="records__actions">
+      <view class="records__action" @click="goPaste">
+        <text class="records__action-title">粘贴报告文字</text>
+        <text class="records__action-desc">手头有文字版或想手动输入</text>
+      </view>
+      <view class="records__action" @click="chooseImage">
+        <text class="records__action-title">上传报告照片</text>
+        <text class="records__action-desc">拍下或从相册选一张</text>
+      </view>
+      <view class="records__action" @click="choosePdf">
+        <text class="records__action-title">选择报告文件</text>
+        <text class="records__action-desc">PDF 报告，不超过 25MB</text>
+      </view>
+      <view class="records__action" @click="goPathology">
+        <text class="records__action-title">扫智诺二维码</text>
+        <text class="records__action-desc">查看病理分析结果并追问</text>
+      </view>
+    </view>
+
+    <text v-if="error" class="xn-error">{{ error }}</text>
+
+    <view class="xn-card">
+      <view class="xn-row--between">
+        <text class="xn-t--section">报告</text>
+        <text class="xn-t--small">{{ reports.length }} 份</text>
+      </view>
+      <view v-if="!reports.length" class="xn-empty">
+        <text class="xn-empty__text">还没有报告。粘贴一段报告文字，或上传照片 / PDF。</text>
+      </view>
+      <view v-for="r in reports" :key="r.id" class="records__item">
+        <view class="records__item-main" @click="openReport(r.id)">
+          <text class="records__item-title">{{ r.title || '报告解读' }}</text>
+          <text class="records__item-meta">{{ r.date || '日期待核对' }} · {{ sourceLabel(r) }}</text>
+          <text class="records__item-excerpt">{{ excerpt(r.text) }}</text>
+        </view>
+        <view class="records__item-actions">
+          <view class="xn-btn xn-btn--secondary xn-btn--small" @click="openReport(r.id)">
+            <text class="xn-btn__text xn-btn__text--secondary xn-btn__text--small">查看</text>
+          </view>
+          <view class="xn-spacer"></view>
+          <view class="xn-btn xn-btn--secondary xn-btn--small" @click="addReportToVisit(r)">
+            <text class="xn-btn__text xn-btn__text--secondary xn-btn__text--small">加入复诊单</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="xn-card">
+      <view class="xn-row--between">
+        <text class="xn-t--section">病历夹</text>
+        <text class="xn-t--small">{{ records.length }} 份</text>
+      </view>
+      <view v-if="!records.length" class="xn-empty">
+        <text class="xn-empty__text">暂无病历资料。后续从问小诺对话或小程序同步的资料会出现在这里。</text>
+      </view>
+      <view v-for="v in records" :key="v.id" class="records__item">
+        <view class="records__item-main">
+          <text class="records__item-title">{{ v.title || '病历资料' }}</text>
+          <text class="records__item-meta">{{ v.date || v.createdAt || '日期待核对' }}</text>
+          <text class="records__item-excerpt">{{ excerpt(v.text) }}</text>
+        </view>
+        <view class="records__item-actions">
+          <view class="xn-btn xn-btn--secondary xn-btn--small" @click="addRecordToVisit(v)">
+            <text class="xn-btn__text xn-btn__text--secondary xn-btn__text--small">加入复诊单</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <text class="xn-note">资料仅你本人账号可见；报告原文可能设有保存期限，过期后只保留你确认过的电子版文字。</text>
+  </view>
+</template>
+
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { onShow } from '@dcloudio/uni-app'
+import { ensureSession, session, refresh, currentMember } from '../../composables/useSession'
+import { addMaterialToCurrent, newProgressId } from '../../composables/useVisitStore'
+import { api } from '../../core/api/client'
+
+const uploading = ref(false)
+const uploadPercent = ref(0)
+const uploadLabel = ref('报告')
+const error = ref('')
+
+const memberName = computed(() => {
+  const m = currentMember()
+  return (m && m.name) || '当前成员'
+})
+const reports = computed<any[]>(() => (session.bootstrap && session.bootstrap.reports) || [])
+const records = computed<any[]>(() => (session.bootstrap && session.bootstrap.records) || [])
+
+onShow(async () => {
+  const ok = await ensureSession()
+  if (!ok) return
+  try { await refresh(session.memberId) } catch (err: any) { error.value = err?.message || '资料加载失败，请下拉重试' }
+})
+
+function sourceLabel(r: any) {
+  const base = r.sourceType === 'image' ? '照片' : r.sourceType === 'file' ? 'PDF/文件' : r.sourceType === 'demo' ? '演示内容' : '文字版'
+  if (r.sourceDeleted && r.sourceType !== 'paste') return base + ' · 原文件已过期，仅保留电子版文字'
+  if (r.expiresAt && new Date(r.expiresAt).getTime() <= Date.now()) return base + ' · 原文件已过期，仅保留电子版文字'
+  return base
+}
+function excerpt(text: string) {
+  const value = String(text || '').replace(/\s+/g, ' ')
+  return value.length > 60 ? value.slice(0, 60) + '…' : value
+}
+
+function goPaste() { uni.navigateTo({ url: '/pages/report-new/report-new' }) }
+function goPathology() { uni.navigateTo({ url: '/pages/pathology/pathology?scan=1' }) }
+function openReport(id: string) { uni.navigateTo({ url: '/pages/report/report?id=' + id }) }
+
+async function addReportToVisit(r: any) {
+  if (!session.memberId) return
+  try {
+    const result = await addMaterialToCurrent(session.memberId, { kind: 'report', refId: r.id, title: r.title || '报告解读', date: r.date || '', source: 'report' })
+    if (result.error) { uni.showToast({ title: result.error, icon: 'none' }); return }
+    uni.showToast({ title: result.added ? '已加入本次复诊资料' : '这份报告已在复诊单里', icon: 'none' })
+  } catch (err: any) { uni.showToast({ title: err?.message || '加入失败，请重试', icon: 'none' }) }
+}
+
+async function addRecordToVisit(v: any) {
+  if (!session.memberId) return
+  try {
+    const result = await addMaterialToCurrent(session.memberId, { kind: 'document', refId: v.id, title: v.title || '病历资料', date: v.date || '', source: 'document' })
+    if (result.error) { uni.showToast({ title: result.error, icon: 'none' }); return }
+    uni.showToast({ title: result.added ? '已加入本次复诊资料' : '这份资料已在复诊单里', icon: 'none' })
+  } catch (err: any) { uni.showToast({ title: err?.message || '加入失败，请重试', icon: 'none' }) }
+}
+
+function chooseImage() {
+  const anyUni = uni as any
+  if (typeof anyUni.chooseImage !== 'function') {
+    uni.showToast({ title: '当前环境不支持选图，请用「粘贴报告文字」；真机调用系统相册', icon: 'none' })
+    return
+  }
+  anyUni.chooseImage({
+    count: 1, sizeType: ['compressed'], sourceType: ['album', 'camera'],
+    success: (res: any) => {
+      const path = res.tempFilePaths && res.tempFilePaths[0]
+      if (path) uploadReport(path, 'image', '报告照片')
+    },
+    fail: () => uni.showToast({ title: '没有选择照片，可改用粘贴文字', icon: 'none' })
+  })
+}
+
+function choosePdf() {
+  const anyUni = uni as any
+  if (typeof anyUni.chooseFile !== 'function') {
+    uni.showToast({ title: '当前环境不支持选择文件，请用「粘贴报告文字」；真机调用系统文件选择', icon: 'none' })
+    return
+  }
+  anyUni.chooseFile({
+    count: 1, extension: ['.pdf'],
+    success: (res: any) => {
+      const files = res.tempFiles || []
+      const file = files[0]
+      if (!file) return
+      if (file.size && file.size > 25 * 1024 * 1024) { uni.showToast({ title: '文件超过 25MB，请压缩或拆分后再传', icon: 'none' }); return }
+      uploadReport(file.path, 'file', '报告文件')
+    },
+    fail: () => uni.showToast({ title: '没有选择文件，可改用粘贴文字', icon: 'none' })
+  })
+}
+
+async function uploadReport(filePath: string, sourceType: 'image' | 'file', label: string) {
+  if (!session.memberId || uploading.value) return
+  uploading.value = true
+  uploadLabel.value = label
+  uploadPercent.value = 0
+  error.value = ''
+  try {
+    const report = await api.reports.uploadFile(session.memberId, filePath, { sourceType, title: label, progressId: newProgressId() }, percent => { uploadPercent.value = percent })
+    await refresh(session.memberId)
+    uni.navigateTo({ url: '/pages/report/report?id=' + report.id })
+  } catch (err: any) {
+    error.value = err?.message || '上传失败，文件仍保留在本机，可重试'
+  } finally {
+    uploading.value = false
+  }
+}
+</script>
+
+<style>
+.records__head { display: flex; flex-direction: column; padding-top: 18px; padding-bottom: 4px; }
+.records__sub { margin-top: 4px; }
+.records__actions { display: flex; flex-direction: row; flex-wrap: wrap; justify-content: space-between; margin-top: 10px; }
+.records__action { display: flex; flex-direction: column; width: 48.5%; background-color: #ffffff; border-radius: 16px; padding: 14px 12px; margin-top: 8px; box-sizing: border-box; border: 1px solid #dbeae7; }
+.records__action-title { font-size: 15px; line-height: 22px; font-weight: 700; color: #092b31; }
+.records__action-desc { font-size: 12px; line-height: 18px; color: #6b8184; margin-top: 3px; }
+.records__item { display: flex; flex-direction: column; padding-top: 12px; padding-bottom: 12px; border-bottom: 1px solid #edf2f1; }
+.records__item-main { display: flex; flex-direction: column; }
+.records__item-title { font-size: 16px; line-height: 23px; font-weight: 700; color: #092b31; }
+.records__item-meta { font-size: 12px; line-height: 18px; color: #6b8184; margin-top: 2px; }
+.records__item-excerpt { font-size: 13px; line-height: 20px; color: #4d6669; margin-top: 4px; }
+.records__item-actions { display: flex; flex-direction: row; align-items: center; margin-top: 8px; }
+</style>

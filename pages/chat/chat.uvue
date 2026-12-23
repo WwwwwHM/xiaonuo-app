@@ -1,0 +1,277 @@
+<template>
+  <view class="xn-page xn-page--tab chat">
+    <view class="xn-topbar">
+      <view class="chat__title-box">
+        <text class="xn-topbar__title">问小诺</text>
+        <text class="xn-t--tiny">{{ memberName }}</text>
+      </view>
+      <view class="chat__top-actions">
+        <text class="xn-topbar__action-text chat__history-link" @click="goHistory">历史</text>
+        <text v-if="state.messages.length && state.phase !== 'running'" class="xn-topbar__action-text" @click="onClear">清空对话</text>
+      </view>
+    </view>
+
+    <view class="chat__boundary">
+      <text class="chat__boundary-text">回答由 AI 生成，可能存在错误，仅供参考，不替代医生诊断；请与主管医生核对。</text>
+    </view>
+
+    <view v-if="state.context.type !== 'general'" class="chat__context">
+      <view class="chat__context-main">
+        <text class="xn-t--tiny">正在咨询</text>
+        <text class="chat__context-title">{{ state.contextLabel || contextFallback }}</text>
+      </view>
+      <view class="chat__context-close" @click="dropContext">
+        <text class="chat__context-close-text">结束</text>
+      </view>
+    </view>
+
+    <view v-if="session.loginRequired" class="xn-card xn-card--warn">
+      <text class="xn-t--body">免费体验额度已用完。登录后可继续使用，记录会保存到你的账号。</text>
+      <view class="xn-spacer"></view>
+      <view class="xn-btn xn-btn--secondary xn-btn--small" @click="goLogin">
+        <text class="xn-btn__text xn-btn__text--secondary xn-btn__text--small">去登录</text>
+      </view>
+    </view>
+
+    <scroll-view class="chat__scroll" scroll-y="true" :scroll-into-view="scrollTarget">
+      <view v-if="state.conversationLoading" class="chat__loading">
+        <text class="xn-t--muted">正在加载对话…</text>
+      </view>
+
+      <view v-if="!state.messages.length && state.phase !== 'running' && !state.conversationLoading" class="chat__welcome">
+        <text class="chat__welcome-title">你好，我是小诺</text>
+        <text class="chat__welcome-sub">可以问报告里的术语、复诊要准备什么，或者把担心的事先说清楚。我不会下诊断，也不开药。</text>
+        <view class="chat__prompts">
+          <view v-for="prompt in prompts" :key="prompt" class="chat__prompt" @click="usePrompt(prompt)">
+            <text class="chat__prompt-text">{{ prompt }}</text>
+          </view>
+        </view>
+      </view>
+
+      <view v-for="m in state.messages" :key="m.id" :class="'chat__row ' + (m.role === 'user' ? 'chat__row--user' : 'chat__row--ai')">
+        <view v-if="m.role === 'assistant'" class="chat__avatar">
+          <text class="chat__avatar-text">诺</text>
+        </view>
+        <view v-if="m.reminder" class="chat__bubble chat__bubble--ai chat__reminder">
+          <view class="chat__reminder-head">
+            <view class="xn-pill">
+              <text class="xn-pill__text">定时提醒</text>
+            </view>
+            <text class="chat__reminder-due">原定 {{ m.reminder.dueLabel }}</text>
+          </view>
+          <text class="chat__reminder-title">{{ m.reminder.title }}</text>
+          <text v-if="m.reminder.location" class="chat__reminder-line">地点：{{ m.reminder.location }}</text>
+          <text v-if="m.reminder.details" class="chat__reminder-line">备注：{{ m.reminder.details }}</text>
+          <text class="chat__reminder-hint">这是你设置的定时提醒，到了约定时间由小诺在这里送达。</text>
+        </view>
+        <view v-else :class="'chat__bubble ' + (m.role === 'user' ? 'chat__bubble--user' : 'chat__bubble--ai')">
+          <text :class="'chat__msg-text ' + (m.role === 'user' ? 'chat__msg-text--user' : 'chat__msg-text--ai')">{{ m.text }}</text>
+          <view v-if="m.role === 'user'" class="chat__msg-actions">
+            <text class="chat__save-link" @click="saveQuestion(m.text)">记到复诊单</text>
+          </view>
+          <view v-if="m.role === 'assistant' && m.followUps && m.followUps.length" class="chat__followups">
+            <view v-for="f in m.followUps" :key="f" class="xn-chip" @click="usePrompt(f)">
+              <text class="xn-chip__text">{{ f }}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view v-if="state.phase === 'running'" class="chat__row chat__row--ai">
+        <view class="chat__avatar">
+          <text class="chat__avatar-text">诺</text>
+        </view>
+        <view class="chat__bubble chat__bubble--ai">
+          <text class="chat__msg-text chat__msg-text--ai">{{ state.streamingText || state.progressText || '小诺收到了，正在想…' }}</text>
+          <text v-if="state.progressHint" class="chat__hint">{{ state.progressHint }}</text>
+          <view class="chat__stop" @click="onStop">
+            <text class="chat__stop-text">停止生成</text>
+          </view>
+        </view>
+      </view>
+
+      <view v-if="state.error" class="xn-card xn-card--warn chat__error-card">
+        <text class="xn-t--danger">{{ state.error }}</text>
+        <text v-if="state.failedQuestion" class="xn-t--small chat__error-q">原问题：{{ state.failedQuestion }}</text>
+        <view class="xn-spacer"></view>
+        <view class="xn-btn xn-btn--secondary xn-btn--small" @click="onRetry">
+          <text class="xn-btn__text xn-btn__text--secondary xn-btn__text--small">重新发送</text>
+        </view>
+      </view>
+      <view id="chat-bottom" class="chat__bottom-anchor"></view>
+    </scroll-view>
+
+    <view class="chat__composer">
+      <input class="chat__input" v-model="draft" placeholder="把想确认的事写下来…" placeholder-style="color:#8ba0a3" maxlength="2000" confirm-type="send" @confirm="onSend" />
+      <view :class="'xn-btn chat__send ' + (canSend ? 'xn-btn--primary' : 'xn-btn--quiet')" @click="onSend">
+        <text :class="'xn-btn__text xn-btn__text--small ' + (canSend ? 'xn-btn__text--primary' : 'xn-btn__text--quiet')">{{ state.phase === 'running' ? '生成中' : '发送' }}</text>
+      </view>
+    </view>
+    <text class="chat__voice-note">当前内测版仅支持文字提问（可用输入法自带的语音转文字）；语音录音与朗读将在接入 xn-speech 后开放。</text>
+  </view>
+</template>
+
+<script setup lang="ts">
+import { computed, nextTick, ref, watch } from 'vue'
+import { onHide, onLoad, onShow, onUnload } from '@dcloudio/uni-app'
+import { session, currentMember, ensureSession } from '../../composables/useSession'
+import { addQuestionToCurrent } from '../../composables/useVisitStore'
+import {
+  chatState as state, ensureChatFor, hydrateConversation, syncReminderInbox, welcomePrompts,
+  sendQuestion, stopChat, retryFailed, clearChatMessages, clearChatContext
+} from '../../composables/useChat'
+
+const draft = ref('')
+const scrollTarget = ref('')
+const prompts = welcomePrompts()
+let inboxTimer: any = null
+
+const memberName = computed(() => {
+  const m = currentMember()
+  return (m && m.name) || '当前成员'
+})
+const canSend = computed(() => state.phase !== 'running' && !state.syncing && draft.value.trim().length > 0)
+const contextFallback = computed(() => {
+  if (state.context.type === 'report') return '这份报告的内容'
+  if (state.context.type === 'pathology') return '智诺病理分析结果'
+  return '当前资料'
+})
+
+onLoad(async (query: any) => {
+  const ok = await ensureSession()
+  if (!ok) return
+  ensureChatFor(session.memberId)
+  await hydrateConversation()
+  const preset = query && query.q ? decodeURIComponent(String(query.q)) : ''
+  if (preset) await sendQuestion(preset)
+})
+
+onShow(async () => {
+  const ok = await ensureSession()
+  if (!ok) return
+  ensureChatFor(session.memberId)
+  await hydrateConversation()
+  startInboxPolling()
+})
+
+onHide(() => stopInboxPolling())
+onUnload(() => stopInboxPolling())
+
+// 到期提醒收件箱：进入页面先同步一次，停留期间每 15 秒看一次；只追加未展示过的提醒卡片。
+function stopInboxPolling() {
+  if (inboxTimer) { clearInterval(inboxTimer); inboxTimer = null }
+}
+function startInboxPolling() {
+  stopInboxPolling()
+  void pullReminderInbox(false)
+  inboxTimer = setInterval(() => { void pullReminderInbox(true) }, 15000)
+}
+async function pullReminderInbox(notify: boolean) {
+  const added = await syncReminderInbox()
+  if (added > 0) {
+    scrollToBottom()
+    if (notify) uni.showToast({ title: '收到定时提醒', icon: 'none' })
+  }
+}
+
+// 新消息/阶段变化后滚动到底部（原生 scroll-view 用 scroll-into-view；先清空再设值以重复触发）
+function scrollToBottom() {
+  scrollTarget.value = ''
+  nextTick(() => { scrollTarget.value = 'chat-bottom' })
+}
+watch(() => state.messages.length, () => scrollToBottom())
+watch(() => state.phase, (value, previous) => {
+  scrollToBottom()
+  // 回答完成后再同步一次收件箱：第一问新建会话时，到期提醒会挂到这段新会话里。
+  if (value === 'idle' && previous === 'running') void pullReminderInbox(false)
+})
+
+async function onSend() {
+  if (!canSend.value) return
+  const text = draft.value
+  if (await sendQuestion(text)) draft.value = ''
+}
+
+function usePrompt(prompt: string) {
+  if (state.phase === 'running' || state.syncing) return
+  void sendQuestion(prompt)
+}
+
+function onStop() { stopChat() }
+function onRetry() { retryFailed() }
+function goLogin() { uni.navigateTo({ url: '/pages/login/login' }) }
+function goHistory() { uni.navigateTo({ url: '/pages/history/history' }) }
+function dropContext() { clearChatContext() }
+
+function onClear() {
+  // 两次点击确认，避免依赖平台 showModal 的已知问题；清空后从一段新对话开始，原对话保留在历史里。
+  if (clearArmed.value) { clearArmed.value = false; clearChatMessages(); return }
+  clearArmed.value = true
+  uni.showToast({ title: '再点一次「清空对话」确认', icon: 'none' })
+  setTimeout(() => { clearArmed.value = false }, 2500)
+}
+
+async function saveQuestion(text: string) {
+  if (!session.memberId) return
+  try {
+    const result = await addQuestionToCurrent(session.memberId, text.slice(0, 500), 'chat')
+    if (result.error) { uni.showToast({ title: result.error, icon: 'none' }); return }
+    uni.showToast({ title: result.added ? '已记到本次复诊准备单' : '这个问题已在复诊单里', icon: 'none' })
+  } catch (err: any) {
+    uni.showToast({ title: err?.message || '保存失败，请重试', icon: 'none' })
+  }
+}
+const clearArmed = ref(false)
+</script>
+
+<style>
+.chat { padding-bottom: 150px; }
+.chat__title-box { display: flex; flex-direction: column; }
+.chat__top-actions { display: flex; flex-direction: row; align-items: center; }
+.chat__history-link { margin-right: 14px; }
+.chat__loading { display: flex; flex-direction: column; padding-top: 28px; padding-bottom: 12px; }
+.chat__reminder { border: 1px solid #bfe6df; background-color: #f3fbf9; }
+.chat__reminder-head { display: flex; flex-direction: row; align-items: center; justify-content: space-between; }
+.chat__reminder-due { font-size: 12px; line-height: 18px; color: #6b8184; margin-left: 8px; }
+.chat__reminder-title { font-size: 17px; line-height: 25px; font-weight: 700; color: #092b31; margin-top: 8px; }
+.chat__reminder-line { font-size: 14px; line-height: 22px; color: #33575a; margin-top: 4px; }
+.chat__reminder-hint { font-size: 12px; line-height: 18px; color: #7d9295; margin-top: 8px; }
+.chat__boundary { display: flex; flex-direction: column; padding: 8px 12px; background-color: #eef7f5; border-radius: 12px; }
+.chat__boundary-text { font-size: 12px; line-height: 19px; color: #33575a; }
+.chat__context { display: flex; flex-direction: row; align-items: center; justify-content: space-between; background-color: #ffffff; border-radius: 14px; padding: 10px 12px; margin-top: 10px; }
+.chat__context-main { display: flex; flex-direction: column; flex: 1; }
+.chat__context-title { font-size: 14px; line-height: 21px; color: #092b31; font-weight: 600; margin-top: 2px; }
+.chat__context-close { display: flex; flex-direction: row; align-items: center; padding: 6px 10px; }
+.chat__context-close-text { font-size: 13px; line-height: 18px; color: #d85c4c; }
+.chat__scroll { display: flex; flex-direction: column; flex: 1; margin-top: 8px; }
+.chat__welcome { display: flex; flex-direction: column; padding-top: 26px; padding-bottom: 16px; }
+.chat__welcome-title { font-size: 24px; line-height: 34px; font-weight: 700; color: #092b31; }
+.chat__welcome-sub { font-size: 15px; line-height: 25px; color: #4d6669; margin-top: 8px; }
+.chat__prompts { display: flex; flex-direction: column; margin-top: 14px; }
+.chat__prompt { display: flex; flex-direction: row; align-items: center; background-color: #ffffff; border-radius: 14px; padding: 13px 14px; margin-top: 8px; border: 1px solid #dbeae7; }
+.chat__prompt-text { font-size: 15px; line-height: 22px; color: #078b80; }
+.chat__row { display: flex; flex-direction: row; align-items: flex-start; margin-top: 14px; }
+.chat__row--user { display: flex; flex-direction: row; justify-content: flex-end; }
+.chat__row--ai { display: flex; flex-direction: row; justify-content: flex-start; }
+.chat__avatar { width: 30px; height: 30px; border-radius: 15px; background-color: #08aa9f; display: flex; flex-direction: column; align-items: center; justify-content: center; margin-right: 8px; margin-top: 2px; }
+.chat__avatar-text { font-size: 14px; line-height: 18px; color: #ffffff; font-weight: 700; }
+.chat__bubble { display: flex; flex-direction: column; max-width: 82%; padding: 12px 14px; border-radius: 16px; }
+.chat__bubble--user { background-color: #08aa9f; border-top-right-radius: 4px; }
+.chat__bubble--ai { background-color: #ffffff; border-top-left-radius: 4px; }
+.chat__msg-text { font-size: 16px; line-height: 26px; white-space: pre-wrap; }
+.chat__msg-text--user { color: #ffffff; }
+.chat__msg-text--ai { color: #092b31; }
+.chat__msg-actions { display: flex; flex-direction: row; justify-content: flex-end; margin-top: 6px; }
+.chat__save-link { font-size: 12px; line-height: 18px; color: #e3fffb; text-decoration: underline; }
+.chat__followups { display: flex; flex-direction: row; flex-wrap: wrap; margin-top: 4px; }
+.chat__hint { font-size: 13px; line-height: 20px; color: #6b8184; margin-top: 4px; }
+.chat__stop { display: flex; flex-direction: row; align-items: center; justify-content: center; align-self: flex-start; min-height: 34px; padding-left: 12px; padding-right: 12px; border-radius: 17px; background-color: #eef3f2; margin-top: 10px; }
+.chat__stop-text { font-size: 13px; line-height: 18px; color: #33575a; }
+.chat__error-card { margin-top: 12px; }
+.chat__error-q { margin-top: 4px; }
+.chat__bottom-anchor { height: 20px; }
+.chat__composer { display: flex; flex-direction: row; align-items: center; position: fixed; left: 0; right: 0; bottom: 62px; padding: 8px 14px; background-color: #eef1ef; }
+.chat__input { display: flex; flex-direction: row; align-items: center; flex: 1; min-height: 46px; padding-left: 14px; padding-right: 14px; background-color: #ffffff; border-radius: 23px; font-size: 16px; color: #092b31; border: 1px solid #d7e6e3; box-sizing: border-box; }
+.chat__send { margin-left: 8px; min-height: 46px; border-radius: 23px; padding-left: 16px; padding-right: 16px; }
+.chat__voice-note { position: fixed; left: 14px; right: 14px; bottom: 14px; font-size: 11px; line-height: 16px; color: #7d9295; background-color: #eef1ef; padding-top: 2px; }
+</style>
