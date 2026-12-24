@@ -7,6 +7,7 @@
       <text class="xn-topbar__title">复诊准备单</text>
       <text class="xn-topbar__action-text" @click="saveAll">保存</text>
     </view>
+    <image class="xn-toprule" src="/static/theme/spectrum.png" mode="scaleToFill" />
 
     <view v-if="loading" class="xn-card">
       <text class="xn-t--muted">正在读取准备单…</text>
@@ -104,6 +105,7 @@
         <view class="edit__add-row">
           <input class="xn-input edit__add-input" v-model="newQuestion" placeholder="例如：下次复查间隔多久？" placeholder-style="color:#8ea6dd" maxlength="500" />
           <view class="xn-btn xn-btn--primary edit__add-btn" @click="addQuestionRow">
+            <image class="xn-btn__bg" src="/static/theme/btn-gradient.png" mode="scaleToFill" />
             <text class="xn-btn__text xn-btn__text--primary">添加</text>
           </view>
         </view>
@@ -118,6 +120,7 @@
 
       <view class="xn-spacer--lg"></view>
       <view class="xn-btn xn-btn--primary" @click="saveAndClinic">
+        <image class="xn-btn__bg" src="/static/theme/btn-gradient.png" mode="scaleToFill" />
         <text class="xn-btn__text xn-btn__text--primary">保存并进入诊室模式</text>
       </view>
       <view class="xn-spacer"></view>
@@ -140,6 +143,7 @@
           </view>
           <view class="edit__hgap"></view>
           <view class="xn-btn xn-btn--primary edit__half" @click="saveNote">
+            <image class="xn-btn__bg" src="/static/theme/btn-gradient.png" mode="scaleToFill" />
             <text class="xn-btn__text xn-btn__text--primary">加入准备单</text>
           </view>
         </view>

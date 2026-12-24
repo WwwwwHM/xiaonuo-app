@@ -25,6 +25,7 @@
 
     <view v-if="gate && !declined" class="privacy__actions">
       <view class="xn-btn xn-btn--primary" @click="agree">
+        <image class="xn-btn__bg" src="/static/theme/btn-gradient.png" mode="scaleToFill" />
         <text class="xn-btn__text xn-btn__text--primary">同意并继续</text>
       </view>
       <view class="xn-spacer"></view>

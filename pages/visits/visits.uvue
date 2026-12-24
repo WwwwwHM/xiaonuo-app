@@ -11,6 +11,7 @@
           <text class="visits__member-arrow">切换 ›</text>
         </view>
       </view>
+      <image class="xn-subrule" src="/static/theme/spectrum.png" mode="scaleToFill" />
     </view>
 
     <view v-if="error" class="xn-card xn-card--warn">
@@ -25,17 +26,21 @@
       <text class="xn-t--muted">正在整理 {{ memberName }} 的复诊准备单…</text>
     </view>
 
-    <view v-else-if="!current && !past.length" class="xn-card xn-card--brand">
-      <view class="xn-rule"></view>
-      <text class="xn-t--section">把这次复诊要问的事，先记下来</text>
-      <text class="xn-t--muted visits__gap">不用先聊天。可以直接写下最想问医生的问题，再把这次要带的报告放进来，出门前核一遍。</text>
-      <view class="xn-spacer"></view>
-      <view class="xn-btn xn-btn--primary" @click="startVisit">
-        <text class="xn-btn__text xn-btn__text--primary">新建本次复诊准备单</text>
-      </view>
-      <view class="xn-spacer"></view>
-      <view class="xn-btn xn-btn--secondary" @click="goRecords">
-        <text class="xn-btn__text xn-btn__text--secondary">先添加本次资料</text>
+    <view v-else-if="!current && !past.length" class="xn-card xn-card--brand visits__hero">
+      <image class="visits__hero-bg" src="/static/theme/aurora-card.png" mode="scaleToFill" />
+      <view class="xn-hero-body">
+        <image class="xn-rule-img" src="/static/theme/spectrum.png" mode="scaleToFill" />
+        <text class="xn-t--section">把这次复诊要问的事，先记下来</text>
+        <text class="xn-t--muted visits__gap">不用先聊天。可以直接写下最想问医生的问题，再把这次要带的报告放进来，出门前核一遍。</text>
+        <view class="xn-spacer"></view>
+        <view class="xn-btn xn-btn--primary" @click="startVisit">
+          <image class="xn-btn__bg" src="/static/theme/btn-gradient.png" mode="scaleToFill" />
+          <text class="xn-btn__text xn-btn__text--primary">新建本次复诊准备单</text>
+        </view>
+        <view class="xn-spacer"></view>
+        <view class="xn-btn xn-btn--secondary" @click="goRecords">
+          <text class="xn-btn__text xn-btn__text--secondary">先添加本次资料</text>
+        </view>
       </view>
     </view>
 
@@ -73,6 +78,7 @@
 
       <view class="xn-spacer"></view>
       <view class="xn-btn xn-btn--primary" @click="goClinic">
+        <image class="xn-btn__bg" src="/static/theme/btn-gradient.png" mode="scaleToFill" />
         <text class="xn-btn__text xn-btn__text--primary">{{ current.questions.length ? '进入诊室模式' : '先写下最关心的问题' }}</text>
       </view>
       <view class="xn-spacer"></view>
@@ -190,6 +196,8 @@ function pastSummary(visit: any) {
 
 <style>
 .visits__head { display: flex; flex-direction: column; padding-top: 18px; padding-bottom: 4px; }
+.visits__hero { position: relative; overflow: hidden; }
+.visits__hero-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 .visits__hello { display: flex; flex-direction: column; }
 .visits__member { display: flex; flex-direction: row; align-items: center; padding: 8px 12px; background-color: #0e2868; border-radius: 18px; border: 1px solid rgba(132, 180, 255, 0.24); }
 .visits__member-text { font-size: 14px; line-height: 20px; color: #f5f8ff; font-weight: 600; }

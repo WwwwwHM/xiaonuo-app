@@ -1,3 +1,4 @@
+import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
@@ -41,9 +42,44 @@ function uvuePreviewTransform() {
   }
 }
 
+// 真机包把项目根目录的 static/ 原样打进应用；预览壳把它挂到 /static/*，保证同一份 `<image src="/static/...">` 两边通用。
+function staticAssetsPlugin() {
+  const staticDir = path.resolve(projectRoot, 'static')
+  return {
+    name: 'xn-static-assets',
+    configureServer(server: any) {
+      server.middlewares.use((req: any, res: any, next: any) => {
+        const url = String(req.url || '')
+        if (!url.startsWith('/static/')) return next()
+        const relative = decodeURIComponent(url.split('?')[0]).slice('/static/'.length)
+        const file = path.resolve(staticDir, relative)
+        if (!file.startsWith(staticDir) || !fs.existsSync(file) || !fs.statSync(file).isFile()) return next()
+        const types: Record<string, string> = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' }
+        res.setHeader('Content-Type', types[path.extname(file).toLowerCase()] || 'application/octet-stream')
+        res.setHeader('Cache-Control', 'no-cache')
+        fs.createReadStream(file).pipe(res)
+      })
+    },
+    generateBundle(this: any) {
+      if (!fs.existsSync(staticDir)) return
+      const ctx = this
+      const emitDir = (dir: string) => {
+        for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+          const full = path.join(dir, entry.name)
+          if (entry.isDirectory()) { emitDir(full); continue }
+          const rel = path.relative(staticDir, full).split(path.sep).join('/')
+          ctx.emitFile({ type: 'asset', fileName: 'static/' + rel, source: fs.readFileSync(full) })
+        }
+      }
+      emitDir(staticDir)
+    }
+  }
+}
+
 export default defineConfig({
   root: previewDir,
   plugins: [
+    staticAssetsPlugin(),
     uvuePreviewTransform(),
     vue({ include: [/\.vue$/, /\.uvue$/] })
   ],

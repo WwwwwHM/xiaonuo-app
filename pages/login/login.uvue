@@ -1,25 +1,30 @@
 <template>
   <view class="xn-page">
     <view class="login__brand">
-      <view class="xn-rule"></view>
+      <image class="xn-rule-img" src="/static/theme/spectrum.png" mode="scaleToFill" />
       <view class="login__logo">
+        <image class="login__logo-bg" src="/static/theme/btn-gradient.png" mode="scaleToFill" />
         <text class="login__logo-text">诺</text>
       </view>
       <text class="login__title">问小诺</text>
       <text class="login__sub">把每次复诊要带的资料、要问的问题，整理在同一张清单里</text>
     </view>
 
-    <view class="xn-card xn-card--brand">
-      <text class="xn-t--section">先以游客身份体验</text>
-      <text class="xn-t--muted login__desc">可以问报告、扫码看智诺结果、整理复诊准备单。游客体验的 AI 次数按天有限，记录保存在当前设备。</text>
-      <view class="xn-spacer"></view>
-      <view v-if="busy" class="xn-btn xn-btn--quiet">
-        <text class="xn-btn__text xn-btn__text--quiet">正在进入…</text>
+    <view class="xn-card xn-card--brand login__guest">
+      <image class="login__guest-bg" src="/static/theme/aurora-card.png" mode="scaleToFill" />
+      <view class="xn-hero-body">
+        <text class="xn-t--section">先以游客身份体验</text>
+        <text class="xn-t--muted login__desc">可以问报告、扫码看智诺结果、整理复诊准备单。游客体验的 AI 次数按天有限，记录保存在当前设备。</text>
+        <view class="xn-spacer"></view>
+        <view v-if="busy" class="xn-btn xn-btn--quiet">
+          <text class="xn-btn__text xn-btn__text--quiet">正在进入…</text>
+        </view>
+        <view v-else class="xn-btn xn-btn--primary" @click="guest">
+          <image class="xn-btn__bg" src="/static/theme/btn-gradient.png" mode="scaleToFill" />
+          <text class="xn-btn__text xn-btn__text--primary">以游客身份继续</text>
+        </view>
+        <text v-if="error" class="xn-error">{{ error }}</text>
       </view>
-      <view v-else class="xn-btn xn-btn--primary" @click="guest">
-        <text class="xn-btn__text xn-btn__text--primary">以游客身份继续</text>
-      </view>
-      <text v-if="error" class="xn-error">{{ error }}</text>
     </view>
 
     <view class="xn-card">
@@ -62,8 +67,11 @@ function openPrivacy() { uni.navigateTo({ url: '/pages/privacy/privacy?mode=view
 
 <style>
 .login__brand { display: flex; flex-direction: column; align-items: flex-start; padding-top: 48px; padding-bottom: 14px; }
-.login__logo { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 22px; background-color: #4fc3f0; }
-.login__logo-text { font-size: 30px; line-height: 38px; font-weight: 700; color: #04143d; }
+.login__logo { display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; overflow: hidden; width: 64px; height: 64px; border-radius: 22px; background-color: #4fc3f0; }
+.login__logo-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.login__logo-text { position: relative; font-size: 30px; line-height: 38px; font-weight: 700; color: #04143d; }
+.login__guest { position: relative; overflow: hidden; }
+.login__guest-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 .login__title { font-size: 28px; line-height: 38px; font-weight: 700; color: #f5f8ff; margin-top: 14px; }
 .login__sub { font-size: 15px; line-height: 24px; color: #a9bdeb; margin-top: 6px; }
 .login__desc { margin-top: 8px; }

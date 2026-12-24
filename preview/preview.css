@@ -23,6 +23,8 @@ textarea { resize: none; width: 100%; }
 input::placeholder, textarea::placeholder { color: #8ea6dd; }
 
 img { object-fit: cover; }
+/* 主题渐变素材按 uni image mode="scaleToFill" 拉伸；预览 img 默认 cover 会裁掉色带 */
+.xn-btn__bg, .xn-rule-img, .xn-strip, .launch__bg, .launch__logo-bg, .launch__rule, .login__logo-bg, .login__guest-bg, .visits__hero-bg, .clinic__done-bg, .chat__welcome-art { object-fit: fill; }
 .xn-md__img { width: 100%; object-fit: cover; }
 
 /* 预览壳层级：普通弹层盖住 tabBar，toast 最高 */

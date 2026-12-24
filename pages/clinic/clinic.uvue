@@ -7,6 +7,7 @@
       <text class="clinic__top-title">诊室模式</text>
       <text class="clinic__top-hint">大字 · 逐项核对</text>
     </view>
+    <image class="xn-toprule" src="/static/theme/spectrum.png" mode="scaleToFill" />
 
     <view v-if="loading" class="clinic__card">
       <text class="clinic__text">正在打开准备单…</text>
@@ -14,8 +15,11 @@
 
     <view v-else-if="result" class="clinic__body">
       <view class="clinic__card clinic__card--done">
-        <text class="clinic__done-title">本次就诊已记录</text>
-        <text class="clinic__text">{{ resultSummary }}</text>
+        <image class="clinic__done-bg" src="/static/theme/aurora-card.png" mode="scaleToFill" />
+        <view class="xn-hero-body">
+          <text class="clinic__done-title">本次就诊已记录</text>
+          <text class="clinic__text">{{ resultSummary }}</text>
+        </view>
       </view>
       <view class="clinic__card">
         <text class="clinic__section-title">下次复诊准备单已生成</text>
@@ -23,6 +27,7 @@
         <text class="clinic__text clinic__muted">已带回 {{ result.nextVisit.questions.length }} 个没问完 / 没记答复的问题，以及 {{ result.nextVisit.materials.length }} 份资料。</text>
         <view class="clinic__gap"></view>
         <view class="clinic__btn clinic__btn--primary" @click="openNext">
+          <image class="xn-btn__bg" src="/static/theme/btn-gradient.png" mode="scaleToFill" />
           <text class="clinic__btn-text clinic__btn-text--white">查看下次准备单</text>
         </view>
         <view class="clinic__gap"></view>
@@ -81,6 +86,7 @@
       </view>
 
       <view class="clinic__btn clinic__btn--primary" @click="askConfirm">
+        <image class="xn-btn__bg" src="/static/theme/btn-gradient.png" mode="scaleToFill" />
         <text class="clinic__btn-text clinic__btn-text--white">完成本次就诊</text>
       </view>
       <text class="clinic__note">清单只帮助整理与记录，不替代医生诊断；完成前请核对医生答复是否记录无误。</text>
@@ -100,6 +106,7 @@
         <text class="xn-t--muted clinic__confirm-text">完成后，这次的问题和答复会留在记录里；没问到的、问了但没记答复的问题，以及本次资料会带到下一张准备单。「{{ notDoneCount }}」个问题会带到下次。</text>
         <view class="xn-spacer"></view>
         <view class="xn-btn xn-btn--primary" @click="complete">
+          <image class="xn-btn__bg" src="/static/theme/btn-gradient.png" mode="scaleToFill" />
           <text class="xn-btn__text xn-btn__text--primary">确认完成</text>
         </view>
         <view class="xn-spacer"></view>
@@ -220,7 +227,8 @@ async function complete() {
 .clinic__top-hint { font-size: 12px; line-height: 18px; color: #93a9df; }
 .clinic__body { display: flex; flex-direction: column; }
 .clinic__card { display: flex; flex-direction: column; background-color: #0e2868; border: 1px solid rgba(132, 180, 255, 0.24); border-radius: 18px; padding: 18px; margin-top: 12px; }
-.clinic__card--done { background-color: #143a8a; border-color: #4f86e8; }
+.clinic__card--done { position: relative; overflow: hidden; background-color: #143a8a; border-color: #4f86e8; }
+.clinic__done-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 .clinic__member { font-size: 22px; line-height: 30px; font-weight: 700; color: #f5f8ff; }
 .clinic__date { font-size: 20px; line-height: 28px; color: #f5f8ff; margin-top: 4px; }
 .clinic__section-title { font-size: 18px; line-height: 26px; font-weight: 700; color: #f5f8ff; margin-bottom: 6px; }
@@ -243,9 +251,9 @@ async function complete() {
 .clinic__answer { display: flex; flex-direction: column; min-height: 96px; padding: 12px 14px; background-color: #0a215c; border: 1px solid rgba(132, 180, 255, 0.26); border-radius: 12px; font-size: 18px; line-height: 27px; color: #f5f8ff; box-sizing: border-box; }
 .clinic__input { display: flex; flex-direction: row; align-items: center; min-height: 54px; padding-left: 14px; padding-right: 14px; background-color: #0a215c; border: 1px solid rgba(132, 180, 255, 0.26); border-radius: 12px; font-size: 20px; color: #f5f8ff; box-sizing: border-box; }
 .clinic__btn { display: flex; flex-direction: row; align-items: center; justify-content: center; min-height: 58px; border-radius: 29px; margin-top: 16px; padding-left: 18px; padding-right: 18px; }
-.clinic__btn--primary { background-color: #4fc3f0; }
+.clinic__btn--primary { position: relative; overflow: hidden; background-color: #4fc3f0; }
 .clinic__btn--secondary { background-color: #102c72; border: 1px solid #4e86e0; margin-top: 0; }
-.clinic__btn-text { font-size: 19px; line-height: 26px; font-weight: 700; }
+.clinic__btn-text { position: relative; font-size: 19px; line-height: 26px; font-weight: 700; }
 .clinic__btn-text--white { color: #04143d; }
 .clinic__btn-text--brand { color: #5cc8f2; }
 .clinic__error { font-size: 14px; line-height: 21px; color: #ff8a7a; margin-top: 6px; }

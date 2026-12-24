@@ -3,6 +3,7 @@
     <view class="records__head">
       <text class="xn-t--title">资料</text>
       <text class="xn-t--small records__sub">{{ memberName }} 的报告与病历（{{ reports.length + records.length }} 份）</text>
+      <image class="xn-subrule" src="/static/theme/spectrum.png" mode="scaleToFill" />
     </view>
 
     <view v-if="uploading" class="xn-card xn-card--brand">
@@ -11,18 +12,22 @@
 
     <view class="records__actions">
       <view class="records__action" @click="goPaste">
+        <image class="records__action-strip" src="/static/theme/spectrum.png" mode="scaleToFill" />
         <text class="records__action-title">粘贴报告文字</text>
         <text class="records__action-desc">手头有文字版或想手动输入</text>
       </view>
       <view class="records__action" @click="chooseImage">
+        <image class="records__action-strip" src="/static/theme/spectrum.png" mode="scaleToFill" />
         <text class="records__action-title">上传报告照片</text>
         <text class="records__action-desc">拍下或从相册选一张</text>
       </view>
       <view class="records__action" @click="choosePdf">
+        <image class="records__action-strip" src="/static/theme/spectrum.png" mode="scaleToFill" />
         <text class="records__action-title">选择报告文件</text>
         <text class="records__action-desc">PDF 报告，不超过 25MB</text>
       </view>
       <view class="records__action" @click="goPathology">
+        <image class="records__action-strip" src="/static/theme/spectrum.png" mode="scaleToFill" />
         <text class="records__action-title">扫智诺二维码</text>
         <text class="records__action-desc">查看病理分析结果并追问</text>
       </view>
@@ -199,6 +204,7 @@ async function uploadReport(filePath: string, sourceType: 'image' | 'file', labe
 .records__actions { display: flex; flex-direction: row; flex-wrap: wrap; justify-content: space-between; margin-top: 10px; }
 .records__action { display: flex; flex-direction: column; width: 48.5%; background-color: #0e2868; border-radius: 16px; padding: 14px 12px; margin-top: 8px; box-sizing: border-box; border: 1px solid rgba(132, 180, 255, 0.24); }
 .records__action-title { font-size: 15px; line-height: 22px; font-weight: 700; color: #f5f8ff; }
+.records__action-strip { display: flex; flex-direction: row; width: 100%; height: 4px; margin-bottom: 10px; }
 .records__action-desc { font-size: 12px; line-height: 18px; color: #a9bdeb; margin-top: 3px; }
 .records__item { display: flex; flex-direction: column; padding-top: 12px; padding-bottom: 12px; border-bottom: 1px solid rgba(132, 180, 255, 0.18); }
 .records__item-main { display: flex; flex-direction: column; }

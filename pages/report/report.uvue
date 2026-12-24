@@ -18,6 +18,7 @@
 
     <view v-else>
       <view class="xn-card">
+        <image class="xn-strip" src="/static/theme/spectrum.png" mode="scaleToFill" />
         <text class="xn-t--title report__title">{{ report.title || '报告解读' }}</text>
         <text class="xn-t--small report__meta">{{ report.date || '日期待核对' }} · {{ sourceText }}</text>
         <view v-if="expiredNotice" class="xn-card xn-card--warn report__notice">
@@ -45,6 +46,7 @@
 
       <view class="xn-spacer--lg"></view>
       <view class="xn-btn xn-btn--primary" @click="askWithReport">
+        <image class="xn-btn__bg" src="/static/theme/btn-gradient.png" mode="scaleToFill" />
         <text class="xn-btn__text xn-btn__text--primary">用这份报告问小诺</text>
       </view>
       <view class="xn-spacer"></view>

@@ -39,7 +39,8 @@
       </view>
 
       <view v-if="!state.messages.length && state.phase !== 'running' && !state.conversationLoading" class="chat__welcome">
-        <view class="xn-rule"></view>
+        <image class="chat__welcome-art" src="/static/theme/aurora-banner.png" mode="scaleToFill" />
+        <image class="xn-rule-img" src="/static/theme/spectrum.png" mode="scaleToFill" />
         <text class="chat__welcome-title">你好，我是小诺</text>
         <text class="chat__welcome-sub">可以问报告里的术语、复诊要准备什么，或者把担心的事先说清楚。我不会下诊断，也不开药。</text>
         <view class="chat__prompts">
@@ -66,6 +67,7 @@
           <text class="chat__reminder-hint">这是你设置的定时提醒，到了约定时间由小诺在这里送达。</text>
         </view>
         <view v-else :class="'chat__bubble ' + (m.role === 'user' ? 'chat__bubble--user' : 'chat__bubble--ai')">
+          <image v-if="m.role === 'user'" class="chat__bubble-bg" src="/static/theme/btn-gradient.png" mode="scaleToFill" />
           <text :class="'chat__msg-text ' + (m.role === 'user' ? 'chat__msg-text--user' : 'chat__msg-text--ai')">{{ m.text }}</text>
           <view v-if="m.role === 'user'" class="chat__msg-actions">
             <text class="chat__save-link" @click="saveQuestion(m.text)">记到复诊单</text>
@@ -105,6 +107,7 @@
     <view class="chat__composer">
       <input class="chat__input" v-model="draft" placeholder="把想确认的事写下来…" placeholder-style="color:#8ea6dd" maxlength="2000" confirm-type="send" @confirm="onSend" />
       <view :class="'xn-btn chat__send ' + (canSend ? 'xn-btn--primary' : 'xn-btn--quiet')" @click="onSend">
+        <image v-if="canSend" class="xn-btn__bg" src="/static/theme/btn-gradient.png" mode="scaleToFill" />
         <text :class="'xn-btn__text xn-btn__text--small ' + (canSend ? 'xn-btn__text--primary' : 'xn-btn__text--quiet')">{{ state.phase === 'running' ? '生成中' : '发送' }}</text>
       </view>
     </view>
@@ -244,7 +247,8 @@ const clearArmed = ref(false)
 .chat__context-close { display: flex; flex-direction: row; align-items: center; padding: 6px 10px; }
 .chat__context-close-text { font-size: 13px; line-height: 18px; color: #ff8a7a; }
 .chat__scroll { display: flex; flex-direction: column; flex: 1; margin-top: 8px; }
-.chat__welcome { display: flex; flex-direction: column; padding-top: 26px; padding-bottom: 16px; }
+.chat__welcome { display: flex; flex-direction: column; padding-top: 18px; padding-bottom: 16px; }
+.chat__welcome-art { display: flex; flex-direction: row; width: 100%; height: 96px; border-radius: 16px; margin-bottom: 16px; }
 .chat__welcome-title { font-size: 24px; line-height: 34px; font-weight: 700; color: #f5f8ff; }
 .chat__welcome-sub { font-size: 15px; line-height: 25px; color: #a9bdeb; margin-top: 8px; }
 .chat__prompts { display: flex; flex-direction: column; margin-top: 14px; }
@@ -256,7 +260,10 @@ const clearArmed = ref(false)
 .chat__avatar { width: 30px; height: 30px; border-radius: 15px; background-color: #4fc3f0; display: flex; flex-direction: column; align-items: center; justify-content: center; margin-right: 8px; margin-top: 2px; }
 .chat__avatar-text { font-size: 14px; line-height: 18px; color: #04143d; font-weight: 700; }
 .chat__bubble { display: flex; flex-direction: column; max-width: 82%; padding: 12px 14px; border-radius: 16px; }
-.chat .chat__bubble--user { background-color: #4fc3f0; border-top-right-radius: 4px; }
+.chat .chat__bubble--user { position: relative; overflow: hidden; background-color: #4fc3f0; border-top-right-radius: 4px; }
+.chat__bubble-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.chat .chat__bubble--user .chat__msg-text { position: relative; }
+.chat .chat__bubble--user .chat__msg-actions { position: relative; }
 .chat .chat__bubble--ai { background-color: #0e2868; border: 1px solid rgba(132, 180, 255, 0.24); border-top-left-radius: 4px; }
 .chat .chat__reminder { border: 1px solid #6e5a24; background-color: #2b271c; }
 .chat .chat__reminder .xn-pill { background-color: #4a3c14; }

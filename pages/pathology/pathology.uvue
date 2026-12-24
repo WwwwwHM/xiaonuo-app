@@ -7,6 +7,7 @@
       <text class="xn-topbar__title">智诺病理结果</text>
       <view class="xn-topbar__action"></view>
     </view>
+    <image class="xn-toprule" src="/static/theme/spectrum.png" mode="scaleToFill" />
 
     <view class="xn-card">
       <text class="xn-t--section">扫描或粘贴智诺分享链接</text>
@@ -20,6 +21,7 @@
         </view>
         <view class="path__gap"></view>
         <view class="xn-btn xn-btn--primary path__half" @click="lookup">
+          <image class="xn-btn__bg" src="/static/theme/btn-gradient.png" mode="scaleToFill" />
           <text class="xn-btn__text xn-btn__text--primary">查看结果</text>
         </view>
       </view>
@@ -53,6 +55,7 @@
 
     <view v-if="result">
       <view class="xn-card xn-card--brand">
+        <image class="xn-strip" src="/static/theme/spectrum.png" mode="scaleToFill" />
         <text class="xn-t--section">{{ result.sourceName || '智诺（希诺 MSAC）' }}</text>
         <text class="xn-t--small path__desc">共 {{ result.caseCount }} 例 · {{ result.slideCount }} 张切片。本结果由第三方病理分析系统生成，问小诺仅作整理展示，不改写结论，不替代医生诊断与正式病理报告。</text>
       </view>
@@ -78,6 +81,7 @@
 
       <view class="xn-spacer--lg"></view>
       <view class="xn-btn xn-btn--primary" @click="askFollowUp">
+        <image class="xn-btn__bg" src="/static/theme/btn-gradient.png" mode="scaleToFill" />
         <text class="xn-btn__text xn-btn__text--primary">向小诺追问这份结果</text>
       </view>
       <view class="xn-spacer"></view>

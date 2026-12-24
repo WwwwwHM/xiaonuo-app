@@ -7,6 +7,7 @@
       <text class="xn-topbar__title">选择本次资料</text>
       <view class="xn-topbar__action"></view>
     </view>
+    <image class="xn-toprule" src="/static/theme/spectrum.png" mode="scaleToFill" />
 
     <text class="xn-t--muted">只添加资料的引用与标题，不复制报告原文；原文件过期时会明确标注。</text>
 

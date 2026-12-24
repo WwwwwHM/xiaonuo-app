@@ -20,6 +20,7 @@
         <text class="xn-btn__text xn-btn__text--quiet">正在整理报告与术语…</text>
       </view>
       <view v-else class="xn-btn xn-btn--primary" @click="submit">
+        <image class="xn-btn__bg" src="/static/theme/btn-gradient.png" mode="scaleToFill" />
         <text class="xn-btn__text xn-btn__text--primary">整理成我的报告</text>
       </view>
       <text class="xn-note">整理结果会挑出报告里常见的术语；不替代医生解读，结论请以主管医生意见为准。</text>

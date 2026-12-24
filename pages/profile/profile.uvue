@@ -2,6 +2,7 @@
   <view class="xn-page xn-page--tab">
     <view class="profile__head">
       <text class="xn-t--title">我的</text>
+      <image class="xn-subrule" src="/static/theme/spectrum.png" mode="scaleToFill" />
     </view>
 
     <view class="xn-card">
@@ -37,6 +38,7 @@
     </view>
 
     <view class="xn-card">
+      <image class="xn-strip" src="/static/theme/spectrum.png" mode="scaleToFill" />
       <text class="xn-t--section">关于问小诺</text>
       <text class="xn-t--muted profile__about">问小诺是面向肿瘤患者与家属的复诊准备与科普工具：把报告、问题、医生答复和下次复诊放在同一张清单里。</text>
       <text class="xn-t--muted profile__about">AI 生成的回答与整理内容会明确标注，仅作科普与记录参考，不构成诊断、治疗或用药建议，不替代主管医生意见。</text>
@@ -65,6 +67,7 @@
           </view>
           <view class="profile__gap"></view>
           <view class="xn-btn xn-btn--primary profile__half" @click="exportOpen = false">
+            <image class="xn-btn__bg" src="/static/theme/btn-gradient.png" mode="scaleToFill" />
             <text class="xn-btn__text xn-btn__text--primary">关闭</text>
           </view>
         </view>
