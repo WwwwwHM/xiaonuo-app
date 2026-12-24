@@ -27,16 +27,16 @@
       </view>
     </view>
 
-    <view v-if="loading" class="xn-card xn-card--brand">
-      <text class="xn-t--body">正在读取智诺分析结果，请稍候…</text>
+    <view v-if="loading" class="xn-card xn-card--brand pathology__brand">
+      <text class="xn-t--body pathology__brand-body">正在读取智诺分析结果，请稍候…</text>
     </view>
 
-    <view v-if="error" class="xn-card xn-card--warn">
+    <view v-if="error !== ''" class="xn-card xn-card--warn">
       <text class="xn-t--danger">{{ error }}</text>
-      <text v-if="errorHint" class="xn-t--small path__desc">{{ errorHint }}</text>
+      <text v-if="errorHint !== ''" class="xn-t--small path__desc">{{ errorHint }}</text>
     </view>
 
-    <view v-if="links.length" class="xn-card">
+    <view v-if="links.length > 0" class="xn-card">
       <text class="xn-t--section">识别到的链接（{{ links.length }}）</text>
       <text class="xn-t--small path__desc">这不是智诺分享链接，可以复制到浏览器打开；问小诺不会访问它。</text>
       <view v-for="(link, index) in links" :key="index" class="path__link">
@@ -47,17 +47,17 @@
       </view>
     </view>
 
-    <view v-if="scannedText" class="xn-card">
+    <view v-if="scannedText !== ''" class="xn-card">
       <text class="xn-t--section">二维码内容</text>
       <text class="xn-t--muted path__desc">没有识别到网页链接，以下为内容原文（最多显示 300 字）：</text>
       <text class="xn-t--body path__pre">{{ scannedText }}</text>
     </view>
 
-    <view v-if="result">
-      <view class="xn-card xn-card--brand">
+    <view v-if="result !== null">
+      <view class="xn-card xn-card--brand pathology__brand">
         <image class="xn-strip" src="/static/theme/spectrum.png" mode="scaleToFill" />
-        <text class="xn-t--section">{{ result.sourceName || '智诺（希诺 MSAC）' }}</text>
-        <text class="xn-t--small path__desc">共 {{ result.caseCount }} 例 · {{ result.slideCount }} 张切片。本结果由第三方病理分析系统生成，问小诺仅作整理展示，不改写结论，不替代医生诊断与正式病理报告。</text>
+        <text class="xn-t--section pathology__brand-title">{{ pickText(result.sourceName, '智诺（希诺 MSAC）') }}</text>
+        <text class="xn-t--small path__desc pathology__brand-small">共 {{ result.caseCount }} 例 · {{ result.slideCount }} 张切片。本结果由第三方病理分析系统生成，问小诺仅作整理展示，不改写结论，不替代医生诊断与正式病理报告。</text>
       </view>
 
       <view class="xn-card">
@@ -91,7 +91,7 @@
       <text class="xn-note">「考虑」「倾向」「不除外」等表述请按原意理解，具体诊断与后续安排请以主管医生意见为准。</text>
     </view>
 
-    <view v-if="!result && !loading && !error && !links.length && !scannedText" class="xn-card xn-card--flat">
+    <view v-if="result === null && !loading && error === '' && links.length === 0 && scannedText === ''" class="xn-card xn-card--flat">
       <text class="xn-t--muted">拿到智诺分享二维码后，点「扫码识别」；或在微信里复制分享链接后回到这里粘贴。</text>
     </view>
   </view>
@@ -107,6 +107,12 @@ import { api } from '../../core/api/client'
 import { extractLinks, plainText, shareCodeOf } from '../../core/logic/qr-links'
 import { markdownBlocks } from '../../core/logic/markdown-blocks'
 
+function pickText(value: any, fallback: string): string {
+  if (value === null || value === undefined) return fallback
+  const text = String(value)
+  return text !== '' ? text : fallback
+}
+
 const linkInput = ref('')
 const loading = ref(false)
 const error = ref('')
@@ -115,16 +121,16 @@ const links = ref<string[]>([])
 const scannedText = ref('')
 const result = ref<any>(null)
 
-const blocks = computed<any[]>(() => (result.value && result.value.markdown ? markdownBlocks(result.value.markdown) : []))
-const shareCode = computed(() => (result.value && result.value.shareCode) || shareCodeOf(linkInput.value))
+const blocks = computed<any[]>(() => (result.value !== null && result.value !== undefined && typeof result.value.markdown === 'string' ? markdownBlocks(result.value.markdown) : []))
+const shareCode = computed(() => (result.value !== null && result.value !== undefined && result.value.shareCode !== undefined && result.value.shareCode !== null && result.value.shareCode !== '' ? String(result.value.shareCode) : shareCodeOf(linkInput.value)))
 
 onLoad(async (query: any) => {
   const ok = await ensureSession()
   if (!ok) return
-  if (query && query.link) {
+  if (query !== null && query !== undefined && query.link !== undefined && query.link !== null && query.link !== '') {
     linkInput.value = decodeURIComponent(String(query.link))
     lookup()
-  } else if (query && query.scan) {
+  } else if (query !== null && query !== undefined && query.scan !== undefined && query.scan !== null && query.scan !== '' && query.scan !== false) {
     scan()
   }
 })
@@ -138,7 +144,7 @@ function scan() {
   anyUni.scanCode({
     onlyFromCamera: false,
     scanType: ['qrCode'],
-    success: (res: any) => { handleScanned(res.result || '') },
+    success: (res: any) => { handleScanned(pickText(res.result, '')) },
     fail: () => { uni.showToast({ title: '没有扫码，可手动粘贴分享链接', icon: 'none' }) }
   })
 }
@@ -154,24 +160,24 @@ function resetFeedback() {
 function handleScanned(raw: string) {
   resetFeedback()
   const found = extractLinks(raw)
-  const withShare = found.find(link => shareCodeOf(link))
-  if (withShare) { linkInput.value = withShare; resolveLink(withShare); return }
-  if (found.length) { links.value = found; return }
+  const withShare = found.find(link => shareCodeOf(link) !== '')
+  if (withShare !== undefined && withShare !== '') { linkInput.value = withShare; resolveLink(withShare); return }
+  if (found.length > 0) { links.value = found; return }
   const text = plainText(raw)
-  if (!text) { error.value = '没有从二维码里识别到内容，请换一个二维码或手动粘贴分享链接'; return }
+  if (text === '') { error.value = '没有从二维码里识别到内容，请换一个二维码或手动粘贴分享链接'; return }
   scannedText.value = text
 }
 
 function lookup() {
   resetFeedback()
   const input = linkInput.value.trim()
-  if (!input) { error.value = '请先粘贴智诺分享链接或分享码'; return }
+  if (input === '') { error.value = '请先粘贴智诺分享链接或分享码'; return }
   const code = shareCodeOf(input)
-  if (code) { resolveLink(input); return }
+  if (code !== '') { resolveLink(input); return }
   const found = extractLinks(input)
-  if (found.length) {
-    const withShare = found.find(link => shareCodeOf(link))
-    if (withShare) { linkInput.value = withShare; resolveLink(withShare); return }
+  if (found.length > 0) {
+    const withShare = found.find(link => shareCodeOf(link) !== '')
+    if (withShare !== undefined && withShare !== '') { linkInput.value = withShare; resolveLink(withShare); return }
     links.value = found
     return
   }
@@ -185,7 +191,7 @@ async function resolveLink(link: string) {
   try {
     result.value = await api.pathology.resolve(link)
   } catch (err: any) {
-    error.value = err?.message || '暂时无法获取智诺分析结果，请稍后再试'
+    error.value = pickText(err?.message, '暂时无法获取智诺分析结果，请稍后再试')
     if (err?.code === 'PATHOLOGY_SHARE_EXPIRED') errorHint.value = '分享链接可能已过期或被撤销，请在智诺平台重新分享后再试。'
     else if (err?.code === 'PATHOLOGY_SHARE_PENDING') errorHint.value = '病例的分析结果尚未生成，可以稍后再打开。'
   } finally {
@@ -204,21 +210,21 @@ function previewImage(url: string) {
 }
 
 function askFollowUp() {
-  if (!result.value) return
+  if (result.value === null) return
   const code = shareCode.value
-  if (!code) { uni.showToast({ title: '缺少分享码，请重新打开结果', icon: 'none' }); return }
+  if (code === '') { uni.showToast({ title: '缺少分享码，请重新打开结果', icon: 'none' }); return }
   setChatContext({ type: 'pathology', shareCode: code }, '智诺病理结果')
   uni.switchTab({ url: '/pages/chat/chat' })
 }
 
 async function addToVisit() {
-  if (!result.value || !session.memberId) return
-  const code = shareCode.value || ''
+  if (result.value === null || session.memberId === '') return
+  const code = pickText(shareCode.value, '')
   try {
     const added = await addMaterialToCurrent(session.memberId, { kind: 'pathology', shareCode: code, refId: code, title: '智诺病理结果', source: 'pathology' })
-    if (added.error) { uni.showToast({ title: added.error, icon: 'none' }); return }
+    if (added.error !== '') { uni.showToast({ title: added.error, icon: 'none' }); return }
     uni.showToast({ title: added.added ? '已加入本次复诊资料' : '这份结果已在复诊单里', icon: 'none' })
-  } catch (err: any) { uni.showToast({ title: err?.message || '加入失败，请重试', icon: 'none' }) }
+  } catch (err: any) { uni.showToast({ title: pickText(err?.message, '加入失败，请重试'), icon: 'none' }) }
 }
 </script>
 
@@ -227,11 +233,11 @@ async function addToVisit() {
 .path__gap { width: 10px; height: 1px; }
 .path__half { flex: 1; }
 .path__link { display: flex; flex-direction: column; margin-top: 10px; }
-.path__link-text { font-size: 13px; line-height: 20px; color: #f0a8d0; word-break: break-all; margin-bottom: 6px; }
+.path__link-text { font-size: 13px; line-height: 20px; color: #f0a8d0; margin-bottom: 6px; }
 .path__pre { margin-top: 8px; white-space: pre-wrap; }
 .path__block { display: flex; flex-direction: column; }
-.pathology .xn-card--brand { background-color: #241c48; border-color: #6b55b0; }
-.pathology .xn-card--brand .xn-t--section { color: #f3d9ff; }
-.pathology .xn-card--brand .xn-t--small { color: #c7b8ee; }
-.pathology .xn-card--brand .xn-t--body { color: #eadfff; }
+.pathology__brand { background-color: #241c48; border-color: #6b55b0; }
+.pathology__brand-title { color: #f3d9ff; }
+.pathology__brand-small { color: #c7b8ee; }
+.pathology__brand-body { color: #eadfff; }
 </style>

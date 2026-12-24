@@ -17,7 +17,7 @@ export const STORAGE_KEYS = {
 
 export type BootRoute = 'privacy' | 'login' | 'visits'
 
-export interface BootState {
+export type BootState = {
   privacyVersion?: string
   token?: string
   memberId?: string
@@ -29,7 +29,7 @@ export function hasPrivacyConsent(state: BootState): boolean {
 
 export function resolveBootRoute(state: BootState): BootRoute {
   if (!hasPrivacyConsent(state)) return 'privacy'
-  if (!state.token) return 'login'
+  if (state.token === undefined || state.token === '') return 'login'
   return 'visits'
 }
 

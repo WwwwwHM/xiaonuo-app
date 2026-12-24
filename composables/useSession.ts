@@ -31,14 +31,14 @@ export function hasConsent(): boolean {
   return session.privacyVersion === PRIVACY_VERSION || readString(STORAGE_KEYS.privacy) === PRIVACY_VERSION
 }
 
-export function acceptPrivacy(version = PRIVACY_VERSION) {
+export function acceptPrivacy(version: string = PRIVACY_VERSION) {
   session.privacyVersion = version
   writeStorage(STORAGE_KEYS.privacy, version)
 }
 
 function readDeviceId(): string {
   let deviceId = readString(STORAGE_KEYS.deviceId)
-  if (!deviceId) {
+  if (deviceId === '') {
     deviceId = makeId()
     writeStorage(STORAGE_KEYS.deviceId, deviceId)
   }
@@ -71,9 +71,12 @@ export async function refresh(memberId?: string) {
   session.loading = true
   session.error = ''
   try {
-    const data = await api.bootstrap(memberId || session.memberId || undefined)
+    const targetMemberId = memberId !== undefined && memberId !== ''
+      ? memberId
+      : (session.memberId !== '' ? session.memberId : undefined)
+    const data = await api.bootstrap(targetMemberId)
     session.bootstrap = data
-    session.members = data.members || []
+    session.members = data.members ?? []
     session.memberId = data.memberId
     session.profile = data.profile
     writeStorage(STORAGE_KEYS.memberId, data.memberId)
@@ -109,10 +112,11 @@ export async function restoreSession(): Promise<boolean> {
   session.privacyVersion = readString(STORAGE_KEYS.privacy)
   session.ready = true
   const token = readString(STORAGE_KEYS.token)
-  if (!token) return false
+  if (token === '') return false
   session.token = token
   try {
-    await refresh(readString(STORAGE_KEYS.memberId) || undefined)
+    const storedMemberId = readString(STORAGE_KEYS.memberId)
+    await refresh(storedMemberId !== '' ? storedMemberId : undefined)
     return true
   } catch {
     clearSessionState()
@@ -122,7 +126,7 @@ export async function restoreSession(): Promise<boolean> {
 
 // 页面入口守卫：页面直接打开（预览刷新/深链）时先恢复本地 token 与会话。
 export async function ensureSession(): Promise<boolean> {
-  if (!session.token) {
+  if (session.token === '') {
     const ok = await restoreSession()
     if (!ok) { uni.reLaunch({ url: '/pages/login/login' }); return false }
   }
@@ -130,7 +134,7 @@ export async function ensureSession(): Promise<boolean> {
 }
 
 export async function switchMember(memberId: string) {
-  if (!memberId || memberId === session.memberId) return
+  if (memberId === '' || memberId === session.memberId) return
   // 切换成员前先清掉旧成员相关页面态，再刷新，避免旧 memberId 串档。
   session.memberId = memberId
   writeStorage(STORAGE_KEYS.memberId, memberId)
@@ -144,11 +148,12 @@ export async function logout() {
 }
 
 export function currentMember(): Member | null {
-  return session.members.find(member => member.id === session.memberId) || null
+  const found = session.members.find(member => member.id === session.memberId)
+  return found !== undefined ? found : null
 }
 
 export function memberLabel(name?: string): string {
-  return name || '当前成员'
+  return name !== undefined && name !== '' ? name : '当前成员'
 }
 
 export { PRIVACY_VERSION, STORAGE_KEYS }

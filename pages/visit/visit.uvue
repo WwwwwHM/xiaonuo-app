@@ -13,7 +13,7 @@
       <text class="xn-t--muted">正在读取准备单…</text>
     </view>
 
-    <view v-else-if="!visit" class="xn-card">
+    <view v-else-if="visit === null" class="xn-card">
       <text class="xn-t--muted">没有找到这张复诊准备单，可能已被删除。</text>
       <view class="xn-spacer"></view>
       <view class="xn-btn xn-btn--secondary" @click="goBack">
@@ -33,8 +33,8 @@
         <view class="xn-spacer"></view>
         <text class="xn-field-label">复诊日期（格式 2027-01-10，可先空着）</text>
         <input class="xn-input" v-model="form.appointmentDate" placeholder="如 2027-01-10" placeholder-style="color:#8ea6dd" maxlength="10" />
-        <text v-if="dateLabel" class="xn-t--small edit__text-gap">{{ dateLabel }}</text>
-        <text v-if="dateError" class="xn-error">{{ dateError }}</text>
+        <text v-if="dateLabel !== ''" class="xn-t--small edit__text-gap">{{ dateLabel }}</text>
+        <text v-if="dateError !== ''" class="xn-error">{{ dateError }}</text>
         <view class="xn-spacer"></view>
         <text class="xn-field-label">医院（选填）</text>
         <input class="xn-input" v-model="form.hospital" placeholder="如 肿瘤医院" placeholder-style="color:#8ea6dd" maxlength="80" />
@@ -48,7 +48,7 @@
           <text class="xn-t--section">本次资料</text>
           <text class="xn-t--small">{{ visit.materials.length }} 份</text>
         </view>
-        <view v-if="!visit.materials.length" class="xn-empty">
+        <view v-if="visit.materials.length === 0" class="xn-empty">
           <text class="xn-empty__text">还没有资料。把这次要带给医生看的报告、病理结果放进来。</text>
         </view>
         <view v-for="m in visit.materials" :key="m.id" class="edit__material">
@@ -78,26 +78,26 @@
           <text class="xn-t--small">已标记 {{ keyCount }} / 3 个最想问</text>
         </view>
         <text class="xn-t--small edit__text-gap">可以跳过问小诺，直接写下最关心的事。进诊室时最想问的会排在最前面。</text>
-        <view v-if="!visit.questions.length" class="xn-empty">
+        <view v-if="visit.questions.length === 0" class="xn-empty">
           <text class="xn-empty__text">还没有问题。先写一条最想确认的。</text>
         </view>
         <view v-for="(q, index) in visit.questions" :key="q.id" class="edit__question">
           <view class="edit__question-top">
             <text class="edit__question-text">{{ q.text }}</text>
-            <text v-if="sourceLabel(q.source)" class="edit__question-source">{{ sourceLabel(q.source) }}</text>
+            <text v-if="sourceLabel(q.source) !== ''" class="edit__question-source">{{ sourceLabel(q.source) }}</text>
           </view>
           <view class="edit__question-actions">
             <view class="xn-pill" :class="'edit__action ' + (q.key ? 'xn-pill--good' : 'xn-pill--grey')" @click="toggleKey(q.id, !q.key)">
-              <text class="xn-pill__text">{{ q.key ? '已标最想问' : '标为最想问' }}</text>
+              <text :class="'xn-pill__text ' + (q.key ? 'xn-pill__text--good' : 'xn-pill__text--grey')">{{ q.key ? '已标最想问' : '标为最想问' }}</text>
             </view>
             <view class="xn-pill xn-pill--grey edit__action" @click="move(index, -1)">
-              <text class="xn-pill__text">上移</text>
+              <text class="xn-pill__text xn-pill__text--grey">上移</text>
             </view>
             <view class="xn-pill xn-pill--grey edit__action" @click="move(index, 1)">
-              <text class="xn-pill__text">下移</text>
+              <text class="xn-pill__text xn-pill__text--grey">下移</text>
             </view>
             <view class="xn-pill xn-pill--danger edit__action" @click="removeQuestionRow(q.id)">
-              <text class="xn-pill__text">删除</text>
+              <text class="xn-pill__text xn-pill__text--danger">删除</text>
             </view>
           </view>
         </view>
@@ -109,7 +109,7 @@
             <text class="xn-btn__text xn-btn__text--primary">添加</text>
           </view>
         </view>
-        <text v-if="questionError" class="xn-error">{{ questionError }}</text>
+        <text v-if="questionError !== ''" class="xn-error">{{ questionError }}</text>
       </view>
 
       <view class="xn-card">
@@ -162,7 +162,13 @@ import {
   createQuestion, formatDateCN, materialKindLabel, materialStatusLabel, moveQuestion,
   questionSourceLabel, removeMaterial, removeQuestion, setQuestionKey, validateAppointmentDate, nextVisitLabel
 } from '../../core/logic/visit-sheet'
-import type { Visit, VisitQuestion } from '../../core/logic/visit-sheet'
+import type { Visit, VisitQuestion, QuestionSource } from '../../core/logic/visit-sheet'
+
+function pickText(value: any, fallback: string): string {
+  if (value === null || value === undefined) return fallback
+  const text = String(value)
+  return text !== '' ? text : fallback
+}
 
 const visit = ref<Visit | null>(null)
 const loading = ref(true)
@@ -177,61 +183,63 @@ const form = reactive({ appointmentDate: '', hospital: '', department: '', notes
 const keyCount = computed(() => (visit.value ? visit.value.questions.filter(q => q.key).length : 0))
 const dateLabel = computed(() => formatDateCN(form.appointmentDate))
 const completedText = computed(() => {
-  if (!visit.value) return ''
-  const answered = visit.value.questions.filter(q => q.asked && q.answer.trim()).length
-  return answered ? '已补记 ' + answered + ' 条医生答复，可以继续回看出处或补充。' : '还没有补记医生答复，可以在下方逐条补充。'
+  if (visit.value === null) return ''
+  const answered = visit.value.questions.filter(q => q.asked === true && String(q.answer ?? '').trim() !== '').length
+  return answered > 0 ? '已补记 ' + answered + ' 条医生答复，可以继续回看出处或补充。' : '还没有补记医生答复，可以在下方逐条补充。'
 })
-const nextLabel = computed(() => (visit.value ? nextVisitLabel(visit.value) : ''))
+const nextLabel = computed(() => (visit.value !== null ? nextVisitLabel(visit.value) : ''))
 
 function syncForm(source: Visit) {
-  form.appointmentDate = source.appointmentDate || ''
-  form.hospital = source.hospital || ''
-  form.department = source.department || ''
-  form.notes = source.notes || ''
+  form.appointmentDate = pickText(source.appointmentDate, '')
+  form.hospital = pickText(source.hospital, '')
+  form.department = pickText(source.department, '')
+  form.notes = pickText(source.notes, '')
 }
 
 onLoad(async (query: any) => {
   const ok = await ensureSession()
   if (!ok) return
   try {
-    const id = query && query.id
+    const id = query !== null && query !== undefined ? query.id : undefined
     let found: Visit | null = null
-    if (id) {
-      found = visitStore.visits.find(item => item.id === id) || (visitStore.current && visitStore.current.id === id ? visitStore.current : null)
-      if (!found && session.memberId) found = await api.visits.get(id, session.memberId)
+    if (id !== undefined && id !== null && id !== '') {
+      const inList = visitStore.visits.find(item => item.id === id)
+      if (inList !== undefined) found = inList
+      else if (visitStore.current !== null && visitStore.current.id === id) found = visitStore.current
+      if (found === null && session.memberId !== '') found = await api.visits.get(id, session.memberId)
     }
     visit.value = found
-    if (found) syncForm(found)
+    if (found !== null) syncForm(found)
   } catch (err: any) {
-    questionError.value = err?.message || '读取失败，请返回重试'
+    questionError.value = pickText(err?.message, '读取失败，请返回重试')
   } finally {
     loading.value = false
   }
 })
 
-function sourceLabel(source: VisitQuestion['source']) { return questionSourceLabel(source) }
+function sourceLabel(source: QuestionSource) { return questionSourceLabel(source) }
 function kindLabel(kind: any) { return materialKindLabel(kind) }
 
 function goBack() { uni.navigateBack() }
 
 async function persistQuestions(questions: VisitQuestion[]) {
-  if (!visit.value) return
+  if (visit.value === null) return
   questionError.value = ''
   try {
     const saved = await saveQuestions(visit.value, questions)
     visit.value = saved
   } catch (err: any) {
-    questionError.value = err?.message || '保存失败，请重试'
-    if (session.memberId) {
+    questionError.value = pickText(err?.message, '保存失败，请重试')
+    if (session.memberId !== '') {
       try { visit.value = await api.visits.get(visit.value.id, session.memberId) } catch { /* 保留当前显示 */ }
     }
   }
 }
 
 async function addQuestionRow() {
-  if (!visit.value) return
+  if (visit.value === null) return
   const text = newQuestion.value.trim()
-  if (!text) { questionError.value = '请先写下想问医生的问题'; return }
+  if (text === '') { questionError.value = '请先写下想问医生的问题'; return }
   if (visit.value.questions.some(q => q.text === text)) { questionError.value = '这个问题已经在清单里了'; return }
   if (visit.value.questions.length >= 50) { questionError.value = '问题最多保存 50 条'; return }
   newQuestion.value = ''
@@ -240,56 +248,56 @@ async function addQuestionRow() {
 }
 
 function toggleKey(id: string, key: boolean) {
-  if (!visit.value) return
+  if (visit.value === null) return
   const result = setQuestionKey(visit.value.questions, id, key)
-  if (result.error) { questionError.value = result.error; return }
+  if (result.error !== '') { questionError.value = result.error; return }
   persistQuestions(result.questions)
 }
 
 function move(index: number, delta: number) {
-  if (!visit.value) return
+  if (visit.value === null) return
   const next = moveQuestion(visit.value.questions, index, delta)
   if (next === visit.value.questions) return
   persistQuestions(next)
 }
 
 function removeQuestionRow(id: string) {
-  if (!visit.value) return
+  if (visit.value === null) return
   persistQuestions(removeQuestion(visit.value.questions, id))
 }
 
 async function removeMaterialRow(id: string) {
-  if (!visit.value) return
+  if (visit.value === null) return
   try {
     const saved = await saveMaterials(visit.value, removeMaterial(visit.value.materials, id))
     visit.value = saved
   } catch (err: any) {
-    uni.showToast({ title: err?.message || '移除失败，请重试', icon: 'none' })
+    uni.showToast({ title: pickText(err?.message, '移除失败，请重试'), icon: 'none' })
   }
 }
 
 function pickMaterial() {
-  if (visit.value) uni.navigateTo({ url: '/pages/pick-material/pick-material?visitId=' + visit.value.id })
+  if (visit.value !== null) uni.navigateTo({ url: '/pages/pick-material/pick-material?visitId=' + visit.value.id })
 }
 
 function openNote() { noteTitle.value = ''; noteBody.value = ''; noteOpen.value = true }
 
 async function saveNote() {
   const title = noteTitle.value.trim()
-  if (!title) { uni.showToast({ title: '请填写资料名称', icon: 'none' }); return }
+  if (title === '') { uni.showToast({ title: '请填写资料名称', icon: 'none' }); return }
   try {
     const result = await addMaterialToCurrent(session.memberId, { kind: 'note', title, note: noteBody.value.trim(), source: 'manual' })
-    if (result.error) { uni.showToast({ title: result.error, icon: 'none' }); return }
+    if (result.error !== '') { uni.showToast({ title: result.error, icon: 'none' }); return }
     visit.value = result.visit
     noteOpen.value = false
     uni.showToast({ title: result.added ? '已加入本次资料' : '这份资料已在清单里', icon: 'none' })
   } catch (err: any) {
-    uni.showToast({ title: err?.message || '保存失败，请重试', icon: 'none' })
+    uni.showToast({ title: pickText(err?.message, '保存失败，请重试'), icon: 'none' })
   }
 }
 
 async function saveAll(): Promise<boolean> {
-  if (!visit.value) return false
+  if (visit.value === null) return false
   if (!validateAppointmentDate(form.appointmentDate)) { dateError.value = '日期格式应为 2027-01-10 这样的有效日期'; return false }
   dateError.value = ''
   try {
@@ -300,14 +308,14 @@ async function saveAll(): Promise<boolean> {
     uni.showToast({ title: '已保存', icon: 'none' })
     return true
   } catch (err: any) {
-    uni.showToast({ title: err?.message || '保存失败，请重试', icon: 'none' })
+    uni.showToast({ title: pickText(err?.message, '保存失败，请重试'), icon: 'none' })
     return false
   }
 }
 
 async function saveAndClinic() {
   const ok = await saveAll()
-  if (!ok || !visit.value) return
+  if (!ok || visit.value === null) return
   uni.navigateTo({ url: '/pages/clinic/clinic?id=' + visit.value.id })
 }
 </script>

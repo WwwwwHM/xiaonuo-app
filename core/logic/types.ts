@@ -1,34 +1,58 @@
 // 端无关的数据模型（与小程序同名接口字段保持一致，避免双端口径漂移）。
-export type ChatContext =
-  | { type: 'general' }
-  | { type: 'report'; reportId: string }
-  | { type: 'document'; documentId: string }
-  | { type: 'term'; termName: string }
-  | { type: 'article'; articleId: string }
-  | { type: 'assessment'; assessmentId: string }
-  | { type: 'pathology'; shareCode: string }
+import type { Visit } from './visit-sheet'
 
-export interface Member {
+export type GeneralContext = { type: 'general' }
+export type ReportContext = { type: 'report'; reportId: string }
+export type DocumentContext = { type: 'document'; documentId: string }
+export type TermContext = { type: 'term'; termName: string }
+export type ArticleContext = { type: 'article'; articleId: string }
+export type AssessmentContext = { type: 'assessment'; assessmentId: string }
+export type PathologyContext = { type: 'pathology'; shareCode: string }
+
+export type ChatContext =
+  | GeneralContext
+  | ReportContext
+  | DocumentContext
+  | TermContext
+  | ArticleContext
+  | AssessmentContext
+  | PathologyContext
+
+export type Member = {
   id: string
   name: string
   relation: string
   age?: number | null
 }
 
-export interface UserProfile {
+export type TumorInfo = {
+  name: string
+  source: string
+}
+
+export type UserProfile = {
   name: string
   identity: string
-  tumors: { name: string; source: string }[]
+  tumors: TumorInfo[]
   onboarded: boolean
 }
 
-export interface ReportFileInfo {
+export type ReportFileInfo = {
   sizeBytes?: number
   mime?: string
   ext?: string
 }
 
-export interface Report {
+export type ReportTerm = {
+  name?: string
+}
+
+export type ReportRecommendedTerm = {
+  name: string
+  done?: boolean
+}
+
+export type Report = {
   id: string
   title: string
   text: string
@@ -38,12 +62,12 @@ export interface Report {
   sourceDeleted?: boolean
   expiresAt?: string | null
   file?: ReportFileInfo | null
-  terms?: { name?: string }[]
-  recommendedTerms?: { name: string; done?: boolean }[]
+  terms?: ReportTerm[]
+  recommendedTerms?: ReportRecommendedTerm[]
   analysis?: string
 }
 
-export interface VaultRecord {
+export type VaultRecord = {
   id: string
   title?: string
   text?: string
@@ -52,7 +76,14 @@ export interface VaultRecord {
   deletedAt?: string | null
 }
 
-export interface Bootstrap {
+export type BootstrapStats = {
+  reports: number
+  diary: number
+  questions: number
+  records: number
+}
+
+export type Bootstrap = {
   profile: UserProfile
   members: Member[]
   memberId: string
@@ -60,18 +91,18 @@ export interface Bootstrap {
   report?: Report | null
   documents: any[]
   records: VaultRecord[]
-  stats?: { reports: number; diary: number; questions: number; records: number }
+  stats?: BootstrapStats
   capabilities?: Record<string, any>
 }
 
-export interface VisitList {
+export type VisitList = {
   memberId: string
-  current: import('./visit-sheet').Visit | null
-  visits: import('./visit-sheet').Visit[]
+  current: Visit | null
+  visits: Visit[]
 }
 
-export interface CompleteVisitResult {
-  visit: import('./visit-sheet').Visit
-  nextVisit: import('./visit-sheet').Visit
+export type CompleteVisitResult = {
+  visit: Visit
+  nextVisit: Visit
   created: boolean
 }

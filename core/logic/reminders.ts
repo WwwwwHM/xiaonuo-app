@@ -4,7 +4,7 @@ export type ReminderRepeat = 'once' | 'daily' | 'weekly'
 export type ReminderStatus = 'active' | 'completed' | 'cancelled'
 export type ReminderDraftStatus = 'clarify' | 'ready' | 'confirmed' | 'unsupported'
 
-export interface ReminderRule {
+export type ReminderRule = {
   kind: ReminderKind | null
   title: string | null
   details: string | null
@@ -16,7 +16,7 @@ export interface ReminderRule {
   endDate: string | null
 }
 
-export interface Reminder {
+export type Reminder = {
   id: string
   memberId?: string
   title: string
@@ -28,7 +28,7 @@ export interface Reminder {
   createdAt?: string
 }
 
-export interface ReminderCandidate {
+export type ReminderCandidate = {
   kind: ReminderKind | null
   title: string
   scheduleLabel: string
@@ -38,13 +38,13 @@ export interface ReminderCandidate {
   details?: string | null
 }
 
-export interface ReminderMessage {
+export type ReminderMessage = {
   role: 'user' | 'assistant'
   text: string
   at?: string
 }
 
-export interface ReminderDraft {
+export type ReminderDraft = {
   id: string
   status: ReminderDraftStatus
   revision: number
@@ -52,9 +52,14 @@ export interface ReminderDraft {
   candidate?: ReminderCandidate | null
 }
 
-export interface ReminderList {
+export type ReminderList = {
   items: Reminder[]
   draft: ReminderDraft | null
+}
+
+export type ReminderNoticeTask = {
+  title: string
+  scheduleLabel: string
 }
 
 export const REMINDER_EXAMPLES = [
@@ -70,7 +75,7 @@ export function reminderStatusLabel(status: string): string {
   if (status === 'active') return '进行中'
   if (status === 'completed') return '已到期'
   if (status === 'cancelled') return '已取消'
-  return status || ''
+  return status
 }
 
 export function reminderKindLabel(kind: string | null | undefined): string {
@@ -88,24 +93,25 @@ export function reminderStatusPillClass(status: string): string {
 
 // 后端 nextAt 为 UTC ISO；页面统一按北京时间（UTC+8）显示，与后端规则口径一致。
 export function reminderTimeLabel(iso?: string | null): string {
-  if (!iso) return ''
+  if (iso === undefined || iso === null || iso === '') return ''
   const ms = Date.parse(iso)
   if (!Number.isFinite(ms)) return ''
   return new Date(ms + 8 * 3600000).toISOString().slice(0, 16).replace('T', ' ')
 }
 
 export function reminderActiveCount(items: Reminder[]): number {
-  return (items || []).filter(item => item.status === 'active').length
+  const list = Array.isArray(items) ? items : []
+  return list.filter(item => item.status === 'active').length
 }
 
 export function reminderCanConfirm(draft: ReminderDraft | null): boolean {
-  return !!draft && draft.status === 'ready' && !!draft.candidate
+  return draft !== null && draft !== undefined && draft.status === 'ready' && draft.candidate !== undefined && draft.candidate !== null
 }
 
 export function reminderCanSend(draft: ReminderDraft | null): boolean {
-  return !draft || draft.status !== 'confirmed'
+  return draft === null || draft === undefined || draft.status !== 'confirmed'
 }
 
-export function reminderCreatedNotice(task: Pick<Reminder, 'title' | 'scheduleLabel'>): string {
+export function reminderCreatedNotice(task: ReminderNoticeTask): string {
   return '已生成提醒任务：' + task.title + '。' + task.scheduleLabel + '。'
 }

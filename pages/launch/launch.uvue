@@ -35,7 +35,7 @@ onLoad(() => {
 </script>
 
 <style>
-.launch { display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; overflow: hidden; min-height: 100vh; background-color: #061b52; }
+.launch { display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; overflow: hidden; flex: 1; background-color: #061b52; }
 .launch__bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 .launch__content { position: relative; display: flex; flex-direction: column; align-items: center; }
 .launch__logo { display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; overflow: hidden; width: 84px; height: 84px; border-radius: 28px; background-color: #4fc3f0; }

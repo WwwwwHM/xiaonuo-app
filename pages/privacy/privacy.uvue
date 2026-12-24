@@ -85,7 +85,7 @@ const sections = [
 ]
 
 onLoad((query: any) => {
-  gate.value = !query || query.mode !== 'view'
+  gate.value = query === null || query === undefined || query.mode !== 'view'
   if (!gate.value) { open.data = false; open.use = false; open.third = false; open.rights = false; open.boundary = false }
 })
 
@@ -94,13 +94,13 @@ function toggle(key: string) { open[key] = !open[key] }
 function agree() {
   acceptPrivacy()
   const token = readString(STORAGE_KEYS.token)
-  uni.reLaunch({ url: token ? '/pages/visits/visits' : '/pages/login/login' })
+  uni.reLaunch({ url: token !== '' ? '/pages/visits/visits' : '/pages/login/login' })
 }
 
 function disagree() { declined.value = true }
 
 function back() {
-  if (session.ready || readString(STORAGE_KEYS.privacy)) { uni.navigateBack(); return }
+  if (session.ready || readString(STORAGE_KEYS.privacy) !== '') { uni.navigateBack(); return }
   uni.reLaunch({ url: '/pages/launch/launch' })
 }
 </script>

@@ -12,8 +12,7 @@
    - 文字    #F5F8FF 主文字 / #D8E4FF 正文 / #A9BDEB 辅助 / #93A9DF 弱提示
    对比度：主文字 ≥ 10:1，辅助文字 ≥ 5.6:1，按钮与强调色均 ≥ 6.6:1。 */
 
-page { background-color: #061b52; }
-.xn-page { display: flex; flex-direction: column; min-height: 100vh; background-color: #061b52; padding-left: 18px; padding-right: 18px; padding-bottom: 28px; box-sizing: border-box; }
+.xn-page { display: flex; flex-direction: column; flex: 1; background-color: #061b52; padding-left: 18px; padding-right: 18px; padding-bottom: 28px; box-sizing: border-box; }
 .xn-page--tab { padding-bottom: 96px; }
 .xn-rule { display: flex; flex-direction: row; width: 36px; height: 3px; border-radius: 2px; background-color: #f7ce51; margin-bottom: 10px; }
 .xn-rule--cool { background-color: #5cc8f2; }
@@ -78,13 +77,13 @@ page { background-color: #061b52; }
 .xn-pill { display: flex; flex-direction: row; align-items: center; padding: 4px 10px; border-radius: 999px; background-color: #16407f; }
 .xn-pill__text { font-size: 12px; line-height: 18px; color: #a8e4fa; font-weight: 600; }
 .xn-pill--warn { background-color: #3b3216; }
-.xn-pill--warn .xn-pill__text { color: #ffd86b; }
+.xn-pill__text--warn { color: #ffd86b; }
 .xn-pill--good { background-color: #123f3e; }
-.xn-pill--good .xn-pill__text { color: #7fe3c0; }
+.xn-pill__text--good { color: #7fe3c0; }
 .xn-pill--danger { background-color: #3a1e2c; }
-.xn-pill--danger .xn-pill__text { color: #ff9c90; }
+.xn-pill__text--danger { color: #ff9c90; }
 .xn-pill--grey { background-color: #1a2b5c; }
-.xn-pill--grey .xn-pill__text { color: #a9bdeb; }
+.xn-pill__text--grey { color: #a9bdeb; }
 
 .xn-input { display: flex; flex-direction: row; align-items: center; min-height: 48px; padding-left: 14px; padding-right: 14px; background-color: #0a215c; border: 1px solid rgba(132, 180, 255, 0.26); border-radius: 12px; font-size: 16px; color: #f5f8ff; box-sizing: border-box; }
 .xn-textarea { display: flex; flex-direction: column; min-height: 88px; padding: 12px 14px; background-color: #0a215c; border: 1px solid rgba(132, 180, 255, 0.26); border-radius: 12px; font-size: 16px; line-height: 24px; color: #f5f8ff; box-sizing: border-box; }
@@ -99,9 +98,9 @@ page { background-color: #061b52; }
 .xn-chip { display: flex; flex-direction: row; align-items: center; padding: 7px 12px; border-radius: 16px; background-color: #16407f; margin-right: 8px; margin-top: 8px; }
 .xn-chip__text { font-size: 13px; line-height: 18px; color: #8edcf8; }
 .xn-chip--grey { background-color: #1a2b5c; }
-.xn-chip--grey .xn-chip__text { color: #a9bdeb; }
+.xn-chip__text--grey { color: #a9bdeb; }
 .xn-chip--on { background-color: #4fc3f0; }
-.xn-chip--on .xn-chip__text { color: #04143d; font-weight: 700; }
+.xn-chip__text--on { color: #04143d; font-weight: 700; }
 
 /* 正文段落/块级 Markdown 渲染 */
 .xn-md { display: flex; flex-direction: column; }
@@ -123,7 +122,7 @@ page { background-color: #061b52; }
 
 /* 底部弹层与浮层（uvue 用固定定位与普通层级，不用 z-index/pointer-events） */
 .xn-overlay { display: flex; flex-direction: column; justify-content: flex-end; position: fixed; left: 0; right: 0; top: 0; bottom: 0; background-color: rgba(2, 10, 38, 0.74); }
-.xn-sheet { display: flex; flex-direction: column; background-color: #0e2868; border-top-left-radius: 20px; border-top-right-radius: 20px; padding: 18px 18px 26px 18px; max-height: 70vh; }
+.xn-sheet { display: flex; flex-direction: column; background-color: #0e2868; border-top-left-radius: 20px; border-top-right-radius: 20px; padding: 18px 18px 26px 18px; max-height: 600px; }
 .xn-toast { display: flex; flex-direction: row; align-items: center; justify-content: center; position: fixed; left: 24px; right: 24px; bottom: 96px; padding: 10px 16px; border-radius: 14px; background-color: rgba(4, 20, 61, 0.94); border: 1px solid rgba(92, 200, 242, 0.45); }
 .xn-toast__text { font-size: 14px; line-height: 20px; color: #f5f8ff; text-align: center; }
 .xn-tabbar { display: flex; flex-direction: row; align-items: center; height: 60px; background-color: #081f5a; border-top: 1px solid rgba(132, 180, 255, 0.22); position: fixed; left: 0; right: 0; bottom: 0; padding-bottom: 4px; }

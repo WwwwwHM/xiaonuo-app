@@ -14,7 +14,7 @@
       <image class="xn-subrule" src="/static/theme/spectrum.png" mode="scaleToFill" />
     </view>
 
-    <view v-if="error" class="xn-card xn-card--warn">
+    <view v-if="error !== ''" class="xn-card xn-card--warn">
       <text class="xn-t--body">{{ error }}</text>
       <view class="xn-spacer"></view>
       <view class="xn-btn xn-btn--secondary xn-btn--small" @click="reload">
@@ -26,7 +26,7 @@
       <text class="xn-t--muted">正在整理 {{ memberName }} 的复诊准备单…</text>
     </view>
 
-    <view v-else-if="!current && !past.length" class="xn-card xn-card--brand visits__hero">
+    <view v-else-if="current === null && past.length === 0" class="xn-card xn-card--brand visits__hero">
       <image class="visits__hero-bg" src="/static/theme/aurora-card.png" mode="scaleToFill" />
       <view class="xn-hero-body">
         <image class="xn-rule-img" src="/static/theme/spectrum.png" mode="scaleToFill" />
@@ -44,7 +44,7 @@
       </view>
     </view>
 
-    <view v-else-if="current" class="xn-card">
+    <view v-else-if="current !== null" class="xn-card">
       <view class="xn-row--between">
         <text class="xn-t--section">{{ visitTitle(current) }}</text>
         <view class="xn-pill">
@@ -52,7 +52,7 @@
         </view>
       </view>
       <text class="xn-t--muted visits__gap">{{ appointmentPlace }}</text>
-      <text v-if="current.hospital || current.department" class="xn-t--small">{{ hospitalLine }}</text>
+      <text v-if="current.hospital !== '' || current.department !== ''" class="xn-t--small">{{ hospitalLine }}</text>
       <view class="xn-divider"></view>
       <text class="xn-t--small">{{ summary }}</text>
 
@@ -63,11 +63,11 @@
           <text class="visits__question-text">{{ q.text }}</text>
         </view>
       </view>
-      <view v-if="carryCount" class="xn-pill xn-pill--warn visits__carry">
-        <text class="xn-pill__text">上次带回 {{ carryCount }} 个没问完 / 没记答复的问题</text>
+      <view v-if="carryCount > 0" class="xn-pill xn-pill--warn visits__carry">
+        <text class="xn-pill__text xn-pill__text--warn">上次带回 {{ carryCount }} 个没问完 / 没记答复的问题</text>
       </view>
 
-      <view v-if="topMaterials.length" class="visits__block">
+      <view v-if="topMaterials.length > 0" class="visits__block">
         <text class="xn-t--small visits__block-title">本次资料</text>
         <view v-for="m in topMaterials" :key="m.id" class="visits__material">
           <text class="visits__material-title">{{ m.title }}</text>
@@ -79,7 +79,7 @@
       <view class="xn-spacer"></view>
       <view class="xn-btn xn-btn--primary" @click="goClinic">
         <image class="xn-btn__bg" src="/static/theme/btn-gradient.png" mode="scaleToFill" />
-        <text class="xn-btn__text xn-btn__text--primary">{{ current.questions.length ? '进入诊室模式' : '先写下最关心的问题' }}</text>
+        <text class="xn-btn__text xn-btn__text--primary">{{ current.questions.length > 0 ? '进入诊室模式' : '先写下最关心的问题' }}</text>
       </view>
       <view class="xn-spacer"></view>
       <view class="xn-row">
@@ -93,11 +93,11 @@
       </view>
     </view>
 
-    <view v-if="ready && current && !current.questions.length" class="xn-card xn-card--flat">
+    <view v-if="ready && current !== null && current.questions.length === 0" class="xn-card xn-card--flat">
       <text class="xn-t--muted">还没写问题？可以跳过问小诺，直接点「编辑准备单」写下最关心的事；出门前能改、能排序。</text>
     </view>
 
-    <view v-if="ready && past.length" class="visits__section">
+    <view v-if="ready && past.length > 0" class="visits__section">
       <text class="xn-t--section">过往复诊</text>
       <view v-for="visit in past" :key="visit.id" class="xn-card visits__past" @click="openVisit(visit.id)">
         <view class="xn-row--between">
@@ -122,75 +122,84 @@ import {
   visitTitle, appointmentLabel, visitSummaryLine, clinicQuestions, visitCounts, materialStatusLabel, nextVisitLabel
 } from '../../core/logic/visit-sheet'
 
+function pickText(value: any, fallback: string): string {
+  if (value === null || value === undefined) return fallback
+  const text = String(value)
+  return text !== '' ? text : fallback
+}
+
 const ready = ref(false)
 const error = ref('')
 
 const member = computed(() => currentMember())
-const memberName = computed(() => (member.value && member.value.name) || '当前成员')
+const memberName = computed(() => (member.value !== null && member.value !== undefined && member.value.name !== '' ? member.value.name : '当前成员'))
 const current = computed(() => visitStore.current)
 const past = computed(() => visitStore.visits.filter(v => v.state === 'completed'))
 const keyQuestions = computed(() => current.value ? current.value.questions.filter(q => q.key).slice(0, 3) : [])
 const topMaterials = computed(() => current.value ? current.value.materials.slice(0, 3) : [])
-const carryCount = computed(() => current.value ? current.value.questions.filter(q => q.source === 'carry' && !(q.asked && q.answer.trim())).length : 0)
+const carryCount = computed(() => current.value ? current.value.questions.filter(q => q.source === 'carry' && !(q.asked === true && String(q.answer ?? '').trim() !== '')).length : 0)
 const summary = computed(() => current.value ? visitSummaryLine(current.value) : '')
 const titleText = computed(() => memberName.value + '的复诊')
 const appointmentPlace = computed(() => {
-  if (!current.value) return ''
+  if (current.value === null) return ''
   const label = appointmentLabel(current.value)
   return label === '还没填写复诊日期' ? label : '复诊时间：' + label
 })
 const hospitalLine = computed(() => {
-  if (!current.value) return ''
-  return [current.value.hospital, current.value.department].filter(Boolean).join(' · ')
+  if (current.value === null) return ''
+  const parts: string[] = []
+  if (current.value.hospital !== '') parts.push(current.value.hospital)
+  if (current.value.department !== '') parts.push(current.value.department)
+  return parts.join(' · ')
 })
 
 async function reload() {
   error.value = ''
   const ok = await ensureSession()
   if (!ok) return
-  if (!session.memberId) {
+  if (session.memberId === '') {
     ready.value = true
     return
   }
   try {
     await loadVisits(session.memberId, true)
   } catch (err: any) {
-    error.value = err?.message || '复诊单加载失败，请重试'
+    error.value = pickText(err?.message, '复诊单加载失败，请重试')
   } finally {
     ready.value = true
   }
 }
 
 onShow(() => {
-  if (!session.memberId && visitStore.memberId) resetVisitStore()
+  if (session.memberId === '' && visitStore.memberId !== '') resetVisitStore()
   reload()
 })
 
 async function startVisit() {
-  if (!session.memberId) return
+  if (session.memberId === '') return
   try {
     const visit = await ensureCurrentVisit(session.memberId)
     uni.navigateTo({ url: '/pages/visit/visit?id=' + visit.id })
   } catch (err: any) {
-    uni.showToast({ title: err?.message || '创建失败，请重试', icon: 'none' })
+    uni.showToast({ title: pickText(err?.message, '创建失败，请重试'), icon: 'none' })
   }
 }
 
 function editVisit() {
-  if (current.value) uni.navigateTo({ url: '/pages/visit/visit?id=' + current.value.id })
+  if (current.value !== null) uni.navigateTo({ url: '/pages/visit/visit?id=' + current.value.id })
   else startVisit()
 }
 function openVisit(id: string) { uni.navigateTo({ url: '/pages/visit/visit?id=' + id + '&readonly=1' }) }
 function goClinic() {
-  if (!current.value) return
-  if (!current.value.questions.length && !current.value.materials.length) { editVisit(); return }
+  if (current.value === null) return
+  if (current.value.questions.length === 0 && current.value.materials.length === 0) { editVisit(); return }
   uni.navigateTo({ url: '/pages/clinic/clinic?id=' + current.value.id })
 }
 function goMembers() { uni.navigateTo({ url: '/pages/members/members' }) }
 function goRecords() { uni.switchTab({ url: '/pages/records/records' }) }
 function pastSummary(visit: any) {
   const c = visitCounts(visit)
-  return '记录 ' + c.questions + ' 个问题 · ' + c.materials + ' 份资料' + (c.answered ? ' · 已补记 ' + c.answered + ' 条答复' : '')
+  return '记录 ' + c.questions + ' 个问题 · ' + c.materials + ' 份资料' + (c.answered > 0 ? ' · 已补记 ' + c.answered + ' 条答复' : '')
 }
 </script>
 

@@ -12,19 +12,19 @@
       <text class="xn-t--muted">正在读取报告…</text>
     </view>
 
-    <view v-else-if="!report" class="xn-card">
+    <view v-else-if="report === null" class="xn-card">
       <text class="xn-t--muted">没有找到这份报告，可能已被删除或不在当前成员名下。</text>
     </view>
 
     <view v-else>
       <view class="xn-card">
         <image class="xn-strip" src="/static/theme/spectrum.png" mode="scaleToFill" />
-        <text class="xn-t--title report__title">{{ report.title || '报告解读' }}</text>
-        <text class="xn-t--small report__meta">{{ report.date || '日期待核对' }} · {{ sourceText }}</text>
-        <view v-if="expiredNotice" class="xn-card xn-card--warn report__notice">
+        <text class="xn-t--title report__title">{{ pickText(report.title, '报告解读') }}</text>
+        <text class="xn-t--small report__meta">{{ pickText(report.date, '日期待核对') }} · {{ sourceText }}</text>
+        <view v-if="expiredNotice !== ''" class="xn-card xn-card--warn report__notice">
           <text class="xn-t--small">{{ expiredNotice }}</text>
         </view>
-        <view v-if="terms.length" class="report__terms">
+        <view v-if="terms.length > 0" class="report__terms">
           <text class="xn-t--small">报告里的常见术语（点下方「用这份报告问小诺」可逐个问）</text>
           <view class="xn-chip-row">
             <view v-for="term in terms" :key="term" class="xn-chip">
@@ -39,7 +39,7 @@
         <text class="xn-t--body xn-pre report__text">{{ report.text }}</text>
       </view>
 
-      <view v-if="report.analysis" class="xn-card">
+      <view v-if="report.analysis !== undefined && report.analysis !== null && report.analysis !== ''" class="xn-card">
         <text class="xn-t--section">整理说明</text>
         <text class="xn-t--muted xn-pre report__text">{{ report.analysis }}</text>
       </view>
@@ -66,20 +66,36 @@ import { addMaterialToCurrent } from '../../composables/useVisitStore'
 import { setChatContext } from '../../composables/useChat'
 import { api } from '../../core/api/client'
 
+function pickText(value: any, fallback: string): string {
+  if (value === null || value === undefined) return fallback
+  const text = String(value)
+  return text !== '' ? text : fallback
+}
+
 const report = ref<any>(null)
 const loading = ref(true)
 
 const terms = computed(() => {
-  if (!report.value) return []
+  if (report.value === null) return []
   const names: string[] = []
-  const push = (name: string) => { if (name && !names.includes(name)) names.push(name) }
-  for (const item of report.value.recommendedTerms || []) push(item && item.name)
-  for (const item of report.value.terms || []) push(item && item.name)
+  const push = (name: any) => {
+    if (typeof name === 'string' && name !== '' && !names.includes(name)) names.push(name)
+  }
+  const rec: any[] = Array.isArray(report.value.recommendedTerms) ? report.value.recommendedTerms : []
+  for (let i = 0; i < rec.length; i++) {
+    const item = rec[i]
+    push(item !== null && item !== undefined ? item.name : '')
+  }
+  const own: any[] = Array.isArray(report.value.terms) ? report.value.terms : []
+  for (let i = 0; i < own.length; i++) {
+    const item = own[i]
+    push(item !== null && item !== undefined ? item.name : '')
+  }
   return names.slice(0, 12)
 })
 const sourceText = computed(() => {
   const r = report.value
-  if (!r) return ''
+  if (r === null || r === undefined) return ''
   if (r.sourceType === 'image') return '照片'
   if (r.sourceType === 'file') return 'PDF/文件'
   if (r.sourceType === 'demo') return '演示内容'
@@ -87,8 +103,8 @@ const sourceText = computed(() => {
 })
 const expiredNotice = computed(() => {
   const r = report.value
-  if (!r) return ''
-  if (r.sourceType !== 'paste' && (r.sourceDeleted || (r.expiresAt && new Date(r.expiresAt).getTime() <= Date.now()))) {
+  if (r === null || r === undefined) return ''
+  if (r.sourceType !== 'paste' && (r.sourceDeleted === true || (r.expiresAt !== undefined && r.expiresAt !== null && r.expiresAt !== '' && new Date(r.expiresAt).getTime() <= Date.now()))) {
     return '这份报告的原文件已过期或已删除，当前仅保留你确认过的电子版文字，无法再查看原始图片/文件。'
   }
   return ''
@@ -98,14 +114,14 @@ onLoad(async (query: any) => {
   const ok = await ensureSession()
   if (!ok) return
   try {
-    const id = query && query.id
-    if (!id) return
-    const list: any[] = (session.bootstrap && session.bootstrap.reports) || []
+    const id = query !== null && query !== undefined ? query.id : undefined
+    if (id === undefined || id === null || id === '') return
+    const list: any[] = session.bootstrap !== null && session.bootstrap !== undefined && Array.isArray(session.bootstrap.reports) ? session.bootstrap.reports : []
     let found = list.find(item => item.id === id)
-    if (!found) found = await api.reports.detail(id)
+    if (found === undefined || found === null) found = await api.reports.detail(id)
     report.value = found
   } catch (err: any) {
-    uni.showToast({ title: err?.message || '读取失败', icon: 'none' })
+    uni.showToast({ title: pickText(err?.message, '读取失败'), icon: 'none' })
   } finally {
     loading.value = false
   }
@@ -114,18 +130,18 @@ onLoad(async (query: any) => {
 function goBack() { uni.navigateBack() }
 
 function askWithReport() {
-  if (!report.value) return
-  setChatContext({ type: 'report', reportId: report.value.id }, '报告：' + (report.value.title || '报告解读'))
+  if (report.value === null) return
+  setChatContext({ type: 'report', reportId: report.value.id }, '报告：' + pickText(report.value.title, '报告解读'))
   uni.switchTab({ url: '/pages/chat/chat' })
 }
 
 async function addToVisit() {
-  if (!report.value || !session.memberId) return
+  if (report.value === null || session.memberId === '') return
   try {
-    const result = await addMaterialToCurrent(session.memberId, { kind: 'report', refId: report.value.id, title: report.value.title || '报告解读', date: report.value.date || '', source: 'report' })
-    if (result.error) { uni.showToast({ title: result.error, icon: 'none' }); return }
+    const result = await addMaterialToCurrent(session.memberId, { kind: 'report', refId: report.value.id, title: pickText(report.value.title, '报告解读'), date: pickText(report.value.date, ''), source: 'report' })
+    if (result.error !== '') { uni.showToast({ title: result.error, icon: 'none' }); return }
     uni.showToast({ title: result.added ? '已加入本次复诊资料' : '这份报告已在复诊单里', icon: 'none' })
-  } catch (err: any) { uni.showToast({ title: err?.message || '加入失败，请重试', icon: 'none' }) }
+  } catch (err: any) { uni.showToast({ title: pickText(err?.message, '加入失败，请重试'), icon: 'none' }) }
 }
 </script>
 

@@ -8,6 +8,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC"
 
 /* 页面根容器模拟原生页面窗口：固定为一屏高，内部滚动（#app 直系子元素提高优先级，覆盖页面的 min-height:100vh） */
 #app > .xn-page, #app > .clinic { height: 100%; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+#app > .launch { height: 100%; }
 #app > .xn-page::-webkit-scrollbar, #app > .clinic::-webkit-scrollbar { display: none; }
 
 /* 聊天页滚动区在 flex 列内自行滚动；底部说明条在预览里让开 tabBar 高度 */

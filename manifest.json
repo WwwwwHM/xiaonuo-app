@@ -6,7 +6,9 @@
   "versionCode": "100",
   "transformPx": false,
   "vueVersion": "3",
-  "uni-app-x": {},
+  "uni-app-x": {
+    "vapor": true
+  },
   "app-android": {
     "package": "cloud.xiaonuo.app",
     "minSdkVersion": 28,

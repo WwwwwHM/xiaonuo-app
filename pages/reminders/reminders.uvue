@@ -23,7 +23,7 @@
       <text class="xn-t--tiny">{{ deliveryNote }}</text>
     </view>
 
-    <view v-if="error" class="xn-card xn-card--warn">
+    <view v-if="error !== ''" class="xn-card xn-card--warn">
       <text class="xn-t--body">{{ error }}</text>
     </view>
 
@@ -32,7 +32,7 @@
     </view>
 
     <view v-if="!loading" class="reminders__dialogue">
-      <view v-if="!messages.length" class="reminders__msg reminders__msg--assistant">
+      <view v-if="messages.length === 0" class="reminders__msg reminders__msg--assistant">
         <text class="reminders__msg-text">你想让我什么时候提醒你做什么？可以直接点一个例子，或自己在下面写。</text>
         <view class="xn-chip-row reminders__examples">
           <view v-for="example in examples" :key="example" class="xn-chip reminders__example" @click="useExample(example)">
@@ -49,20 +49,20 @@
       </view>
     </view>
 
-    <view v-if="candidate" class="xn-card reminders__candidate">
+    <view v-if="candidate !== null" class="xn-card reminders__candidate">
       <image class="xn-strip" src="/static/theme/spectrum.png" mode="scaleToFill" />
       <view class="xn-row--between">
         <text class="reminders__candidate-label">请核对提醒安排</text>
-        <view class="xn-pill">
-          <text class="xn-pill__text">{{ kindLabel(candidate.kind) }}</text>
+        <view class="xn-pill reminders__candidate-pill">
+          <text class="xn-pill__text reminders__candidate-pill-text">{{ kindLabel(candidate.kind) }}</text>
         </view>
       </view>
       <text class="reminders__candidate-title">{{ candidate.title }}</text>
-      <text class="reminders__line">{{ candidate.scheduleLabel }}</text>
-      <text class="reminders__line">首次提醒：{{ candidate.nextAt ? timeLabel(candidate.nextAt) : candidate.nextLabel }}</text>
-      <text v-if="candidate.location" class="reminders__line">地点：{{ candidate.location }}</text>
-      <text v-if="candidate.details" class="reminders__line">备注：{{ candidate.details }}</text>
-      <text class="xn-t--tiny reminders__hint">需要修改时，直接在下方告诉小诺。</text>
+      <text class="reminders__line reminders__candidate-line">{{ candidate.scheduleLabel }}</text>
+      <text class="reminders__line reminders__candidate-line">首次提醒：{{ candidate.nextAt !== undefined && candidate.nextAt !== null && candidate.nextAt !== '' ? timeLabel(candidate.nextAt) : candidate.nextLabel }}</text>
+      <text v-if="candidate.location !== undefined && candidate.location !== null && candidate.location !== ''" class="reminders__line reminders__candidate-line">地点：{{ candidate.location }}</text>
+      <text v-if="candidate.details !== undefined && candidate.details !== null && candidate.details !== ''" class="reminders__line reminders__candidate-line">备注：{{ candidate.details }}</text>
+      <text class="xn-t--tiny reminders__hint reminders__candidate-hint">需要修改时，直接在下方告诉小诺。</text>
       <view class="xn-spacer"></view>
       <view :class="'xn-btn reminders__confirm ' + (canConfirm ? 'xn-btn--primary' : 'xn-btn--quiet')" @click="confirmDraft">
         <image v-if="canConfirm" class="xn-btn__bg" src="/static/theme/btn-gradient.png" mode="scaleToFill" />
@@ -99,19 +99,19 @@
         <text class="xn-t--section">提醒任务</text>
         <text class="xn-t--small">{{ items.length }} 项</text>
       </view>
-      <view v-if="!items.length" class="xn-card xn-card--flat">
+      <view v-if="items.length === 0" class="xn-card xn-card--flat">
         <text class="xn-t--muted">还没有提醒任务。可以在上面告诉小诺要提醒的事。</text>
       </view>
       <view v-for="item in items" :key="item.id" class="xn-card reminders__task">
         <view class="xn-row--between">
           <text class="reminders__task-title">{{ item.title }}</text>
           <view :class="'xn-pill ' + statusPillClass(item.status)">
-            <text class="xn-pill__text">{{ statusLabel(item.status) }}</text>
+            <text :class="'xn-pill__text ' + statusPillTextClass(item.status)">{{ statusLabel(item.status) }}</text>
           </view>
         </view>
         <text class="reminders__line">{{ item.scheduleLabel }}</text>
-        <text v-if="item.rule && item.rule.location" class="reminders__line">地点：{{ item.rule.location }}</text>
-        <text v-if="item.status === 'active' && item.nextAt" class="reminders__line">下次提醒：{{ timeLabel(item.nextAt) }}</text>
+        <text v-if="item.rule !== undefined && item.rule !== null && item.rule.location !== undefined && item.rule.location !== null && item.rule.location !== ''" class="reminders__line">地点：{{ item.rule.location }}</text>
+        <text v-if="item.status === 'active' && item.nextAt !== undefined && item.nextAt !== null && item.nextAt !== ''" class="reminders__line">下次提醒：{{ timeLabel(item.nextAt) }}</text>
         <view v-if="item.status === 'active'" class="xn-row reminders__task-actions">
           <view class="xn-btn xn-btn--secondary xn-btn--small reminders__task-cancel" @click="askCancel(item)">
             <text class="xn-btn__text xn-btn__text--secondary xn-btn__text--small">取消提醒</text>
@@ -122,7 +122,7 @@
 
     <text class="xn-note">提醒只按你确认的时间和事项发送；小诺不替你决定用药或诊疗方案，具体用药与复查安排请遵医嘱。</text>
 
-    <view v-if="cancelTarget" class="xn-overlay" @click="cancelTarget = null">
+    <view v-if="cancelTarget !== null" class="xn-overlay" @click="cancelTarget = null">
       <view class="xn-sheet" @click.stop>
         <text class="xn-t--section">取消这条提醒？</text>
         <text class="xn-t--muted reminders__sheet-text">{{ cancelTarget.title }} · {{ cancelTarget.scheduleLabel }}</text>
@@ -154,6 +154,12 @@ import {
 } from '../../core/logic/reminders'
 import type { Reminder, ReminderDraft, ReminderMessage } from '../../core/logic/reminders'
 
+function pickText(value: any, fallback: string): string {
+  if (value === null || value === undefined) return fallback
+  const text = String(value)
+  return text !== '' ? text : fallback
+}
+
 const loading = ref(true)
 const busy = ref(false)
 const error = ref('')
@@ -170,8 +176,8 @@ let draftRequestId = ''
 let turnRequestId = ''
 let loaded = false
 
-const candidate = computed(() => (draft.value && draft.value.status !== 'confirmed' && draft.value.candidate) || null)
-const draftConfirmed = computed(() => !!draft.value && draft.value.status === 'confirmed')
+const candidate = computed(() => (draft.value !== null && draft.value !== undefined && draft.value.status !== 'confirmed' && draft.value.candidate !== undefined && draft.value.candidate !== null ? draft.value.candidate : null))
+const draftConfirmed = computed(() => draft.value !== null && draft.value !== undefined && draft.value.status === 'confirmed')
 const canSend = computed(() => !busy.value && !loading.value && !draftConfirmed.value && value.value.trim().length > 0)
 const canConfirm = computed(() => !busy.value && reminderCanConfirm(draft.value))
 
@@ -186,16 +192,16 @@ onShow(() => {
 async function refresh(restore: boolean) {
   try {
     const state = await api.reminders.list()
-    items.value = state.items || []
+    items.value = Array.isArray(state.items) ? state.items : []
     error.value = ''
     loaded = true
-    if (restore && state.draft) {
+    if (restore && state.draft !== undefined && state.draft !== null) {
       draft.value = state.draft
-      messages.value = state.draft.messages || []
+      messages.value = Array.isArray(state.draft.messages) ? state.draft.messages : []
       value.value = ''
     }
   } catch (err: any) {
-    error.value = err?.message || '提醒加载失败，请重试'
+    error.value = pickText(err?.message, '提醒加载失败，请重试')
   } finally {
     loading.value = false
   }
@@ -205,6 +211,11 @@ function goBack() { uni.navigateBack({ delta: 1 }) }
 
 function statusLabel(status: string) { return reminderStatusLabel(status) }
 function statusPillClass(status: string) { return reminderStatusPillClass(status) }
+function statusPillTextClass(status: string) {
+  if (status === 'completed') return 'xn-pill__text--warn'
+  if (status === 'cancelled') return 'xn-pill__text--danger'
+  return ''
+}
 function kindLabel(kind: string | null) { return reminderKindLabel(kind) }
 function timeLabel(iso?: string | null) { return reminderTimeLabel(iso) }
 
@@ -226,7 +237,7 @@ function useExample(example: string) {
 
 async function send() {
   const text = value.value.trim()
-  if (busy.value || loading.value || !text) return
+  if (busy.value || loading.value || text === '') return
   if (draftConfirmed.value) {
     uni.showToast({ title: '点击「新建」开始另一份提醒', icon: 'none' })
     return
@@ -235,19 +246,19 @@ async function send() {
   error.value = ''
   try {
     let current = draft.value
-    if (!current) {
-      if (!draftRequestId) draftRequestId = makeId()
+    if (current === null) {
+      if (draftRequestId === '') draftRequestId = makeId()
       current = await api.reminders.createDraft(draftRequestId)
       draft.value = current
     }
-    if (!turnRequestId) turnRequestId = makeId()
+    if (turnRequestId === '') turnRequestId = makeId()
     const updated = await api.reminders.sendMessage(current.id, { requestId: turnRequestId, text })
     turnRequestId = ''
     draft.value = updated
-    messages.value = updated.messages || []
+    messages.value = Array.isArray(updated.messages) ? updated.messages : []
     value.value = ''
   } catch (err: any) {
-    error.value = err?.message || '提醒整理失败，请重试'
+    error.value = pickText(err?.message, '提醒整理失败，请重试')
   } finally {
     busy.value = false
   }
@@ -255,7 +266,7 @@ async function send() {
 
 async function confirmDraft() {
   const current = draft.value
-  if (busy.value || !current || !current.candidate || current.status === 'confirmed') return
+  if (busy.value || current === null || current.candidate === undefined || current.candidate === null || current.status === 'confirmed') return
   busy.value = true
   error.value = ''
   try {
@@ -264,14 +275,14 @@ async function confirmDraft() {
     messages.value = messages.value.concat([{ role: 'assistant', text: reminderCreatedNotice(task) }])
     await refresh(false)
   } catch (err: any) {
-    error.value = err?.message || '创建提醒失败，请重试'
+    error.value = pickText(err?.message, '创建提醒失败，请重试')
     // 草稿已被更新（如 revision 变化）时重新拉取，避免反复用旧版本提交。
     if (err?.status === 409) {
       loaded = false
       try {
         const state = await api.reminders.list()
-        items.value = state.items || []
-        if (state.draft) { draft.value = state.draft; messages.value = state.draft.messages || [] }
+        items.value = Array.isArray(state.items) ? state.items : []
+        if (state.draft !== undefined && state.draft !== null) { draft.value = state.draft; messages.value = Array.isArray(state.draft.messages) ? state.draft.messages : [] }
       } catch { /* 保留原错误提示 */ }
     }
   } finally {
@@ -283,7 +294,7 @@ function askCancel(item: Reminder) { cancelTarget.value = item }
 
 async function confirmCancel() {
   const target = cancelTarget.value
-  if (!target || busy.value) return
+  if (target === null || busy.value) return
   busy.value = true
   error.value = ''
   try {
@@ -292,7 +303,7 @@ async function confirmCancel() {
     await refresh(false)
     uni.showToast({ title: '已取消提醒', icon: 'none' })
   } catch (err: any) {
-    error.value = err?.message || '取消提醒失败，请重试'
+    error.value = pickText(err?.message, '取消提醒失败，请重试')
     cancelTarget.value = null
   } finally {
     busy.value = false
@@ -311,24 +322,23 @@ function openChat() { uni.switchTab({ url: '/pages/chat/chat' }) }
 .reminders__new { display: flex; flex-direction: row; align-items: center; justify-content: center; padding-left: 14px; padding-right: 14px; height: 36px; border-radius: 18px; background-color: #102c72; border: 1px solid #4e86e0; margin-left: 10px; }
 .reminders__new-text { font-size: 14px; line-height: 20px; color: #5cc8f2; font-weight: 700; }
 .reminders__dialogue { display: flex; flex-direction: column; margin-top: 6px; }
-.reminders__msg { display: flex; flex-direction: column; padding: 10px 14px; border-radius: 14px; margin-top: 10px; max-width: 90%; box-sizing: border-box; }
+.reminders__msg { display: flex; flex-direction: column; padding: 10px 14px; border-radius: 14px; margin-top: 10px; max-width: 330px; box-sizing: border-box; }
 .reminders__msg--assistant { align-self: flex-start; background-color: #0e2868; border: 1px solid rgba(132, 180, 255, 0.24); }
 .reminders__msg--user { align-self: flex-end; background-color: #4fc3f0; }
-.reminders .reminders__msg--user { position: relative; overflow: hidden; }
+.reminders__msg--user { position: relative; overflow: hidden; }
 .reminders__msg-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
-.reminders .reminders__msg--user .reminders__msg-text { position: relative; }
+.reminders__msg-text--user { position: relative; }
 .reminders__msg-text { font-size: 15px; line-height: 24px; color: #f5f8ff; }
 .reminders__msg-text--user { color: #04143d; }
 .reminders__examples { margin-top: 2px; }
-.reminders__example { max-width: 100%; }
 .reminders__line { font-size: 14px; line-height: 22px; color: #c9d7f6; margin-top: 6px; }
 .reminders__candidate-label { font-size: 13px; line-height: 20px; color: #f7ce51; font-weight: 700; }
 .reminders__candidate-title { font-size: 19px; line-height: 27px; font-weight: 700; color: #fff6d8; margin-top: 8px; }
-.reminders .reminders__candidate { background-color: #2b271c; border-color: #6e5a24; }
-.reminders .reminders__candidate .reminders__line { color: #d9d1b5; }
-.reminders .reminders__candidate .xn-t--tiny { color: #b3a97f; }
-.reminders .reminders__candidate .xn-pill { background-color: #4a3c14; }
-.reminders .reminders__candidate .xn-pill__text { color: #ffd86b; }
+.reminders__candidate { background-color: #2b271c; border-color: #6e5a24; }
+.reminders__candidate-line { color: #d9d1b5; }
+.reminders__candidate-hint { color: #b3a97f; }
+.reminders__candidate-pill { background-color: #4a3c14; }
+.reminders__candidate-pill-text { color: #ffd86b; }
 .reminders__hint { margin-top: 10px; }
 .reminders__composer { display: flex; flex-direction: column; margin-top: 12px; }
 .reminders__input { min-height: 84px; }

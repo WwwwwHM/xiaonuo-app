@@ -58,7 +58,7 @@
     <view v-if="exportOpen" class="xn-overlay" @click="exportOpen = false">
       <view class="xn-sheet" @click.stop>
         <text class="xn-t--section">账号数据导出</text>
-        <text class="xn-t--small profile__about">导出时间：{{ exportInfo.exportedAt || '' }}。以下为摘要，完整内容可复制保存。</text>
+        <text class="xn-t--small profile__about">导出时间：{{ pickText(exportInfo.exportedAt, '') }}。以下为摘要，完整内容可复制保存。</text>
         <textarea class="xn-textarea profile__export" :value="exportText" maxlength="20000" />
         <view class="xn-spacer"></view>
         <view class="xn-row">
@@ -80,7 +80,7 @@
         <text class="xn-t--muted profile__about">注销后将删除该账号下的全部成员、复诊准备单、报告与文件，且无法恢复。</text>
         <text class="xn-field-label profile__about">请完整输入「注销小诺账户」以确认</text>
         <input class="xn-input xn-input--white" v-model="confirmText" placeholder="注销小诺账户" placeholder-style="color:#8ea6dd" maxlength="20" />
-        <text v-if="deleteError" class="xn-error">{{ deleteError }}</text>
+        <text v-if="deleteError !== ''" class="xn-error">{{ deleteError }}</text>
         <view class="xn-spacer"></view>
         <view class="xn-row">
           <view class="xn-btn xn-btn--quiet profile__half" @click="deleteOpen = false">
@@ -108,6 +108,12 @@ import { resetChat } from '../../composables/useChat'
 import { api } from '../../core/api/client'
 import { APP_VERSION } from '../../core/logic/session-flow'
 
+function pickText(value: any, fallback: string): string {
+  if (value === null || value === undefined) return fallback
+  const text = String(value)
+  return text !== '' ? text : fallback
+}
+
 const exportOpen = ref(false)
 const exportText = ref('')
 const exportInfo = reactive<any>({ exportedAt: '' })
@@ -117,11 +123,11 @@ const deleteError = ref('')
 const deleting = ref(false)
 const appVersion = APP_VERSION
 
-const profileName = computed(() => (session.profile && session.profile.name) || '默认用户')
-const members = computed(() => session.members || [])
+const profileName = computed(() => (session.profile !== null && session.profile !== undefined && pickText(session.profile.name, '') !== '' ? session.profile.name : '默认用户'))
+const members = computed(() => (Array.isArray(session.members) ? session.members : []))
 const memberName = computed(() => {
   const m = currentMember()
-  return (m && m.name) || '当前成员'
+  return m !== null && m !== undefined && m.name !== '' ? m.name : '当前成员'
 })
 const tierLabel = computed(() => session.tier === 'guest' ? '游客体验' : session.tier === 'member' ? '正式用户' : '内测用户')
 
@@ -138,17 +144,17 @@ function goPrivacy() { uni.navigateTo({ url: '/pages/privacy/privacy?mode=view' 
 async function exportData() {
   try {
     const data = await api.account.exportData()
-    exportInfo.exportedAt = data.exportedAt || new Date().toISOString()
+    exportInfo.exportedAt = pickText(data.exportedAt, new Date().toISOString())
     const summary = {
       exportedAt: exportInfo.exportedAt,
       profile: data.profile,
       reports: Array.isArray(data.reports) ? data.reports.length : 0,
-      visits: data.visits ? Object.keys(data.visits).reduce((sum: number, key: string) => sum + (data.visits[key] || []).length, 0) : 0
+      visits: data.visits !== null && data.visits !== undefined ? Object.keys(data.visits).reduce((sum: number, key: string) => sum + (Array.isArray(data.visits[key]) ? data.visits[key].length : 0), 0) : 0
     }
     exportText.value = JSON.stringify(summary, null, 2)
     exportOpen.value = true
   } catch (err: any) {
-    uni.showToast({ title: err?.message || '导出失败，请重试', icon: 'none' })
+    uni.showToast({ title: pickText(err?.message, '导出失败，请重试'), icon: 'none' })
   }
 }
 
@@ -182,7 +188,7 @@ async function confirmDelete() {
     resetChat()
     uni.reLaunch({ url: '/pages/login/login' })
   } catch (err: any) {
-    deleteError.value = err?.message || '注销失败，请稍后重试'
+    deleteError.value = pickText(err?.message, '注销失败，请稍后重试')
   } finally {
     deleting.value = false
   }

@@ -40,7 +40,7 @@
       <view class="xn-spacer"></view>
       <text class="xn-field-label">年龄（选填）</text>
       <input class="xn-input" v-model="age" type="number" placeholder="0–150" placeholder-style="color:#8ea6dd" maxlength="3" />
-      <text v-if="error" class="xn-error">{{ error }}</text>
+      <text v-if="error !== ''" class="xn-error">{{ error }}</text>
       <view class="xn-spacer"></view>
       <view v-if="busy" class="xn-btn xn-btn--quiet">
         <text class="xn-btn__text xn-btn__text--quiet">正在保存…</text>
@@ -62,13 +62,19 @@ import { resetVisitStore } from '../../composables/useVisitStore'
 import { resetChat } from '../../composables/useChat'
 import { api } from '../../core/api/client'
 
+function pickText(value: any, fallback: string): string {
+  if (value === null || value === undefined) return fallback
+  const text = String(value)
+  return text !== '' ? text : fallback
+}
+
 const name = ref('')
 const relation = ref('家属')
 const age = ref('')
 const error = ref('')
 const busy = ref(false)
 
-const members = computed(() => session.members || [])
+const members = computed(() => (Array.isArray(session.members) ? session.members : []))
 
 onShow(async () => {
   const ok = await ensureSession()
@@ -79,7 +85,7 @@ onShow(async () => {
 function goBack() { uni.navigateBack() }
 function relationLabel(value: string) {
   if (value === 'self' || value === '本人') return '本人'
-  return value || '家属'
+  return pickText(value, '家属')
 }
 
 async function choose(memberId: string) {
@@ -90,19 +96,19 @@ async function choose(memberId: string) {
     uni.showToast({ title: '已切换成员', icon: 'none' })
     setTimeout(() => uni.navigateBack(), 200)
   } catch (err: any) {
-    uni.showToast({ title: err?.message || '切换失败，请重试', icon: 'none' })
+    uni.showToast({ title: pickText(err?.message, '切换失败，请重试'), icon: 'none' })
   }
 }
 
 async function add() {
   if (busy.value) return
   const memberName = String(name.value ?? '').trim()
-  if (!memberName) { error.value = '请填写成员称呼'; return }
+  if (memberName === '') { error.value = '请填写成员称呼'; return }
   if (memberName === '本人') { error.value = '「本人」由账号自动创建，不需要重复添加'; return }
   let ageValue: number | null = null
   // 部分运行时（浏览器 / type=number 输入）v-model 会给出数字，这里统一按文本判定。
   const ageText = String(age.value ?? '').trim()
-  if (ageText) {
+  if (ageText !== '') {
     const parsed = Number(ageText)
     if (!Number.isInteger(parsed) || parsed < 0 || parsed > 150) { error.value = '年龄请填写 0 到 150 之间的整数'; return }
     ageValue = parsed
@@ -111,14 +117,14 @@ async function add() {
   busy.value = true
   try {
     const relationText = String(relation.value ?? '').trim()
-    const member = await api.members.create({ name: memberName, relation: relationText || '家属', age: ageValue })
+    const member = await api.members.create({ name: memberName, relation: pickText(relationText, '家属'), age: ageValue })
     session.members.push(member)
     name.value = ''
     relation.value = '家属'
     age.value = ''
     uni.showToast({ title: '已添加' + memberName, icon: 'none' })
   } catch (err: any) {
-    error.value = err?.message || '添加失败，请重试'
+    error.value = pickText(err?.message, '添加失败，请重试')
   } finally {
     busy.value = false
   }

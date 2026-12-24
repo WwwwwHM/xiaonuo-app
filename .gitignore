@@ -2,6 +2,7 @@
 node_modules/
 
 # test / build artifacts
+unpackage/
 preview/dist/
 *.log
 

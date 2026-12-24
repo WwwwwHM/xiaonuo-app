@@ -13,13 +13,13 @@
 
     <view class="xn-card">
       <text class="xn-t--section">报告</text>
-      <view v-if="!reports.length" class="xn-empty">
+      <view v-if="reports.length === 0" class="xn-empty">
         <text class="xn-empty__text">还没有报告。回到「资料」页粘贴报告文字或上传报告。</text>
       </view>
       <view v-for="r in reports" :key="r.id" class="pick__row">
         <view class="pick__row-main">
-          <text class="pick__row-title">{{ r.title || '报告解读' }}</text>
-          <text class="pick__row-meta">{{ r.date || '日期待核对' }} · {{ reportStatus(r) }}</text>
+          <text class="pick__row-title">{{ pickText(r.title, '报告解读') }}</text>
+          <text class="pick__row-meta">{{ pickText(r.date, '日期待核对') }} · {{ reportStatus(r) }}</text>
         </view>
         <view class="xn-btn xn-btn--secondary xn-btn--small" @click="chooseReport(r)">
           <text class="xn-btn__text xn-btn__text--secondary xn-btn__text--small">加入</text>
@@ -29,13 +29,13 @@
 
     <view class="xn-card">
       <text class="xn-t--section">病历夹资料</text>
-      <view v-if="!records.length" class="xn-empty">
+      <view v-if="records.length === 0" class="xn-empty">
         <text class="xn-empty__text">还没有病历资料。可在「资料」页查看或后续从小程序同步。</text>
       </view>
       <view v-for="r in records" :key="r.id" class="pick__row">
         <view class="pick__row-main">
-          <text class="pick__row-title">{{ r.title || '病历资料' }}</text>
-          <text class="pick__row-meta">{{ r.date || '日期待核对' }}</text>
+          <text class="pick__row-title">{{ pickText(r.title, '病历资料') }}</text>
+          <text class="pick__row-meta">{{ pickText(r.date, '日期待核对') }}</text>
         </view>
         <view class="xn-btn xn-btn--secondary xn-btn--small" @click="chooseRecord(r)">
           <text class="xn-btn__text xn-btn__text--secondary xn-btn__text--small">加入</text>
@@ -47,7 +47,7 @@
     <view class="xn-btn xn-btn--secondary" @click="goNewReport">
       <text class="xn-btn__text xn-btn__text--secondary">去新增一份报告</text>
     </view>
-    <text v-if="error" class="xn-error">{{ error }}</text>
+    <text v-if="error !== ''" class="xn-error">{{ error }}</text>
   </view>
 </template>
 
@@ -60,19 +60,25 @@ import { saveMaterials } from '../../composables/useVisitStore'
 import { api } from '../../core/api/client'
 import type { Visit } from '../../core/logic/visit-sheet'
 
+function pickText(value: any, fallback: string): string {
+  if (value === null || value === undefined) return fallback
+  const text = String(value)
+  return text !== '' ? text : fallback
+}
+
 const visit = ref<Visit | null>(null)
 const error = ref('')
-const reports = computed(() => (session.bootstrap && session.bootstrap.reports) || [])
-const records = computed(() => (session.bootstrap && session.bootstrap.records) || [])
+const reports = computed(() => (session.bootstrap !== null && session.bootstrap !== undefined && Array.isArray(session.bootstrap.reports) ? session.bootstrap.reports : []))
+const records = computed(() => (session.bootstrap !== null && session.bootstrap !== undefined && Array.isArray(session.bootstrap.records) ? session.bootstrap.records : []))
 
 onLoad(async (query: any) => {
   const ok = await ensureSession()
   if (!ok) return
   try {
-    const id = query && query.visitId
-    if (id && session.memberId) visit.value = await api.visits.get(id, session.memberId)
+    const id = query !== null && query !== undefined ? query.visitId : undefined
+    if (id !== undefined && id !== null && id !== '' && session.memberId !== '') visit.value = await api.visits.get(id, session.memberId)
   } catch (err: any) {
-    error.value = err?.message || '读取准备单失败'
+    error.value = pickText(err?.message, '读取准备单失败')
   }
 })
 
@@ -82,24 +88,24 @@ function goNewReport() { uni.navigateTo({ url: '/pages/report-new/report-new' })
 function reportStatus(r: any) {
   if (r.sourceType === 'paste') return '文字版'
   if (r.sourceDeleted) return '原文件已过期，仅保留电子版文字'
-  if (r.expiresAt && new Date(r.expiresAt).getTime() <= Date.now()) return '原文件已过期，仅保留电子版文字'
+  if (r.expiresAt !== undefined && r.expiresAt !== null && r.expiresAt !== '' && new Date(r.expiresAt).getTime() <= Date.now()) return '原文件已过期，仅保留电子版文字'
   return '原文可查看'
 }
 
 async function append(kind: 'report' | 'document', item: any) {
-  if (!visit.value) { error.value = '没有找到准备单，请返回重试'; return }
+  if (visit.value === null) { error.value = '没有找到准备单，请返回重试'; return }
   const result = addMaterial(visit.value.materials, {
-    kind, refId: item.id, title: item.title || (kind === 'report' ? '报告解读' : '病历资料'), date: item.date || '',
+    kind, refId: item.id, title: pickText(item.title, kind === 'report' ? '报告解读' : '病历资料'), date: pickText(item.date, ''),
     source: kind
   })
-  if (result.error) { error.value = result.error; return }
+  if (result.error !== '') { error.value = result.error; return }
   if (!result.added) { uni.showToast({ title: '这份资料已在本次准备单里', icon: 'none' }); return }
   try {
     await saveMaterials(visit.value, result.materials)
     uni.showToast({ title: '已加入本次资料', icon: 'none' })
     uni.navigateBack()
   } catch (err: any) {
-    error.value = err?.message || '添加失败，请重试'
+    error.value = pickText(err?.message, '添加失败，请重试')
   }
 }
 

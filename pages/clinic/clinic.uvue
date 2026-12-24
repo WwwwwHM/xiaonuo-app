@@ -13,7 +13,7 @@
       <text class="clinic__text">正在打开准备单…</text>
     </view>
 
-    <view v-else-if="result" class="clinic__body">
+    <view v-else-if="result !== null" class="clinic__body">
       <view class="clinic__card clinic__card--done">
         <image class="clinic__done-bg" src="/static/theme/aurora-card.png" mode="scaleToFill" />
         <view class="xn-hero-body">
@@ -37,16 +37,16 @@
       </view>
     </view>
 
-    <view v-else-if="visit" class="clinic__body">
+    <view v-else-if="visit !== null" class="clinic__body">
       <view class="clinic__card">
         <text class="clinic__member">{{ memberText }}</text>
         <text class="clinic__date">{{ dateText }}</text>
-        <text v-if="placeText" class="clinic__muted">{{ placeText }}</text>
+        <text v-if="placeText !== ''" class="clinic__muted">{{ placeText }}</text>
       </view>
 
       <view class="clinic__card">
         <text class="clinic__section-title">本次资料（{{ visit.materials.length }}）</text>
-        <view v-if="!visit.materials.length" class="clinic__muted">
+        <view v-if="visit.materials.length === 0" class="clinic__muted">
           <text class="clinic__text clinic__muted">这次没有添加资料，可直接给医生看手机里的报告。</text>
         </view>
         <view v-for="m in visit.materials" :key="m.id" class="clinic__material">
@@ -55,7 +55,7 @@
         </view>
       </view>
 
-      <view v-if="!draftQuestions.length" class="clinic__card">
+      <view v-if="draftQuestions.length === 0" class="clinic__card">
         <text class="clinic__section-title">还没写问题</text>
         <text class="clinic__text clinic__muted">没关系，可以直接给医生看上面的资料；也可以退出后在准备单里补写。</text>
       </view>
@@ -82,7 +82,7 @@
         <text class="clinic__text clinic__muted">日期由你确认，格式 2027-01-15；不确定可先空着。</text>
         <view class="clinic__gap"></view>
         <input class="clinic__input" v-model="nextVisitDate" placeholder="如 2027-04-10" placeholder-style="color:#8ea6dd" maxlength="10" />
-        <text v-if="dateError" class="clinic__error">{{ dateError }}</text>
+        <text v-if="dateError !== ''" class="clinic__error">{{ dateError }}</text>
       </view>
 
       <view class="clinic__btn clinic__btn--primary" @click="askConfirm">
@@ -130,6 +130,12 @@ import {
 import type { Visit } from '../../core/logic/visit-sheet'
 import type { CompleteVisitResult } from '../../core/logic/types'
 
+function pickText(value: any, fallback: string): string {
+  if (value === null || value === undefined) return fallback
+  const text = String(value)
+  return text !== '' ? text : fallback
+}
+
 const visit = ref<Visit | null>(null)
 const loading = ref(true)
 const draftQuestions = ref<any[]>([])
@@ -141,35 +147,38 @@ const completing = ref(false)
 
 const memberText = computed(() => {
   const m = currentMember()
-  return (m && m.name) || '当前成员'
+  return m !== null && m !== undefined && m.name !== '' ? m.name : '当前成员'
 })
-const dateText = computed(() => (visit.value ? appointmentLabel(visit.value) : ''))
+const dateText = computed(() => (visit.value !== null ? appointmentLabel(visit.value) : ''))
 const placeText = computed(() => {
-  if (!visit.value) return ''
-  return [visit.value.hospital, visit.value.department].filter(Boolean).join(' · ')
+  if (visit.value === null) return ''
+  const parts: string[] = []
+  if (visit.value.hospital !== '') parts.push(visit.value.hospital)
+  if (visit.value.department !== '') parts.push(visit.value.department)
+  return parts.join(' · ')
 })
-const notDoneCount = computed(() => draftQuestions.value.filter(q => !(q.asked === true && String(q.answer || '').trim())).length)
+const notDoneCount = computed(() => draftQuestions.value.filter(q => !(q.asked === true && String(q.answer ?? '').trim() !== '')).length)
 const resultSummary = computed(() => {
-  if (!result.value) return ''
-  const answered = result.value.visit.questions.filter(q => q.asked && q.answer.trim()).length
+  if (result.value === null) return ''
+  const answered = result.value.visit.questions.filter(q => q.asked === true && String(q.answer ?? '').trim() !== '').length
   const total = result.value.visit.questions.length
   return '共 ' + total + ' 个问题，已记录 ' + answered + ' 条医生答复。'
 })
 const nextDateText = computed(() => {
-  if (!result.value) return ''
+  if (result.value === null) return ''
   const date = formatDateCN(result.value.nextVisit.appointmentDate)
-  return date ? '下次复诊：' + date : '还没填写下次复诊日期（可随时在准备单里补上）'
+  return date !== '' ? '下次复诊：' + date : '还没填写下次复诊日期（可随时在准备单里补上）'
 })
 
 onLoad(async (query: any) => {
   const ok = await ensureSession()
   if (!ok) return
   try {
-    const id = query && query.id
-    if (!id || !session.memberId) return
+    const id = query !== null && query !== undefined ? query.id : undefined
+    if (id === undefined || id === null || id === '' || session.memberId === '') return
     let found: Visit | null = null
     try { found = await api.visits.get(id, session.memberId) } catch { found = null }
-    if (!found) return
+    if (found === null) return
     if (found.state === 'completed') {
       // 已完成的就诊直接展示结果页，不重复完成
       uni.redirectTo({ url: '/pages/visit/visit?id=' + found.id })
@@ -177,9 +186,9 @@ onLoad(async (query: any) => {
     }
     visit.value = found
     draftQuestions.value = clinicQuestions(found).map(q => ({ ...q, answer: q.answer || '' }))
-    nextVisitDate.value = found.nextVisitDate || ''
+    nextVisitDate.value = pickText(found.nextVisitDate, '')
   } catch (err: any) {
-    uni.showToast({ title: err?.message || '读取失败', icon: 'none' })
+    uni.showToast({ title: pickText(err?.message, '读取失败'), icon: 'none' })
   } finally {
     loading.value = false
   }
@@ -188,11 +197,11 @@ onLoad(async (query: any) => {
 function goBack() { uni.navigateBack() }
 function goHome() { uni.switchTab({ url: '/pages/visits/visits' }) }
 function openNext() {
-  if (result.value) uni.redirectTo({ url: '/pages/visit/visit?id=' + result.value.nextVisit.id })
+  if (result.value !== null) uni.redirectTo({ url: '/pages/visit/visit?id=' + result.value.nextVisit.id })
 }
 function toggleAsked(id: string) {
   const target = draftQuestions.value.find(q => q.id === id)
-  if (target) target.asked = !target.asked
+  if (target !== undefined) target.asked = !target.asked
 }
 function askConfirm() {
   if (!validateAppointmentDate(nextVisitDate.value)) { dateError.value = '日期格式应为 2027-04-10 这样的有效日期'; return }
@@ -201,17 +210,17 @@ function askConfirm() {
 }
 
 async function complete() {
-  if (!visit.value || completing.value) return
+  if (visit.value === null || completing.value) return
   completing.value = true
   try {
     const saved = await completeCurrentVisit(visit.value, {
       nextVisitDate: nextVisitDate.value,
-      answers: draftQuestions.value.map(q => ({ id: q.id, asked: q.asked === true, answer: q.answer || '' }))
+      answers: draftQuestions.value.map(q => ({ id: q.id, asked: q.asked === true, answer: pickText(q.answer, '') }))
     })
     result.value = saved
     confirmOpen.value = false
   } catch (err: any) {
-    uni.showToast({ title: err?.message || '保存失败，请重试', icon: 'none' })
+    uni.showToast({ title: pickText(err?.message, '保存失败，请重试'), icon: 'none' })
   } finally {
     completing.value = false
   }
@@ -219,7 +228,7 @@ async function complete() {
 </script>
 
 <style>
-.clinic { display: flex; flex-direction: column; min-height: 100vh; background-color: #061b52; padding-left: 16px; padding-right: 16px; padding-bottom: 30px; box-sizing: border-box; }
+.clinic { display: flex; flex-direction: column; flex: 1; background-color: #061b52; padding-left: 16px; padding-right: 16px; padding-bottom: 30px; box-sizing: border-box; }
 .clinic__top { display: flex; flex-direction: row; align-items: center; justify-content: space-between; height: 56px; }
 .clinic__back { display: flex; flex-direction: row; align-items: center; height: 44px; padding-right: 10px; }
 .clinic__back-text { font-size: 16px; line-height: 22px; color: #5cc8f2; font-weight: 600; }

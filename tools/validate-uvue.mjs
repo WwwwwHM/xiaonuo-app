@@ -153,7 +153,8 @@ const BANNED_GLOBAL = [
   [/\bplus\./, 'HTML5+ API（uni-app x 不支持）'],
   [/\bgetApp\s*\(/, 'getApp()（uni-app x 不支持）'],
   [/\beval\s*\(/, 'eval()'],
-  [/\binnerHTML\b/, 'innerHTML']
+  [/\binnerHTML\b/, 'innerHTML'],
+  [/\bdelete\s+[A-Za-z_$]/, 'delete 运算符（UTS 不支持，改为复制剔除字段）']
 ]
 
 function scanBanned(file, code, baseLine, isScript) {
@@ -187,7 +188,9 @@ const BANNED_CSS = [
   [/\btransition\s*:/, 'transition（uvue 支持有限，避免使用）'],
   [/\banimation\s*:/, 'animation（uvue 支持有限，避免使用）'],
   [/\bgrid-template|\bdisplay\s*:\s*grid\b/, 'CSS Grid（uvue 仅支持 flex）'],
-  [/\bfilter\s*:/, 'filter（uvue 不支持）']
+  [/\bfilter\s*:/, 'filter（uvue 不支持）'],
+  [/\b(?:min-height|max-height|min-width|max-width)\s*:\s*[\d.]+%/, '百分比 min/max 尺寸（uvue App 仅支持 number|pixel）'],
+  [/\b(?:min-height|max-height|height|min-width|max-width|width)\s*:\s*[^;{}]*[\d.]+(?:vh|vw|vmin|vmax)\b/, 'vh/vw 视口单位（uvue 不支持，页面根改用 flex: 1）']
 ]
 
 function validateCss(file, css, baseLine) {
@@ -208,10 +211,11 @@ function validateCss(file, css, baseLine) {
     for (const part of selector.split(',')) {
       const sel = part.trim()
       if (!sel) continue
-      if (/[>+~]/.test(sel)) fail(file, line, `禁止复杂关系选择器 "${sel}"（uvue 仅支持类/标签与后代空格）`)
+      if (/\s/.test(sel) || /[>+~]/.test(sel)) fail(file, line, `禁止后代/复杂关系选择器 "${sel}"（uvue 仅支持单个类选择器）`)
       if (/\[[^\]]*\]/.test(sel)) fail(file, line, `禁止属性选择器 "${sel}"`)
       if (/::/.test(sel)) fail(file, line, `禁止伪元素 "${sel}"`)
       if (/:(hover|active|focus|first-child|last-child|nth-child)/.test(sel)) fail(file, line, `不支持的伪类 "${sel}"`)
+      if (/^page$/i.test(sel)) fail(file, line, 'uvue 不支持 page 选择器（页面背景改由 pages.json 或根类控制）')
     }
   }
 }

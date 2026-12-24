@@ -20,10 +20,20 @@ let loginRequiredHandler: (() => void) | null = null
 export function setUnauthorizedHandler(handler: (() => void) | null) { unauthorizedHandler = handler }
 export function setLoginRequiredHandler(handler: (() => void) | null) { loginRequiredHandler = handler }
 
+function pickText(value: any, fallback: string): string {
+  if (value === null || value === undefined) return fallback
+  const text = String(value)
+  return text !== '' ? text : fallback
+}
+
+function isPresent(value: any): boolean {
+  return value !== null && value !== undefined && value !== ''
+}
+
 export function apiUrl(path: string): string { return API_BASE_URL + path }
 export function authHeaders(): Record<string, string> {
   const token = readString(STORAGE_KEYS.token)
-  return token ? { Authorization: 'Bearer ' + token } : {}
+  return token !== '' ? { Authorization: 'Bearer ' + token } : {}
 }
 
 export function parseBody(raw: any): any {
@@ -43,29 +53,38 @@ export function parseBody(raw: any): any {
 }
 
 function errorFromStatus(statusCode: number, body: any, fallback: string): ApiError {
-  const code = (body && body.code) || ''
+  const code = pickText(body?.code, '')
   if (statusCode === 401) {
     removeStorage(STORAGE_KEYS.token)
-    if (unauthorizedHandler) unauthorizedHandler()
-    return new ApiError((body && body.message) || '登录已过期，请重新登录', 401, code || 'UNAUTHORIZED')
+    if (unauthorizedHandler !== null && unauthorizedHandler !== undefined) unauthorizedHandler()
+    return new ApiError(pickText(body?.message, '登录已过期，请重新登录'), 401, code !== '' ? code : 'UNAUTHORIZED')
   }
   if (statusCode === 403 && code === 'LOGIN_REQUIRED') {
-    if (loginRequiredHandler) loginRequiredHandler()
-    return new ApiError((body && body.message) || '免费体验额度已用完，登录后可继续使用', 403, 'LOGIN_REQUIRED')
+    if (loginRequiredHandler !== null && loginRequiredHandler !== undefined) loginRequiredHandler()
+    return new ApiError(pickText(body?.message, '免费体验额度已用完，登录后可继续使用'), 403, 'LOGIN_REQUIRED')
   }
-  return new ApiError((body && body.message) || fallback || '请求失败，请重试', statusCode, code)
+  const fallbackText = fallback !== '' ? fallback : '请求失败，请重试'
+  return new ApiError(pickText(body?.message, fallbackText), statusCode, code)
 }
 
-export function request<T = any>(path: string, method = 'GET', data?: any, options: { timeout?: number } = {}): Promise<T> {
+function resolveTimeout(options: any): number {
+  if (options === null || options === undefined) return REQUEST_TIMEOUT
+  const timeout = options.timeout
+  if (timeout === null || timeout === undefined) return REQUEST_TIMEOUT
+  const value = Number(timeout)
+  return !Number.isNaN(value) && value > 0 ? value : REQUEST_TIMEOUT
+}
+
+export function request<T = any>(path: string, method = 'GET', data?: any, options: any = {}): Promise<T> {
   return new Promise<T>((resolve, reject) => {
     uni.request({
       url: apiUrl(path),
       method,
       data,
-      timeout: options.timeout || REQUEST_TIMEOUT,
+      timeout: resolveTimeout(options),
       header: { 'content-type': 'application/json', ...authHeaders() },
       success: (response: any) => {
-        const status = Number(response.statusCode || 0)
+        const status = Number(response.statusCode ?? 0)
         const body = parseBody(response.data)
         if (status >= 200 && status < 300) return resolve(body as T)
         reject(errorFromStatus(status, body, '请求失败，请重试'))
@@ -75,51 +94,53 @@ export function request<T = any>(path: string, method = 'GET', data?: any, optio
   })
 }
 
-export interface StreamHandlers {
+export type StreamHandlers = {
   onChunk: (chunk: any) => void
   onStatus?: (status: number, body: any) => void
 }
 
+type StreamResult = { status: number; body: any }
+
 // 流式 POST：优先用分块回调；运行时不支持分块时，成功回调里的完整响应体仍会交给 onChunk 解析。
-export function streamRequest(path: string, data: any, handlers: StreamHandlers, options: { timeout?: number } = {}) {
+export function streamRequest(path: string, data: any, handlers: StreamHandlers, options: any = {}) {
   let aborted = false
   let task: any
   let sawChunkCallback = false
-  const promise = new Promise<{ status: number; body: any }>((resolve, reject) => {
+  const promise = new Promise<StreamResult>((resolve, reject) => {
     task = uni.request({
       url: apiUrl(path),
       method: 'POST',
       data: { ...data, stream: true },
-      timeout: options.timeout || REQUEST_TIMEOUT,
+      timeout: resolveTimeout(options),
       header: { 'content-type': 'application/json', accept: 'application/x-ndjson', ...authHeaders() },
       enableChunked: true,
       responseType: 'arraybuffer',
       dataType: 'text',
       success: (response: any) => {
         if (aborted) return
-        const status = Number(response.statusCode || 0)
+        const status = Number(response.statusCode ?? 0)
         const body = parseBody(response.data)
         handlers.onStatus?.(status, body)
         if (status < 200 || status >= 300) return reject(errorFromStatus(status, body, '生成失败，请重试'))
         try {
           // 部分运行时（或预览/mock）只在 success 里给完整 NDJSON 响应，这里兜底再消费一次；
           // 已经通过分块回调收到数据的，不再重复消费整包响应，避免正文重复。
-          if (!sawChunkCallback && response.data) handlers.onChunk(response.data)
+          if (!sawChunkCallback && isPresent(response.data)) handlers.onChunk(response.data)
         } catch (error: any) {
-          return reject(new ApiError(error?.message || '服务响应异常，请重试', status, 'STREAM_PARSE'))
+          return reject(new ApiError(pickText(error?.message, '服务响应异常，请重试'), status, 'STREAM_PARSE'))
         }
         resolve({ status, body })
       },
       fail: () => { if (!aborted) reject(new ApiError('回答连接中断，请检查网络后重试', 0, 'NETWORK')) }
     }) as any
-    if (task && typeof task.onChunkReceived === 'function') {
+    if (task !== null && task !== undefined && typeof task.onChunkReceived === 'function') {
       task.onChunkReceived((event: any) => {
         if (aborted) return
         sawChunkCallback = true
         try { handlers.onChunk(event.data) } catch (error: any) {
           aborted = true
           task?.abort?.()
-          reject(new ApiError(error?.message || '服务响应异常，请重试', 0, 'STREAM_PARSE'))
+          reject(new ApiError(pickText(error?.message, '服务响应异常，请重试'), 0, 'STREAM_PARSE'))
         }
       })
     }
@@ -144,15 +165,19 @@ export function upload(path: string, filePath: string, formData: Record<string, 
       timeout: REQUEST_TIMEOUT,
       header: authHeaders(),
       success: (response: any) => {
-        const status = Number(response.statusCode || 0)
+        const status = Number(response.statusCode ?? 0)
         const body = parseBody(response.data)
         if (status >= 200 && status < 300) return resolve(body)
         reject(errorFromStatus(status, body, '上传失败，服务仍保留本地文件，可重试'))
       },
       fail: () => reject(new ApiError('上传失败，文件仍保留在本机，可重试', 0, 'NETWORK'))
     })
-    if (onProgress && task && typeof task.onProgressUpdate === 'function') {
-      task.onProgressUpdate((event: any) => onProgress(Math.max(0, Math.min(100, Math.floor(Number(event.progress) || 0)))))
+    if (onProgress !== undefined && onProgress !== null && task !== null && task !== undefined && typeof task.onProgressUpdate === 'function') {
+      task.onProgressUpdate((event: any) => {
+        const raw = Number(event.progress ?? 0)
+        const percent = Number.isNaN(raw) ? 0 : Math.floor(raw)
+        onProgress(Math.max(0, Math.min(100, percent)))
+      })
     }
   })
 }

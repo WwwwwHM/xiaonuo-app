@@ -3,7 +3,7 @@
 // 失败保留原问题；停止后不落半截答案（由服务端只在 done 时保存会话）。
 import type { ChatContext } from './types'
 
-export interface ChatJobState {
+export type ChatJobState = {
   phase: 'running' | 'completed' | 'failed'
   streamingText: string
   progressText: string
@@ -17,7 +17,7 @@ export interface ChatJobState {
   reply?: any
 }
 
-export interface ChatJob {
+export type ChatJob = {
   id: string
   memberId: string
   conversationId: string
@@ -28,31 +28,33 @@ export interface ChatJob {
   stop: () => void
 }
 
-export interface ChatSenderHandlers {
+export type ChatSenderHandlers = {
   onProgress?: (progress: any) => void
   onText?: (delta: string) => void
   onReset?: () => void
 }
 
-export interface ChatReply {
+export type ChatReply = {
   reply: any
   conversationId?: string
 }
 
-export interface ChatSendHandle {
+export type ChatSendHandle = {
   promise: Promise<ChatReply>
   stop?: () => void
 }
 
-export type ChatSender = (payload: {
+export type ChatPayload = {
   memberId: string
   question: string
   context: ChatContext
   conversationId?: string
   contextRevision?: number
-}, handlers: ChatSenderHandlers) => ChatSendHandle
+}
 
-export interface StartChatJobInput {
+export type ChatSender = (payload: ChatPayload, handlers: ChatSenderHandlers) => ChatSendHandle
+
+export type StartChatJobInput = {
   memberId: string
   question: string
   context: ChatContext
@@ -61,7 +63,7 @@ export interface StartChatJobInput {
   userMessage?: any
 }
 
-interface Clock {
+type Clock = {
   setTimeout: (fn: () => void, ms: number) => any
   clearTimeout: (handle: any) => void
 }
@@ -71,7 +73,29 @@ const defaultClock: Clock = {
   clearTimeout: handle => clearTimeout(handle)
 }
 
-export function createChatJobManager(send: ChatSender, clock: Clock = defaultClock) {
+function pickText(value: any, fallback: string): string {
+  if (value === null || value === undefined) return fallback
+  const text = String(value)
+  return text !== '' ? text : fallback
+}
+
+function errorMessage(error: any): string {
+  if (error !== null && error !== undefined) {
+    const text = pickText(error.message, '')
+    if (text !== '') return text
+  }
+  return '回答生成失败，请重试'
+}
+
+export type ChatJobManager = {
+  start: (input: StartChatJobInput) => ChatJob
+  get: (id: string) => ChatJob | undefined
+  running: (memberId: string) => ChatJob | null
+  latest: (memberId: string) => ChatJob | null
+  forget: (id: string) => void
+}
+
+export function createChatJobManager(send: ChatSender, clock: Clock = defaultClock): ChatJobManager {
   const jobs = new Map<string, ChatJob>()
   const recent = new Map<string, ChatJob>()
   let sequence = 0
@@ -86,53 +110,62 @@ export function createChatJobManager(send: ChatSender, clock: Clock = defaultClo
       progressSources: [],
       error: '',
       question: input.question,
-      conversationId: input.conversationId || '',
+      conversationId: pickText(input.conversationId, ''),
       context: input.context
     }
   }
 
   function running(memberId: string): ChatJob | null {
     const job = recent.get(memberId)
-    return job && jobs.get(job.id) === job && job.state.phase === 'running' ? job : null
+    if (job === undefined) return null
+    if (jobs.get(job.id) !== job) return null
+    return job.state.phase === 'running' ? job : null
   }
 
   function latest(memberId: string): ChatJob | null {
     const job = recent.get(memberId)
-    return job && jobs.get(job.id) === job ? job : null
+    if (job === undefined) return null
+    return jobs.get(job.id) === job ? job : null
   }
 
   function start(input: StartChatJobInput): ChatJob {
     const active = running(input.memberId)
-    if (active) return active
+    if (active !== null) return active
 
-    const listeners = new Set<(state: ChatJobState) => void>()
+    const listeners: Array<(state: ChatJobState) => void> = []
     let settled = false
-    let resolveDone!: (state: ChatJobState) => void
+    let resolveDone: (state: ChatJobState) => void = (state: ChatJobState) => {}
     const done = new Promise<ChatJobState>(resolve => { resolveDone = resolve })
     let draft = ''
     let flushTimer: any = null
     let handle: ChatSendHandle | undefined
 
     const job: ChatJob = {
-      id: input.memberId + '|' + (input.conversationId || 'new') + '|' + (++sequence),
+      id: input.memberId + '|' + pickText(input.conversationId, 'new') + '|' + (++sequence),
       memberId: input.memberId,
-      conversationId: input.conversationId || '',
+      conversationId: pickText(input.conversationId, ''),
       question: input.question,
       state: baseState(input),
       done,
       subscribe(listener) {
-        listeners.add(listener)
+        listeners.push(listener)
         listener(job.state)
-        return () => listeners.delete(listener)
+        return () => {
+          const index = listeners.indexOf(listener)
+          if (index >= 0) listeners.splice(index, 1)
+        }
       },
       stop() {
-        handle?.stop?.()
+        if (handle !== undefined) {
+          const stopper = handle.stop
+          if (stopper !== undefined) stopper()
+        }
       }
     }
 
-    const publish = (patch: Partial<ChatJobState>) => {
+    const publish = (patch: any) => {
       job.state = { ...job.state, ...patch }
-      for (const listener of listeners) listener(job.state)
+      for (let i = 0; i < listeners.length; i++) listeners[i](job.state)
     }
 
     const flush = () => {
@@ -140,68 +173,78 @@ export function createChatJobManager(send: ChatSender, clock: Clock = defaultClo
       publish({ streamingText: draft })
     }
 
-    const finish = (patch: Partial<ChatJobState>) => {
+    const finish = (patch: any) => {
       if (settled) return
       settled = true
-      if (flushTimer) clock.clearTimeout(flushTimer)
+      if (flushTimer !== null) clock.clearTimeout(flushTimer)
       flushTimer = null
       publish(patch)
       resolveDone(job.state)
     }
 
-    try {
-      handle = send(
-        {
-          memberId: input.memberId,
-          question: input.question,
-          context: input.context,
-          ...(input.conversationId ? { conversationId: input.conversationId, contextRevision: input.contextRevision || 0 } : {})
-        },
-        {
-          onProgress: (progress: any) => {
-            if (settled || !progress) return
-            const sources = Array.isArray(progress.progressSources) ? progress.progressSources : job.state.progressSources
-            const steps = Array.isArray(progress.progressSteps) ? progress.progressSteps : job.state.progressSteps
-            publish({
-              progressText: progress.progressText || job.state.progressText,
-              progressHint: progress.progressHint || '',
-              progressSteps: steps,
-              progressSources: sources
-            })
-          },
-          onText: (delta: string) => {
-            if (settled) return
-            draft += delta
-            if (!flushTimer) flushTimer = clock.setTimeout(flush, 50)
-          },
-          onReset: () => {
-            draft = ''
-            if (flushTimer) { clock.clearTimeout(flushTimer); flushTimer = null }
-            publish({ streamingText: '' })
-          }
+    const payload: ChatPayload = {
+      memberId: input.memberId,
+      question: input.question,
+      context: input.context
+    }
+    if (input.conversationId !== undefined && input.conversationId !== '') {
+      payload.conversationId = input.conversationId
+      const revision = Number(input.contextRevision ?? 0)
+      payload.contextRevision = Number.isNaN(revision) ? 0 : revision
+    }
+
+    const handlers: ChatSenderHandlers = {
+      onProgress: (progress: any) => {
+        if (settled || progress === null || progress === undefined) return
+        const sources = Array.isArray(progress.progressSources) ? progress.progressSources : job.state.progressSources
+        const steps = Array.isArray(progress.progressSteps) ? progress.progressSteps : job.state.progressSteps
+        publish({
+          progressText: pickText(progress.progressText, job.state.progressText),
+          progressHint: pickText(progress.progressHint, ''),
+          progressSteps: steps,
+          progressSources: sources
+        })
+      },
+      onText: (delta: string) => {
+        if (settled) return
+        draft += delta
+        if (flushTimer === null) flushTimer = clock.setTimeout(flush, 50)
+      },
+      onReset: () => {
+        draft = ''
+        if (flushTimer !== null) {
+          clock.clearTimeout(flushTimer)
+          flushTimer = null
         }
-      )
+        publish({ streamingText: '' })
+      }
+    }
+
+    try {
+      handle = send(payload, handlers)
       handle.promise.then(
         reply => finish({
           phase: 'completed',
           streamingText: '',
           reply: reply.reply,
-          conversationId: reply.conversationId || job.conversationId
+          conversationId: pickText(reply.conversationId, job.conversationId)
         }),
         error => finish({
           phase: 'failed',
           streamingText: '',
-          error: (error && error.message) || '回答生成失败，请重试'
+          error: errorMessage(error)
         })
       )
     } catch (error: any) {
-      finish({ phase: 'failed', streamingText: '', error: (error && error.message) || '回答生成失败，请重试' })
+      finish({ phase: 'failed', streamingText: '', error: errorMessage(error) })
     }
 
     jobs.set(job.id, job)
-    for (const [key, value] of jobs) {
-      if (value.memberId === input.memberId && value !== job && value.state.phase !== 'running') jobs.delete(key)
-    }
+    const stale: string[] = []
+    jobs.forEach((value: ChatJob, key: string) => {
+      if (value.memberId === input.memberId && value !== job && value.state.phase !== 'running') stale.push(key)
+    })
+    for (let i = 0; i < stale.length; i++) jobs.delete(stale[i])
     recent.set(input.memberId, job)
     return job
   }
@@ -209,10 +252,11 @@ export function createChatJobManager(send: ChatSender, clock: Clock = defaultClo
   function forget(id: string) {
     const job = jobs.get(id)
     jobs.delete(id)
-    if (job && recent.get(job.memberId)?.id === id) recent.delete(job.memberId)
+    if (job !== undefined) {
+      const head = recent.get(job.memberId)
+      if (head !== undefined && head.id === id) recent.delete(job.memberId)
+    }
   }
 
   return { start, get: (id: string) => jobs.get(id), running, latest, forget }
 }
-
-export type ChatJobManager = ReturnType<typeof createChatJobManager>

@@ -1,6 +1,6 @@
 // 语音/录音错误码到用户文案的纯函数映射（对齐 xiaonuo-demo/utils/speech-errors.js）。
 // 文案不出现插件、供应商、模型名；error.report=true 表示值得写入诊断遥测，并非展示给用户。
-export interface SpeechErrorInfo {
+export type SpeechErrorInfo = {
   text: string
   report?: boolean
   silent?: boolean
@@ -42,6 +42,7 @@ const FALLBACK: SpeechErrorInfo = { text: '语音暂不可用，请稍后再试'
 
 export function mapSpeechError(code: string | number, kind?: 'asr' | 'tts'): SpeechErrorInfo {
   const table = kind === 'tts' ? TTS : kind === 'asr' ? ASR : LOCAL
-  const key = typeof code === 'number' ? String(code) : String(code || '')
-  return { ...(table[key] || FALLBACK), code }
+  const key = typeof code === 'number' ? String(code) : String(code ?? '')
+  const found: SpeechErrorInfo = table[key] !== undefined && table[key] !== null ? table[key] : FALLBACK
+  return { text: found.text, report: found.report, silent: found.silent, code }
 }

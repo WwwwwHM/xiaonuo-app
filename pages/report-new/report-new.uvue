@@ -14,7 +14,7 @@
       <view class="xn-spacer"></view>
       <text class="xn-field-label">报告原文文字</text>
       <textarea class="xn-textarea rn__text" v-model="text" placeholder="把纸质报告上的文字打进来，或从别处复制粘贴到这里。识别结果请对照原件核对。" placeholder-style="color:#8ea6dd" maxlength="30000" auto-height />
-      <text class="xn-error" v-if="error">{{ error }}</text>
+      <text class="xn-error" v-if="error !== ''">{{ error }}</text>
       <view class="xn-spacer"></view>
       <view v-if="busy" class="xn-btn xn-btn--quiet">
         <text class="xn-btn__text xn-btn__text--quiet">正在整理报告与术语…</text>
@@ -35,6 +35,12 @@ import { ensureSession, session, refresh } from '../../composables/useSession'
 import { api } from '../../core/api/client'
 import { newProgressId } from '../../composables/useVisitStore'
 
+function pickText(value: any, fallback: string): string {
+  if (value === null || value === undefined) return fallback
+  const text = String(value)
+  return text !== '' ? text : fallback
+}
+
 const title = ref('')
 const text = ref('')
 const busy = ref(false)
@@ -47,15 +53,15 @@ function goBack() { uni.navigateBack() }
 async function submit() {
   if (busy.value) return
   const content = text.value.trim()
-  if (!content) { error.value = '请先粘贴或输入报告文字'; return }
+  if (content === '') { error.value = '请先粘贴或输入报告文字'; return }
   error.value = ''
   busy.value = true
   try {
-    const report = await api.reports.createPaste(session.memberId, content, title.value.trim() || '报告解读', newProgressId())
+    const report = await api.reports.createPaste(session.memberId, content, pickText(title.value.trim(), '报告解读'), newProgressId())
     await refresh(session.memberId)
     uni.redirectTo({ url: '/pages/report/report?id=' + report.id })
   } catch (err: any) {
-    error.value = err?.message || '整理失败，请检查网络后重试（文字仍在输入框里）'
+    error.value = pickText(err?.message, '整理失败，请检查网络后重试（文字仍在输入框里）')
   } finally {
     busy.value = false
   }

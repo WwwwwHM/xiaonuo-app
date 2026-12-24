@@ -23,7 +23,7 @@
           <image class="xn-btn__bg" src="/static/theme/btn-gradient.png" mode="scaleToFill" />
           <text class="xn-btn__text xn-btn__text--primary">以游客身份继续</text>
         </view>
-        <text v-if="error" class="xn-error">{{ error }}</text>
+        <text v-if="error !== ''" class="xn-error">{{ error }}</text>
       </view>
     </view>
 
@@ -44,6 +44,12 @@ import { ref } from 'vue'
 import { loginGuest } from '../../composables/useSession'
 import { resetVisitStore } from '../../composables/useVisitStore'
 
+function pickText(value: any, fallback: string): string {
+  if (value === null || value === undefined) return fallback
+  const text = String(value)
+  return text !== '' ? text : fallback
+}
+
 const busy = ref(false)
 const error = ref('')
 
@@ -56,7 +62,7 @@ async function guest() {
     await loginGuest()
     uni.reLaunch({ url: '/pages/visits/visits' })
   } catch (err: any) {
-    error.value = err?.message || '进入失败，请检查网络后重试'
+    error.value = pickText(err?.message, '进入失败，请检查网络后重试')
   } finally {
     busy.value = false
   }
