@@ -2,7 +2,7 @@
   <view class="xn-page xn-page--tab">
     <image class="xn-page-bg" src="/static/theme/app-bg.png" mode="scaleToFill" />
     <scroll-view class="xn-scroll" scroll-y="true" show-scrollbar="false">
-    <view class="xn-page-body">
+    <view class="xn-page-body xn-page-body--tab">
     <view class="visits__head">
       <view class="xn-row--between">
         <view class="visits__hello">

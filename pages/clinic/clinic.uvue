@@ -234,7 +234,7 @@ async function complete() {
 </script>
 
 <style>
-.clinic { display: flex; flex-direction: column; flex: 1; position: relative; background-color: #061b52; padding-top: 26px; padding-left: 16px; padding-right: 16px; padding-bottom: 30px; box-sizing: border-box; }
+.clinic { display: flex; flex-direction: column; flex: 1; position: relative; background-color: #061b52; padding-top: 26px; padding-left: 16px; padding-right: 16px; box-sizing: border-box; }
 .clinic__top { display: flex; flex-direction: row; align-items: center; justify-content: space-between; height: 56px; }
 .clinic__back { display: flex; flex-direction: row; align-items: center; height: 44px; padding-right: 10px; }
 .clinic__back-text { font-size: 16px; line-height: 22px; color: #5cc8f2; font-weight: 600; }
