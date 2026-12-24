@@ -1,5 +1,7 @@
 <template>
   <view class="xn-page xn-page--tab chat">
+    <image class="xn-page-bg" src="/static/theme/app-bg.png" mode="scaleToFill" />
+    <view class="xn-page-body">
     <view class="xn-topbar">
       <view class="chat__title-box">
         <text class="xn-topbar__title">问小诺</text>
@@ -112,7 +114,8 @@
       </view>
     </view>
     <text class="chat__voice-note">当前内测版仅支持文字提问（可用输入法自带的语音转文字）；语音录音与朗读将在接入 xn-speech 后开放。</text>
-  </view>
+      </view>
+</view>
 </template>
 
 <script setup lang="ts">

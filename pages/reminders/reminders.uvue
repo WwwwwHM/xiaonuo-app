@@ -1,5 +1,7 @@
 <template>
   <view class="xn-page reminders">
+    <image class="xn-page-bg" src="/static/theme/app-bg.png" mode="scaleToFill" />
+    <view class="xn-page-body">
     <view class="xn-topbar">
       <view class="xn-topbar__back reminders__back" @click="goBack">
         <text class="xn-topbar__back-text">‹</text>
@@ -139,7 +141,8 @@
         </view>
       </view>
     </view>
-  </view>
+      </view>
+</view>
 </template>
 
 <script setup lang="ts">

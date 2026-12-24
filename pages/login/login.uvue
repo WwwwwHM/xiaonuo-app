@@ -1,5 +1,7 @@
 <template>
   <view class="xn-page">
+    <image class="xn-page-bg" src="/static/theme/app-bg.png" mode="scaleToFill" />
+    <view class="xn-page-body">
     <view class="login__brand">
       <image class="xn-rule-img" src="/static/theme/spectrum.png" mode="scaleToFill" />
       <view class="login__logo">
@@ -36,7 +38,8 @@
       <text class="xn-t--brand login__link" @click="openPrivacy">隐私政策与权限说明</text>
     </view>
     <text class="xn-note login__foot">问小诺仅用于复诊准备与科普记录，不提供诊断或治疗建议。</text>
-  </view>
+      </view>
+</view>
 </template>
 
 <script setup lang="ts">

@@ -1,5 +1,7 @@
 <template>
   <view class="xn-page">
+    <image class="xn-page-bg" src="/static/theme/app-bg.png" mode="scaleToFill" />
+    <view class="xn-page-body">
     <view class="xn-topbar">
       <view class="xn-topbar__back" @click="goBack">
         <text class="xn-topbar__back-text">‹</text>
@@ -25,7 +27,8 @@
       </view>
       <text class="xn-note">整理结果会挑出报告里常见的术语；不替代医生解读，结论请以主管医生意见为准。</text>
     </view>
-  </view>
+      </view>
+</view>
 </template>
 
 <script setup lang="ts">

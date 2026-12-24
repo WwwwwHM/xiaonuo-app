@@ -1,5 +1,7 @@
 <template>
   <view class="xn-page xn-page--tab">
+    <image class="xn-page-bg" src="/static/theme/app-bg.png" mode="scaleToFill" />
+    <view class="xn-page-body">
     <view class="profile__head">
       <text class="xn-t--title">我的</text>
       <image class="xn-subrule" src="/static/theme/spectrum.png" mode="scaleToFill" />
@@ -96,7 +98,8 @@
         </view>
       </view>
     </view>
-  </view>
+      </view>
+</view>
 </template>
 
 <script setup lang="ts">

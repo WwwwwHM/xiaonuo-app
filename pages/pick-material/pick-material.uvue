@@ -1,5 +1,7 @@
 <template>
   <view class="xn-page">
+    <image class="xn-page-bg" src="/static/theme/app-bg.png" mode="scaleToFill" />
+    <view class="xn-page-body">
     <view class="xn-topbar">
       <view class="xn-topbar__back" @click="goBack">
         <text class="xn-topbar__back-text">‹</text>
@@ -48,7 +50,8 @@
       <text class="xn-btn__text xn-btn__text--secondary">去新增一份报告</text>
     </view>
     <text v-if="error !== ''" class="xn-error">{{ error }}</text>
-  </view>
+      </view>
+</view>
 </template>
 
 <script setup lang="ts">

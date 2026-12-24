@@ -1,5 +1,7 @@
 <template>
   <view class="xn-page">
+    <image class="xn-page-bg" src="/static/theme/app-bg.png" mode="scaleToFill" />
+    <view class="xn-page-body">
     <view class="privacy__head">
       <text class="xn-t--title">{{ gate ? '开始前，请先了解我们如何保护你的资料' : '隐私政策与权限说明' }}</text>
       <text class="privacy__sub">{{ gate ? '问小诺是肿瘤患者与家属的复诊准备工具。同意前，我们不会上传任何资料，也不会初始化第三方 SDK。' : '当前为内测版摘要；正式上架前会公示完整协议、第三方清单与备案信息。' }}</text>
@@ -40,7 +42,8 @@
         <text class="xn-btn__text xn-btn__text--secondary">返回</text>
       </view>
     </view>
-  </view>
+      </view>
+</view>
 </template>
 
 <script setup lang="ts">

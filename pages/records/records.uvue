@@ -1,5 +1,7 @@
 <template>
   <view class="xn-page xn-page--tab">
+    <image class="xn-page-bg" src="/static/theme/app-bg.png" mode="scaleToFill" />
+    <view class="xn-page-body">
     <view class="records__head">
       <text class="xn-t--title">资料</text>
       <text class="xn-t--small records__sub">{{ memberName }} 的报告与病历（{{ reports.length + records.length }} 份）</text>
@@ -84,7 +86,8 @@
     </view>
 
     <text class="xn-note">资料仅你本人账号可见；报告原文可能设有保存期限，过期后只保留你确认过的电子版文字。</text>
-  </view>
+      </view>
+</view>
 </template>
 
 <script setup lang="ts">
