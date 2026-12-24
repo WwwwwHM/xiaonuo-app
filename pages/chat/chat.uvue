@@ -41,14 +41,16 @@
       </view>
 
       <view v-if="state.messages.length === 0 && state.phase !== 'running' && !state.conversationLoading" class="chat__welcome">
-        <image class="chat__welcome-art" src="/static/theme/aurora-banner.png" mode="scaleToFill" />
+        <view class="chat__welcome-art">
+          <image class="chat__welcome-art-bg" src="/static/theme/aurora-banner.png" mode="scaleToFill" />
+          <view class="chat__welcome-art-body">
+            <image class="chat__welcome-art-logo" src="/static/theme/fuximind-wordmark.png" mode="scaleToFill" />
+            <text class="chat__welcome-art-slogan">洞见每一例病理 · 守护每一线生机</text>
+          </view>
+        </view>
         <image class="xn-rule-img" src="/static/theme/spectrum.png" mode="scaleToFill" />
         <text class="chat__welcome-title">你好，我是小诺</text>
         <text class="chat__welcome-sub">可以问报告里的术语、复诊要准备什么，或者把担心的事先说清楚。我不会下诊断，也不开药。</text>
-        <view class="chat__welcome-fuxi">
-          <image class="fuxi-logo" src="/static/theme/fuximind-wordmark.png" mode="scaleToFill" />
-          <text class="fuxi-tagline">提供推理支持</text>
-        </view>
         <view class="chat__prompts">
           <view v-for="prompt in prompts" :key="prompt" class="chat__prompt" @click="usePrompt(prompt)">
             <text class="chat__prompt-text">{{ prompt }}</text>
@@ -270,8 +272,11 @@ const clearArmed = ref(false)
 .chat__context-close-text { font-size: 13px; line-height: 18px; color: #ff8a7a; }
 .chat__scroll { display: flex; flex-direction: column; flex: 1; margin-top: 8px; }
 .chat__welcome { display: flex; flex-direction: column; padding-top: 18px; padding-bottom: 16px; }
-.chat__welcome-art { display: flex; flex-direction: row; width: 100%; height: 96px; border-radius: 24px; margin-bottom: 16px; }
-.chat__welcome-fuxi { display: flex; flex-direction: row; align-items: center; margin-top: 12px; }
+.chat__welcome-art { position: relative; overflow: hidden; display: flex; flex-direction: column; width: 100%; height: 112px; border-radius: 24px; margin-bottom: 16px; background-color: #081c50; }
+.chat__welcome-art-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.chat__welcome-art-body { position: relative; display: flex; flex-direction: column; justify-content: flex-start; padding: 16px 18px; box-sizing: border-box; }
+.chat__welcome-art-logo { width: 172px; height: 29px; }
+.chat__welcome-art-slogan { font-size: 12px; line-height: 18px; color: #e6eeff; margin-top: 7px; letter-spacing: 1px; }
 .chat__welcome-title { font-size: 24px; line-height: 34px; font-weight: 700; color: #f5f8ff; }
 .chat__welcome-sub { font-size: 15px; line-height: 25px; color: #a9bdeb; margin-top: 8px; }
 .chat__prompts { display: flex; flex-direction: column; margin-top: 14px; }

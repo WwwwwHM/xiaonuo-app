@@ -89,9 +89,36 @@ for args in [
     add_glow(card, *args)
 save(card, 'aurora-card.png')
 
-# 4) 发现页 / 欢迎区横版极光横幅（4:1 构图，无文字）
-banner = np.zeros((300, 1080, 3), dtype=np.float32)
-banner[:] = rgb('#0A2259')[None, None, :]
+# 4) 发现页 / 欢迎区横版极光横幅（3:1 构图，无文字；含光束与星点细节，避免糊成纯色块）
+def add_beam(img, x0, y0, x1, y1, width, color, alpha):
+    """两像素端到端渐隐的斜向光束（归一化坐标 0~1）"""
+    h, w, _ = img.shape
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    xx = xx / max(w - 1, 1)
+    yy = yy / max(h - 1, 1)
+    dx, dy = x1 - x0, y1 - y0
+    l2 = max(dx * dx + dy * dy, 1e-6)
+    t = np.clip(((xx - x0) * dx + (yy - y0) * dy) / l2, 0.0, 1.0)
+    px, py = x0 + t * dx, y0 + t * dy
+    d2 = (xx - px) ** 2 + (yy - py) ** 2
+    fade = np.clip(np.minimum(t, 1.0 - t) / 0.28, 0.0, 1.0)
+    a = (np.exp(-d2 / (2.0 * width * width)) * alpha * fade)[..., None]
+    img[:] = img * (1.0 - a) + rgb(color)[None, None, :] * a
+
+
+def add_dot(img, cx, cy, radius, color, alpha):
+    """归一化坐标的星点"""
+    h, w, _ = img.shape
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    nx = xx / max(w - 1, 1)
+    ny = yy / max(h - 1, 1)
+    d2 = (nx - cx) ** 2 + (ny - cy) ** 2
+    a = (np.exp(-d2 / (2.0 * radius * radius)) * alpha)[..., None]
+    img[:] = img * (1.0 - a) + rgb(color)[None, None, :] * a
+
+
+banner = np.zeros((360, 1080, 3), dtype=np.float32)
+banner[:] = rgb('#081C50')[None, None, :]
 for args in [
     (0.04, 0.62, 0.42, 1.05, '#4FC3F0', 0.52, 2.0),
     (0.24, 0.02, 0.36, 0.85, '#6C82F0', 0.36, 2.0),
@@ -99,8 +126,25 @@ for args in [
     (0.80, 0.10, 0.36, 0.95, '#F08BC0', 0.44, 2.0),
     (0.66, 0.96, 0.40, 0.85, '#F7CE51', 0.42, 2.0),
     (0.95, 1.02, 0.34, 0.78, '#FF7A6B', 0.34, 2.0),
+    (0.00, 0.05, 0.36, 0.30, '#010A26', 0.40, 2.0),  # 左上暗角，压住左侧文字对比度
 ]:
     add_glow(banner, *args)
+# 斜向光束：电光青 / 星云紫 / 晨光金，给横幅明确的线条结构
+for args in [
+    (0.02, 0.96, 0.44, 0.02, 0.028, '#9BE4FF', 0.55),
+    (0.30, 1.04, 0.78, 0.06, 0.024, '#C9B8FF', 0.42),
+    (0.62, 1.02, 1.02, 0.20, 0.022, '#FFE59B', 0.40),
+]:
+    add_beam(banner, *args)
+# 星点（固定随机种子，可重复生成）
+rng = np.random.default_rng(20261205)
+for _ in range(110):
+    sx = float(rng.uniform(0.0, 1.0))
+    sy = float(rng.uniform(0.0, 1.0))
+    sr = float(rng.uniform(0.0013, 0.0032))
+    sb = float(rng.uniform(0.30, 0.95))
+    sc = ['#FFFFFF', '#BFE9FF', '#FFE9A8', '#FFD1EC'][int(rng.integers(0, 4))]
+    add_dot(banner, sx, sy, sr, sc, sb)
 save(banner, 'aurora-banner.png')
 
 # 5) 启动页全屏极光（对应最终版主 KV：上方夜空、下方日出与星云）
