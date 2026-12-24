@@ -12,8 +12,8 @@
    - 文字    #F5F8FF 主文字 / #D8E4FF 正文 / #A9BDEB 辅助 / #93A9DF 弱提示
    对比度：主文字 ≥ 10:1，辅助文字 ≥ 5.6:1，按钮与强调色均 ≥ 6.6:1。 */
 
-.xn-page { display: flex; flex-direction: column; flex: 1; background-color: #061b52; padding-left: 18px; padding-right: 18px; padding-bottom: 28px; box-sizing: border-box; }
-.xn-page--tab { padding-bottom: 96px; }
+.xn-page { display: flex; flex-direction: column; flex: 1; background-color: #061b52; padding-top: 26px; padding-left: 18px; padding-right: 18px; padding-bottom: 28px; box-sizing: border-box; }
+.xn-page--tab { flex: 1; padding-bottom: 150px; }
 .xn-rule { display: flex; flex-direction: row; width: 36px; height: 3px; border-radius: 2px; background-color: #f7ce51; margin-bottom: 10px; }
 .xn-rule--cool { background-color: #5cc8f2; }
 .xn-rule--pink { background-color: #f08bc0; }

@@ -53,7 +53,7 @@
       <text class="xn-t--body path__pre">{{ scannedText }}</text>
     </view>
 
-    <view v-if="result !== null">
+    <view v-if="result !== null && result !== undefined">
       <view class="xn-card xn-card--brand pathology__brand">
         <image class="xn-strip" src="/static/theme/spectrum.png" mode="scaleToFill" />
         <text class="xn-t--section pathology__brand-title">{{ pickText(result.sourceName, '智诺（希诺 MSAC）') }}</text>
@@ -91,7 +91,7 @@
       <text class="xn-note">「考虑」「倾向」「不除外」等表述请按原意理解，具体诊断与后续安排请以主管医生意见为准。</text>
     </view>
 
-    <view v-if="result === null && !loading && error === '' && links.length === 0 && scannedText === ''" class="xn-card xn-card--flat">
+    <view v-if="(result === null || result === undefined) && !loading && error === '' && links.length === 0 && scannedText === ''" class="xn-card xn-card--flat">
       <text class="xn-t--muted">拿到智诺分享二维码后，点「扫码识别」；或在微信里复制分享链接后回到这里粘贴。</text>
     </view>
   </view>
@@ -210,7 +210,7 @@ function previewImage(url: string) {
 }
 
 function askFollowUp() {
-  if (result.value === null) return
+  if (result.value === null || result.value === undefined) return
   const code = shareCode.value
   if (code === '') { uni.showToast({ title: '缺少分享码，请重新打开结果', icon: 'none' }); return }
   setChatContext({ type: 'pathology', shareCode: code }, '智诺病理结果')
@@ -218,7 +218,7 @@ function askFollowUp() {
 }
 
 async function addToVisit() {
-  if (result.value === null || session.memberId === '') return
+  if (result.value === null || result.value === undefined || session.memberId === '') return
   const code = pickText(shareCode.value, '')
   try {
     const added = await addMaterialToCurrent(session.memberId, { kind: 'pathology', shareCode: code, refId: code, title: '智诺病理结果', source: 'pathology' })

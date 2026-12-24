@@ -44,19 +44,19 @@
       </view>
     </view>
 
-    <view v-else-if="current !== null" class="xn-card">
+    <view v-else-if="hasCurrent" class="xn-card">
       <view class="xn-row--between">
-        <text class="xn-t--section">{{ visitTitle(current) }}</text>
+        <text class="xn-t--section">{{ currentTitle }}</text>
         <view class="xn-pill">
           <text class="xn-pill__text">准备中</text>
         </view>
       </view>
       <text class="xn-t--muted visits__gap">{{ appointmentPlace }}</text>
-      <text v-if="current.hospital !== '' || current.department !== ''" class="xn-t--small">{{ hospitalLine }}</text>
+      <text v-if="hasHospitalLine" class="xn-t--small">{{ hospitalLine }}</text>
       <view class="xn-divider"></view>
       <text class="xn-t--small">{{ summary }}</text>
 
-      <view v-if="current.questions.some(q => q.key)" class="visits__block">
+      <view v-if="hasKeyQuestions" class="visits__block">
         <text class="xn-t--small visits__block-title">最想问的 {{ keyQuestions.length }} 个问题</text>
         <view v-for="(q, index) in keyQuestions" :key="q.id" class="visits__question">
           <text class="visits__question-num">{{ index + 1 }}</text>
@@ -73,13 +73,13 @@
           <text class="visits__material-title">{{ m.title }}</text>
           <text class="visits__material-status">{{ materialStatusLabel(m.status) }}</text>
         </view>
-        <text v-if="current.materials.length > topMaterials.length" class="xn-t--tiny">还有 {{ current.materials.length - topMaterials.length }} 份，进入准备单查看</text>
+        <text v-if="hasMoreMaterials" class="xn-t--tiny">还有 {{ extraMaterialsCount }} 份，进入准备单查看</text>
       </view>
 
       <view class="xn-spacer"></view>
       <view class="xn-btn xn-btn--primary" @click="goClinic">
         <image class="xn-btn__bg" src="/static/theme/btn-gradient.png" mode="scaleToFill" />
-        <text class="xn-btn__text xn-btn__text--primary">{{ current.questions.length > 0 ? '进入诊室模式' : '先写下最关心的问题' }}</text>
+        <text class="xn-btn__text xn-btn__text--primary">{{ clinicButtonText }}</text>
       </view>
       <view class="xn-spacer"></view>
       <view class="xn-row">
@@ -93,7 +93,7 @@
       </view>
     </view>
 
-    <view v-if="ready && current !== null && current.questions.length === 0" class="xn-card xn-card--flat">
+    <view v-if="showEmptyHint" class="xn-card xn-card--flat">
       <text class="xn-t--muted">还没写问题？可以跳过问小诺，直接点「编辑准备单」写下最关心的事；出门前能改、能排序。</text>
     </view>
 
@@ -134,19 +134,39 @@ const error = ref('')
 const member = computed(() => currentMember())
 const memberName = computed(() => (member.value !== null && member.value !== undefined && member.value.name !== '' ? member.value.name : '当前成员'))
 const current = computed(() => visitStore.current)
+const hasCurrent = computed(() => current.value !== null && current.value !== undefined)
 const past = computed(() => visitStore.visits.filter(v => v.state === 'completed'))
-const keyQuestions = computed(() => current.value ? current.value.questions.filter(q => q.key).slice(0, 3) : [])
-const topMaterials = computed(() => current.value ? current.value.materials.slice(0, 3) : [])
-const carryCount = computed(() => current.value ? current.value.questions.filter(q => q.source === 'carry' && !(q.asked === true && String(q.answer ?? '').trim() !== '')).length : 0)
-const summary = computed(() => current.value ? visitSummaryLine(current.value) : '')
+const keyQuestions = computed(() => current.value !== null && current.value !== undefined ? current.value.questions.filter(q => q.key).slice(0, 3) : [])
+const topMaterials = computed(() => current.value !== null && current.value !== undefined ? current.value.materials.slice(0, 3) : [])
+const carryCount = computed(() => {
+  if (current.value === null || current.value === undefined) return 0
+  return current.value.questions.filter(q => q.source === 'carry' && !(q.asked === true && String(q.answer ?? '').trim() !== '')).length
+})
+const summary = computed(() => current.value !== null && current.value !== undefined ? visitSummaryLine(current.value) : '')
+const currentTitle = computed(() => current.value !== null && current.value !== undefined ? visitTitle(current.value) : '')
+const hasKeyQuestions = computed(() => keyQuestions.value.length > 0)
+const hasHospitalLine = computed(() => current.value !== null && current.value !== undefined && (current.value.hospital !== '' || current.value.department !== ''))
+const hasMoreMaterials = computed(() => {
+  if (current.value === null || current.value === undefined) return false
+  return current.value.materials.length > topMaterials.value.length
+})
+const extraMaterialsCount = computed(() => {
+  if (current.value === null || current.value === undefined) return 0
+  return current.value.materials.length - topMaterials.value.length
+})
+const clinicButtonText = computed(() => {
+  if (current.value === null || current.value === undefined) return '先写下最关心的问题'
+  return current.value.questions.length > 0 ? '进入诊室模式' : '先写下最关心的问题'
+})
+const showEmptyHint = computed(() => ready.value && current.value !== null && current.value !== undefined && current.value.questions.length === 0)
 const titleText = computed(() => memberName.value + '的复诊')
 const appointmentPlace = computed(() => {
-  if (current.value === null) return ''
+  if (current.value === null || current.value === undefined) return ''
   const label = appointmentLabel(current.value)
   return label === '还没填写复诊日期' ? label : '复诊时间：' + label
 })
 const hospitalLine = computed(() => {
-  if (current.value === null) return ''
+  if (current.value === null || current.value === undefined) return ''
   const parts: string[] = []
   if (current.value.hospital !== '') parts.push(current.value.hospital)
   if (current.value.department !== '') parts.push(current.value.department)

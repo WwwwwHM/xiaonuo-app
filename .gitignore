@@ -16,3 +16,6 @@ preview/dist/
 Thumbs.db
 .idea/
 .vscode/
+
+# HBuilderX
+.hbuilderx/

@@ -69,7 +69,7 @@
 
     <text class="xn-note">对话内容属于当前账号成员；切换家庭成员后只会看到该成员自己的对话。</text>
 
-    <view v-if="renameTarget !== null" class="xn-overlay" @click="renameTarget = null">
+    <view v-if="renameTarget !== null && renameTarget !== undefined" class="xn-overlay" @click="renameTarget = null">
       <view class="xn-sheet" @click.stop>
         <text class="xn-t--section">重命名对话</text>
         <text class="xn-field-label history__sheet-gap">最多 40 个字</text>
@@ -89,7 +89,7 @@
       </view>
     </view>
 
-    <view v-if="deleteTarget !== null" class="xn-overlay" @click="deleteTarget = null">
+    <view v-if="deleteTarget !== null && deleteTarget !== undefined" class="xn-overlay" @click="deleteTarget = null">
       <view class="xn-sheet" @click.stop>
         <text class="xn-t--section">删除这段对话？</text>
         <text class="xn-t--muted history__sheet-gap">{{ titleOf(deleteTarget) }}</text>

@@ -49,7 +49,7 @@
       </view>
     </view>
 
-    <view v-if="candidate !== null" class="xn-card reminders__candidate">
+    <view v-if="candidate !== null && candidate !== undefined" class="xn-card reminders__candidate">
       <image class="xn-strip" src="/static/theme/spectrum.png" mode="scaleToFill" />
       <view class="xn-row--between">
         <text class="reminders__candidate-label">请核对提醒安排</text>
@@ -122,7 +122,7 @@
 
     <text class="xn-note">提醒只按你确认的时间和事项发送；小诺不替你决定用药或诊疗方案，具体用药与复查安排请遵医嘱。</text>
 
-    <view v-if="cancelTarget !== null" class="xn-overlay" @click="cancelTarget = null">
+    <view v-if="cancelTarget !== null && cancelTarget !== undefined" class="xn-overlay" @click="cancelTarget = null">
       <view class="xn-sheet" @click.stop>
         <text class="xn-t--section">取消这条提醒？</text>
         <text class="xn-t--muted reminders__sheet-text">{{ cancelTarget.title }} · {{ cancelTarget.scheduleLabel }}</text>

@@ -59,8 +59,8 @@ export async function loadVisits(memberId: string, force: boolean = false) {
   try {
     const data = await api.visits.list(memberId)
     if (visitStore.memberId !== memberId) return // 成员已切换，丢弃过期响应
-    visitStore.current = data.current
-    visitStore.visits = data.visits
+    visitStore.current = data.current !== null && data.current !== undefined ? data.current : null
+    visitStore.visits = data.visits !== null && data.visits !== undefined ? data.visits : []
     visitStore.loaded = true
   } catch (error: any) {
     if (visitStore.memberId === memberId) visitStore.error = pickText(error?.message, '复诊单加载失败，请重试')

@@ -13,7 +13,7 @@
       <text class="clinic__text">正在打开准备单…</text>
     </view>
 
-    <view v-else-if="result !== null" class="clinic__body">
+    <view v-else-if="result !== null && result !== undefined" class="clinic__body">
       <view class="clinic__card clinic__card--done">
         <image class="clinic__done-bg" src="/static/theme/aurora-card.png" mode="scaleToFill" />
         <view class="xn-hero-body">
@@ -37,7 +37,7 @@
       </view>
     </view>
 
-    <view v-else-if="visit !== null" class="clinic__body">
+    <view v-else-if="visit !== null && visit !== undefined" class="clinic__body">
       <view class="clinic__card">
         <text class="clinic__member">{{ memberText }}</text>
         <text class="clinic__date">{{ dateText }}</text>
@@ -228,7 +228,7 @@ async function complete() {
 </script>
 
 <style>
-.clinic { display: flex; flex-direction: column; flex: 1; background-color: #061b52; padding-left: 16px; padding-right: 16px; padding-bottom: 30px; box-sizing: border-box; }
+.clinic { display: flex; flex-direction: column; flex: 1; background-color: #061b52; padding-top: 26px; padding-left: 16px; padding-right: 16px; padding-bottom: 30px; box-sizing: border-box; }
 .clinic__top { display: flex; flex-direction: row; align-items: center; justify-content: space-between; height: 56px; }
 .clinic__back { display: flex; flex-direction: row; align-items: center; height: 44px; padding-right: 10px; }
 .clinic__back-text { font-size: 16px; line-height: 22px; color: #5cc8f2; font-weight: 600; }

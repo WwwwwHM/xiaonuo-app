@@ -12,7 +12,7 @@
       <text class="xn-t--muted">正在读取报告…</text>
     </view>
 
-    <view v-else-if="report === null" class="xn-card">
+    <view v-else-if="report === null || report === undefined" class="xn-card">
       <text class="xn-t--muted">没有找到这份报告，可能已被删除或不在当前成员名下。</text>
     </view>
 
@@ -130,13 +130,13 @@ onLoad(async (query: any) => {
 function goBack() { uni.navigateBack() }
 
 function askWithReport() {
-  if (report.value === null) return
+  if (report.value === null || report.value === undefined) return
   setChatContext({ type: 'report', reportId: report.value.id }, '报告：' + pickText(report.value.title, '报告解读'))
   uni.switchTab({ url: '/pages/chat/chat' })
 }
 
 async function addToVisit() {
-  if (report.value === null || session.memberId === '') return
+  if (report.value === null || report.value === undefined || session.memberId === '') return
   try {
     const result = await addMaterialToCurrent(session.memberId, { kind: 'report', refId: report.value.id, title: pickText(report.value.title, '报告解读'), date: pickText(report.value.date, ''), source: 'report' })
     if (result.error !== '') { uni.showToast({ title: result.error, icon: 'none' }); return }
