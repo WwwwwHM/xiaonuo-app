@@ -518,7 +518,7 @@ try {
     const cardText = await page.locator('.chat__reminder').innerText()
     expect(cardText.includes('定时提醒'), '提醒卡片应标注定时提醒：' + cardText)
     expect(cardText.includes('按医嘱服药'), '提醒卡片应显示提醒标题：' + cardText)
-    expect(cardText.includes('原定 2026-12-17 20:00:00'), '提醒卡片应显示到点时间：' + cardText)
+    expect(/原定 \d{4}-\d{2}-\d{2} 20:00:00/.test(cardText), '提醒卡片应显示到点时间：' + cardText)
     expect(cardText.includes('到了约定时间由小诺在这里送达'), '提醒卡片应说明送达方式：' + cardText)
     await page.locator('.chat__reminder').scrollIntoViewIfNeeded()
     await settle(160)

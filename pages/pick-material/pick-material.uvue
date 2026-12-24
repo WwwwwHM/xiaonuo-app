@@ -109,6 +109,6 @@ function chooseRecord(r: any) { append('document', r) }
 <style>
 .pick__row { display: flex; flex-direction: row; align-items: center; justify-content: space-between; margin-top: 10px; }
 .pick__row-main { display: flex; flex-direction: column; flex: 1; margin-right: 10px; }
-.pick__row-title { font-size: 15px; line-height: 22px; color: #092b31; font-weight: 600; }
-.pick__row-meta { font-size: 12px; line-height: 18px; color: #6b8184; margin-top: 2px; }
+.pick__row-title { font-size: 15px; line-height: 22px; color: #f5f8ff; font-weight: 600; }
+.pick__row-meta { font-size: 12px; line-height: 18px; color: #a9bdeb; margin-top: 2px; }
 </style>

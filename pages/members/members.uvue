@@ -32,13 +32,13 @@
       <text class="xn-t--section">添加家庭成员</text>
       <view class="xn-spacer"></view>
       <text class="xn-field-label">称呼</text>
-      <input class="xn-input" v-model="name" placeholder="如 母亲、父亲、本人" placeholder-style="color:#8ba0a3" maxlength="40" />
+      <input class="xn-input" v-model="name" placeholder="如 母亲、父亲、本人" placeholder-style="color:#8ea6dd" maxlength="40" />
       <view class="xn-spacer"></view>
       <text class="xn-field-label">关系</text>
-      <input class="xn-input" v-model="relation" placeholder="如 母亲 / 父亲 / 配偶 / 家属" placeholder-style="color:#8ba0a3" maxlength="20" />
+      <input class="xn-input" v-model="relation" placeholder="如 母亲 / 父亲 / 配偶 / 家属" placeholder-style="color:#8ea6dd" maxlength="20" />
       <view class="xn-spacer"></view>
       <text class="xn-field-label">年龄（选填）</text>
-      <input class="xn-input" v-model="age" type="number" placeholder="0–150" placeholder-style="color:#8ba0a3" maxlength="3" />
+      <input class="xn-input" v-model="age" type="number" placeholder="0–150" placeholder-style="color:#8ea6dd" maxlength="3" />
       <text v-if="error" class="xn-error">{{ error }}</text>
       <view class="xn-spacer"></view>
       <view v-if="busy" class="xn-btn xn-btn--quiet">
@@ -125,9 +125,9 @@ async function add() {
 </script>
 
 <style>
-.members__row { display: flex; flex-direction: row; align-items: center; justify-content: space-between; padding-top: 12px; padding-bottom: 12px; border-bottom: 1px solid #edf2f1; }
+.members__row { display: flex; flex-direction: row; align-items: center; justify-content: space-between; padding-top: 12px; padding-bottom: 12px; border-bottom: 1px solid rgba(132, 180, 255, 0.18); }
 .members__main { display: flex; flex-direction: column; flex: 1; }
-.members__name { font-size: 17px; line-height: 24px; font-weight: 700; color: #092b31; }
+.members__name { font-size: 17px; line-height: 24px; font-weight: 700; color: #f5f8ff; }
 .members__badge { margin-left: 8px; }
-.members__meta { font-size: 13px; line-height: 20px; color: #6b8184; margin-top: 2px; }
+.members__meta { font-size: 13px; line-height: 20px; color: #a9bdeb; margin-top: 2px; }
 </style>

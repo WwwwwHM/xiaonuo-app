@@ -1,5 +1,5 @@
 <template>
-  <view class="xn-page">
+  <view class="xn-page pathology">
     <view class="xn-topbar">
       <view class="xn-topbar__back" @click="goBack">
         <text class="xn-topbar__back-text">‹</text>
@@ -12,7 +12,7 @@
       <text class="xn-t--section">扫描或粘贴智诺分享链接</text>
       <text class="xn-t--muted path__desc">支持智诺（希诺 MSAC）只读分享二维码、链接或分享码。二维码内容只在本地解析，不上传。</text>
       <view class="xn-spacer"></view>
-      <input class="xn-input" v-model="linkInput" placeholder="粘贴智诺分享链接或分享码" placeholder-style="color:#8ba0a3" maxlength="1000" />
+      <input class="xn-input" v-model="linkInput" placeholder="粘贴智诺分享链接或分享码" placeholder-style="color:#8ea6dd" maxlength="1000" />
       <view class="xn-spacer"></view>
       <view class="xn-row">
         <view class="xn-btn xn-btn--secondary path__half" @click="scan">
@@ -223,7 +223,11 @@ async function addToVisit() {
 .path__gap { width: 10px; height: 1px; }
 .path__half { flex: 1; }
 .path__link { display: flex; flex-direction: column; margin-top: 10px; }
-.path__link-text { font-size: 13px; line-height: 20px; color: #078b80; word-break: break-all; margin-bottom: 6px; }
+.path__link-text { font-size: 13px; line-height: 20px; color: #f0a8d0; word-break: break-all; margin-bottom: 6px; }
 .path__pre { margin-top: 8px; white-space: pre-wrap; }
 .path__block { display: flex; flex-direction: column; }
+.pathology .xn-card--brand { background-color: #241c48; border-color: #6b55b0; }
+.pathology .xn-card--brand .xn-t--section { color: #f3d9ff; }
+.pathology .xn-card--brand .xn-t--small { color: #c7b8ee; }
+.pathology .xn-card--brand .xn-t--body { color: #eadfff; }
 </style>

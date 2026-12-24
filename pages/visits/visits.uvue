@@ -26,6 +26,7 @@
     </view>
 
     <view v-else-if="!current && !past.length" class="xn-card xn-card--brand">
+      <view class="xn-rule"></view>
       <text class="xn-t--section">把这次复诊要问的事，先记下来</text>
       <text class="xn-t--muted visits__gap">不用先聊天。可以直接写下最想问医生的问题，再把这次要带的报告放进来，出门前核一遍。</text>
       <view class="xn-spacer"></view>
@@ -190,22 +191,22 @@ function pastSummary(visit: any) {
 <style>
 .visits__head { display: flex; flex-direction: column; padding-top: 18px; padding-bottom: 4px; }
 .visits__hello { display: flex; flex-direction: column; }
-.visits__member { display: flex; flex-direction: row; align-items: center; padding: 8px 12px; background-color: #ffffff; border-radius: 18px; border: 1px solid #d7e6e3; }
-.visits__member-text { font-size: 14px; line-height: 20px; color: #092b31; font-weight: 600; }
-.visits__member-arrow { font-size: 12px; line-height: 18px; color: #078b80; margin-left: 6px; }
+.visits__member { display: flex; flex-direction: row; align-items: center; padding: 8px 12px; background-color: #0e2868; border-radius: 18px; border: 1px solid rgba(132, 180, 255, 0.24); }
+.visits__member-text { font-size: 14px; line-height: 20px; color: #f5f8ff; font-weight: 600; }
+.visits__member-arrow { font-size: 12px; line-height: 18px; color: #5cc8f2; margin-left: 6px; }
 .visits__gap { margin-top: 6px; }
 .visits__block { display: flex; flex-direction: column; margin-top: 12px; }
 .visits__block-title { margin-bottom: 4px; }
 .visits__question { display: flex; flex-direction: row; align-items: flex-start; margin-top: 6px; }
-.visits__question-num { width: 22px; height: 22px; border-radius: 11px; background-color: #08aa9f; text-align: center; font-size: 12px; line-height: 22px; color: #ffffff; font-weight: 700; margin-right: 8px; }
-.visits__question-text { flex: 1; font-size: 16px; line-height: 24px; color: #092b31; }
+.visits__question-num { width: 22px; height: 22px; border-radius: 11px; background-color: #4fc3f0; text-align: center; font-size: 12px; line-height: 22px; color: #04143d; font-weight: 700; margin-right: 8px; }
+.visits__question-text { flex: 1; font-size: 16px; line-height: 24px; color: #f5f8ff; }
 .visits__carry { align-self: flex-start; margin-top: 10px; }
 .visits__material { display: flex; flex-direction: row; align-items: center; justify-content: space-between; margin-top: 6px; }
-.visits__material-title { flex: 1; font-size: 14px; line-height: 20px; color: #092b31; }
-.visits__material-status { font-size: 12px; line-height: 18px; color: #6b8184; margin-left: 8px; }
+.visits__material-title { flex: 1; font-size: 14px; line-height: 20px; color: #f5f8ff; }
+.visits__material-status { font-size: 12px; line-height: 18px; color: #a9bdeb; margin-left: 8px; }
 .visits__half { flex: 1; }
 .visits__half-gap { width: 10px; height: 1px; }
 .visits__section { display: flex; flex-direction: column; margin-top: 16px; }
 .visits__past { margin-top: 8px; }
-.visits__past-title { font-size: 16px; line-height: 22px; font-weight: 700; color: #092b31; }
+.visits__past-title { font-size: 16px; line-height: 22px; font-weight: 700; color: #f5f8ff; }
 </style>

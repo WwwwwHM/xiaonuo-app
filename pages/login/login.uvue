@@ -1,6 +1,7 @@
 <template>
   <view class="xn-page">
     <view class="login__brand">
+      <view class="xn-rule"></view>
       <view class="login__logo">
         <text class="login__logo-text">诺</text>
       </view>
@@ -61,10 +62,10 @@ function openPrivacy() { uni.navigateTo({ url: '/pages/privacy/privacy?mode=view
 
 <style>
 .login__brand { display: flex; flex-direction: column; align-items: flex-start; padding-top: 48px; padding-bottom: 14px; }
-.login__logo { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 22px; background-color: #08aa9f; }
-.login__logo-text { font-size: 30px; line-height: 38px; font-weight: 700; color: #ffffff; }
-.login__title { font-size: 28px; line-height: 38px; font-weight: 700; color: #092b31; margin-top: 14px; }
-.login__sub { font-size: 15px; line-height: 24px; color: #4d6669; margin-top: 6px; }
+.login__logo { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 22px; background-color: #4fc3f0; }
+.login__logo-text { font-size: 30px; line-height: 38px; font-weight: 700; color: #04143d; }
+.login__title { font-size: 28px; line-height: 38px; font-weight: 700; color: #f5f8ff; margin-top: 14px; }
+.login__sub { font-size: 15px; line-height: 24px; color: #a9bdeb; margin-top: 6px; }
 .login__desc { margin-top: 8px; }
 .login__links { display: flex; flex-direction: row; justify-content: center; margin-top: 24px; }
 .login__link { font-size: 14px; line-height: 22px; }

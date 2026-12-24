@@ -10,10 +10,10 @@
 
     <view class="xn-card">
       <text class="xn-field-label">报告名称（选填）</text>
-      <input class="xn-input" v-model="title" placeholder="如 胃镜病理报告" placeholder-style="color:#8ba0a3" maxlength="100" />
+      <input class="xn-input" v-model="title" placeholder="如 胃镜病理报告" placeholder-style="color:#8ea6dd" maxlength="100" />
       <view class="xn-spacer"></view>
       <text class="xn-field-label">报告原文文字</text>
-      <textarea class="xn-textarea rn__text" v-model="text" placeholder="把纸质报告上的文字打进来，或从别处复制粘贴到这里。识别结果请对照原件核对。" placeholder-style="color:#8ba0a3" maxlength="30000" auto-height />
+      <textarea class="xn-textarea rn__text" v-model="text" placeholder="把纸质报告上的文字打进来，或从别处复制粘贴到这里。识别结果请对照原件核对。" placeholder-style="color:#8ea6dd" maxlength="30000" auto-height />
       <text class="xn-error" v-if="error">{{ error }}</text>
       <view class="xn-spacer"></view>
       <view v-if="busy" class="xn-btn xn-btn--quiet">

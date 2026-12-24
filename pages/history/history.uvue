@@ -72,7 +72,7 @@
       <view class="xn-sheet" @click.stop>
         <text class="xn-t--section">重命名对话</text>
         <text class="xn-field-label history__sheet-gap">最多 40 个字</text>
-        <input class="xn-input xn-input--white history__rename-input" v-model="renameText" placeholder="对话名称" placeholder-style="color:#8ba0a3" maxlength="40" />
+        <input class="xn-input xn-input--white history__rename-input" v-model="renameText" placeholder="对话名称" placeholder-style="color:#8ea6dd" maxlength="40" />
         <text v-if="renameError" class="xn-error">{{ renameError }}</text>
         <view class="xn-spacer"></view>
         <view class="xn-row">
@@ -110,7 +110,7 @@
         <text class="xn-t--section">清空全部历史对话</text>
         <text class="xn-t--muted history__sheet-gap">会删除当前账号下所有家庭成员的历史对话，且无法恢复。</text>
         <text class="xn-field-label history__sheet-gap">请完整输入「清空历史对话」以确认</text>
-        <input class="xn-input xn-input--white history__clear-input" v-model="clearInput" placeholder="清空历史对话" placeholder-style="color:#8ba0a3" maxlength="20" />
+        <input class="xn-input xn-input--white history__clear-input" v-model="clearInput" placeholder="清空历史对话" placeholder-style="color:#8ea6dd" maxlength="20" />
         <text v-if="clearError" class="xn-error">{{ clearError }}</text>
         <view class="xn-spacer"></view>
         <view class="xn-row">
@@ -294,13 +294,13 @@ async function confirmClearAll() {
 </script>
 
 <style>
-.history__new-text { font-size: 14px; line-height: 20px; color: #078b80; font-weight: 600; }
+.history__new-text { font-size: 14px; line-height: 20px; color: #5cc8f2; font-weight: 600; }
 .history__empty { margin-top: 12px; }
 .history__item { margin-top: 10px; }
 .history__open { display: flex; flex-direction: column; }
-.history__title { flex: 1; font-size: 17px; line-height: 24px; font-weight: 700; color: #092b31; margin-right: 8px; }
-.history__meta { font-size: 12px; line-height: 18px; color: #7d9295; margin-top: 4px; }
-.history__preview { font-size: 14px; line-height: 22px; color: #4d6669; margin-top: 6px; }
+.history__title { flex: 1; font-size: 17px; line-height: 24px; font-weight: 700; color: #f5f8ff; margin-right: 8px; }
+.history__meta { font-size: 12px; line-height: 18px; color: #93a9df; margin-top: 4px; }
+.history__preview { font-size: 14px; line-height: 22px; color: #c9d7f6; margin-top: 6px; }
 .history__actions { display: flex; flex-direction: row; align-items: center; margin-top: 10px; }
 .history__actions .xn-btn { align-self: flex-start; }
 .history__gap { width: 10px; height: 1px; }
