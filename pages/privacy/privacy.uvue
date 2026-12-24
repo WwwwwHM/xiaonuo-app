@@ -1,6 +1,7 @@
 <template>
   <view class="xn-page">
     <image class="xn-page-bg" src="/static/theme/app-bg.png" mode="scaleToFill" />
+    <scroll-view class="xn-scroll" scroll-y="true" show-scrollbar="false">
     <view class="xn-page-body">
     <view class="privacy__head">
       <text class="xn-t--title">{{ gate ? '开始前，请先了解我们如何保护你的资料' : '隐私政策与权限说明' }}</text>
@@ -43,6 +44,7 @@
       </view>
     </view>
       </view>
+    </scroll-view>
 </view>
 </template>
 

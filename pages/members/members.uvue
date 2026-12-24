@@ -1,6 +1,7 @@
 <template>
   <view class="xn-page">
     <image class="xn-page-bg" src="/static/theme/app-bg.png" mode="scaleToFill" />
+    <scroll-view class="xn-scroll" scroll-y="true" show-scrollbar="false">
     <view class="xn-page-body">
     <view class="xn-topbar">
       <view class="xn-topbar__back" @click="goBack">
@@ -54,6 +55,7 @@
 
     <text class="xn-note">成员只是同一账号下的资料分区，不是独立账号；暂不支持多人共同编辑同一成员。</text>
       </view>
+    </scroll-view>
 </view>
 </template>
 

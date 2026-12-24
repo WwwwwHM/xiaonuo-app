@@ -1,6 +1,7 @@
 <template>
   <view class="xn-page reminders">
     <image class="xn-page-bg" src="/static/theme/app-bg.png" mode="scaleToFill" />
+    <scroll-view class="xn-scroll" scroll-y="true" show-scrollbar="false">
     <view class="xn-page-body">
     <view class="xn-topbar">
       <view class="xn-topbar__back reminders__back" @click="goBack">
@@ -124,6 +125,9 @@
 
     <text class="xn-note">提醒只按你确认的时间和事项发送；小诺不替你决定用药或诊疗方案，具体用药与复查安排请遵医嘱。</text>
 
+      </view>
+    </scroll-view>
+
     <view v-if="cancelTarget !== null && cancelTarget !== undefined" class="xn-overlay" @click="cancelTarget = null">
       <view class="xn-sheet" @click.stop>
         <text class="xn-t--section">取消这条提醒？</text>
@@ -141,7 +145,6 @@
         </view>
       </view>
     </view>
-      </view>
 </view>
 </template>
 
@@ -325,7 +328,7 @@ function openChat() { uni.switchTab({ url: '/pages/chat/chat' }) }
 .reminders__new { display: flex; flex-direction: row; align-items: center; justify-content: center; padding-left: 14px; padding-right: 14px; height: 36px; border-radius: 18px; background-color: #102c72; border: 1px solid #4e86e0; margin-left: 10px; }
 .reminders__new-text { font-size: 14px; line-height: 20px; color: #5cc8f2; font-weight: 700; }
 .reminders__dialogue { display: flex; flex-direction: column; margin-top: 6px; }
-.reminders__msg { display: flex; flex-direction: column; padding: 10px 14px; border-radius: 14px; margin-top: 10px; max-width: 330px; box-sizing: border-box; }
+.reminders__msg { display: flex; flex-direction: column; padding: 10px 14px; border-radius: 20px; margin-top: 10px; max-width: 330px; box-sizing: border-box; }
 .reminders__msg--assistant { align-self: flex-start; background-color: #0e2868; border: 1px solid rgba(132, 180, 255, 0.24); }
 .reminders__msg--user { align-self: flex-end; background-color: #4fc3f0; }
 .reminders__msg--user { position: relative; overflow: hidden; }

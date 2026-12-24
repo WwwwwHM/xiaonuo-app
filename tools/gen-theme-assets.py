@@ -148,3 +148,53 @@ for args in [
 ]:
     add_glow(app_bg, *args)
 save(app_bg, 'app-bg.png')
+
+# 7) FuxiMind 字标（透明底，字标渐变色，接近主 KV 的圆润字标）——页面软广元素
+from PIL import ImageDraw, ImageFont
+
+
+def _find_brand_font():
+    for p in [
+        'C:/Windows/Fonts/segoeuib.ttf',
+        'C:/Windows/Fonts/seguisb.ttf',
+        '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',
+        '/System/Library/Fonts/Supplemental/Arial Bold.ttf',
+    ]:
+        if os.path.exists(p):
+            return p
+    return None
+
+
+def save_rgba(rgba, name):
+    path = os.path.join(OUT, name)
+    Image.fromarray(rgba, 'RGBA').save(path, optimize=True)
+    print('OK', name, rgba.shape[1], 'x', rgba.shape[0])
+
+
+brand_font_path = _find_brand_font()
+if brand_font_path:
+    font = ImageFont.truetype(brand_font_path, 168)
+    text = 'FuxiMind'
+    spacing = 4
+    total_w = int(sum(font.getlength(ch) for ch in text) + spacing * (len(text) - 1)) + 16
+    ascent, descent = font.getmetrics()
+    total_h = ascent + descent + 16
+    mask = Image.new('L', (total_w, total_h), 0)
+    draw = ImageDraw.Draw(mask)
+    x = 8
+    for ch in text:
+        draw.text((x, 8), ch, font=font, fill=255)
+        x += font.getlength(ch) + spacing
+    bbox = mask.getbbox()
+    mask = mask.crop(bbox)
+    mw, mh = mask.size
+    grad = linear_gradient(mw, mh, [
+        (0.00, '#5CC8F2'), (0.22, '#7FB6F0'), (0.44, '#A79BEC'),
+        (0.62, '#F7CE51'), (0.80, '#F59B45'), (1.00, '#FF7A6B'),
+    ])
+    rgba = np.zeros((mh, mw, 4), dtype=np.uint8)
+    rgba[..., :3] = np.clip(grad, 0, 255).astype(np.uint8)
+    rgba[..., 3] = np.array(mask)
+    save_rgba(rgba, 'fuximind-wordmark.png')
+else:
+    print('SKIP fuximind-wordmark.png: no bold sans font found')

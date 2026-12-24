@@ -1,6 +1,7 @@
 <template>
   <view class="xn-page">
     <image class="xn-page-bg" src="/static/theme/app-bg.png" mode="scaleToFill" />
+    <scroll-view class="xn-scroll" scroll-y="true" show-scrollbar="false">
     <view class="xn-page-body">
     <view class="xn-topbar">
       <view class="xn-topbar__back" @click="goBack">
@@ -58,6 +59,7 @@
       <text class="xn-note">报告文字请对照原件核对；AI 回答不构成诊断或治疗建议，结论以医生解读为准。</text>
     </view>
       </view>
+    </scroll-view>
 </view>
 </template>
 

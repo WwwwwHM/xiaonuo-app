@@ -1,6 +1,7 @@
 <template>
   <view class="xn-page xn-page--tab">
     <image class="xn-page-bg" src="/static/theme/app-bg.png" mode="scaleToFill" />
+    <scroll-view class="xn-scroll" scroll-y="true" show-scrollbar="false">
     <view class="xn-page-body">
     <view class="profile__head">
       <text class="xn-t--title">我的</text>
@@ -47,6 +48,16 @@
       <text class="xn-t--tiny profile__about">备案号、完整隐私政策与第三方 SDK 清单将在正式上架版本公示；当前为内测 MVP。</text>
     </view>
 
+    <view class="fuxi-card">
+      <image class="xn-strip" src="/static/theme/spectrum.png" mode="scaleToFill" />
+      <view class="fuxi-line">
+        <image class="fuxi-logo fuxi-logo--md" src="/static/theme/fuximind-wordmark.png" mode="scaleToFill" />
+        <text class="fuxi-tagline">伏羲病理 AI 推理大模型</text>
+      </view>
+      <text class="xn-t--tiny profile__fuxi-note">问小诺的病理术语解读与报告梳理，由 FuxiMind 提供模型与推理支持。</text>
+      <text class="xn-t--tiny profile__fuxi-slogan">洞见每一例病理 · 守护每一线生机</text>
+    </view>
+
     <view class="xn-spacer"></view>
     <view class="xn-btn xn-btn--quiet" @click="doLogout">
       <text class="xn-btn__text xn-btn__text--quiet">退出登录</text>
@@ -56,6 +67,9 @@
       <text class="xn-btn__text xn-btn__text--danger">注销账号</text>
     </view>
     <text class="xn-note">注销会删除账号下的成员、复诊准备单、报告与文件，且不可恢复。</text>
+
+      </view>
+    </scroll-view>
 
     <view v-if="exportOpen" class="xn-overlay" @click="exportOpen = false">
       <view class="xn-sheet" @click.stop>
@@ -98,7 +112,6 @@
         </view>
       </view>
     </view>
-      </view>
 </view>
 </template>
 
@@ -206,6 +219,8 @@ async function confirmDelete() {
 .profile__entry-title { font-size: 16px; line-height: 24px; color: #f5f8ff; }
 .profile__entry-arrow { font-size: 22px; line-height: 24px; color: #8ea6dd; }
 .profile__about { margin-top: 8px; }
+.profile__fuxi-note { margin-top: 10px; }
+.profile__fuxi-slogan { margin-top: 4px; letter-spacing: 1px; }
 .profile__half { flex: 1; }
 .profile__gap { width: 10px; height: 1px; }
 .profile__export { height: 180px; min-height: 160px; margin-top: 10px; font-size: 13px; line-height: 20px; }

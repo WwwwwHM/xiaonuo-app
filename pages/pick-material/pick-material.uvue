@@ -1,6 +1,7 @@
 <template>
   <view class="xn-page">
     <image class="xn-page-bg" src="/static/theme/app-bg.png" mode="scaleToFill" />
+    <scroll-view class="xn-scroll" scroll-y="true" show-scrollbar="false">
     <view class="xn-page-body">
     <view class="xn-topbar">
       <view class="xn-topbar__back" @click="goBack">
@@ -51,6 +52,7 @@
     </view>
     <text v-if="error !== ''" class="xn-error">{{ error }}</text>
       </view>
+    </scroll-view>
 </view>
 </template>
 

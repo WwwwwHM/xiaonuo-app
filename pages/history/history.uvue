@@ -1,6 +1,7 @@
 <template>
   <view class="xn-page history">
     <image class="xn-page-bg" src="/static/theme/app-bg.png" mode="scaleToFill" />
+    <scroll-view class="xn-scroll" scroll-y="true" show-scrollbar="false">
     <view class="xn-page-body">
     <view class="xn-topbar">
       <view class="xn-topbar__back" @click="goBack">
@@ -71,6 +72,9 @@
 
     <text class="xn-note">对话内容属于当前账号成员；切换家庭成员后只会看到该成员自己的对话。</text>
 
+      </view>
+    </scroll-view>
+
     <view v-if="renameTarget !== null && renameTarget !== undefined" class="xn-overlay" @click="renameTarget = null">
       <view class="xn-sheet" @click.stop>
         <text class="xn-t--section">重命名对话</text>
@@ -128,7 +132,6 @@
         </view>
       </view>
     </view>
-      </view>
 </view>
 </template>
 

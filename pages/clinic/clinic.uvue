@@ -1,6 +1,7 @@
 <template>
   <view class="clinic">
     <image class="xn-page-bg" src="/static/theme/app-bg.png" mode="scaleToFill" />
+    <scroll-view class="xn-scroll" scroll-y="true" show-scrollbar="false">
     <view class="xn-page-body">
     <view class="clinic__top">
       <view class="clinic__back" @click="goBack">
@@ -102,6 +103,9 @@
       </view>
     </view>
 
+      </view>
+    </scroll-view>
+
     <view v-if="confirmOpen" class="xn-overlay" @click="confirmOpen = false">
       <view class="xn-sheet" @click.stop>
         <text class="xn-t--section">完成本次就诊？</text>
@@ -117,7 +121,6 @@
         </view>
       </view>
     </view>
-      </view>
 </view>
 </template>
 
@@ -238,7 +241,7 @@ async function complete() {
 .clinic__top-title { font-size: 18px; line-height: 24px; font-weight: 700; color: #f5f8ff; }
 .clinic__top-hint { font-size: 12px; line-height: 18px; color: #93a9df; }
 .clinic__body { display: flex; flex-direction: column; }
-.clinic__card { display: flex; flex-direction: column; background-color: #0e2868; border: 1px solid rgba(132, 180, 255, 0.24); border-radius: 18px; padding: 18px; margin-top: 12px; }
+.clinic__card { display: flex; flex-direction: column; background-color: #0e2868; border: 1px solid rgba(132, 180, 255, 0.24); border-radius: 26px; padding: 18px; margin-top: 12px; }
 .clinic__card--done { position: relative; overflow: hidden; background-color: #143a8a; border-color: #4f86e8; }
 .clinic__done-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 .clinic__member { font-size: 22px; line-height: 30px; font-weight: 700; color: #f5f8ff; }
@@ -252,7 +255,7 @@ async function complete() {
 .clinic__material-status { font-size: 14px; line-height: 21px; color: #a9bdeb; margin-top: 2px; }
 .clinic__q-head { display: flex; flex-direction: row; align-items: center; margin-bottom: 6px; }
 .clinic__q-num { width: 28px; height: 28px; border-radius: 14px; background-color: #4fc3f0; text-align: center; font-size: 15px; line-height: 28px; color: #04143d; font-weight: 700; margin-right: 8px; }
-.clinic__key-badge { display: flex; flex-direction: row; align-items: center; padding: 3px 9px; border-radius: 12px; background-color: #3b3216; margin-right: 8px; }
+.clinic__key-badge { display: flex; flex-direction: row; align-items: center; padding: 3px 10px; border-radius: 999px; background-color: #3b3216; margin-right: 8px; }
 .clinic__key-text { font-size: 13px; line-height: 18px; color: #ffd86b; font-weight: 700; }
 .clinic__carry-text { font-size: 13px; line-height: 18px; color: #5cc8f2; }
 .clinic__question { font-size: 23px; line-height: 34px; font-weight: 700; color: #f5f8ff; }
@@ -260,8 +263,8 @@ async function complete() {
 .clinic__ask--on { background-color: #4fc3f0; border-color: #4fc3f0; }
 .clinic__ask-text { font-size: 17px; line-height: 24px; color: #a9bdeb; font-weight: 600; }
 .clinic__ask-text--on { color: #04143d; }
-.clinic__answer { display: flex; flex-direction: column; min-height: 96px; padding: 12px 14px; background-color: #0a215c; border: 1px solid rgba(132, 180, 255, 0.26); border-radius: 12px; font-size: 18px; line-height: 27px; color: #f5f8ff; box-sizing: border-box; }
-.clinic__input { display: flex; flex-direction: row; align-items: center; min-height: 54px; padding-left: 14px; padding-right: 14px; background-color: #0a215c; border: 1px solid rgba(132, 180, 255, 0.26); border-radius: 12px; font-size: 20px; color: #f5f8ff; box-sizing: border-box; }
+.clinic__answer { display: flex; flex-direction: column; min-height: 96px; padding: 12px 14px; background-color: #0a215c; border: 1px solid rgba(132, 180, 255, 0.26); border-radius: 18px; font-size: 18px; line-height: 27px; color: #f5f8ff; box-sizing: border-box; }
+.clinic__input { display: flex; flex-direction: row; align-items: center; min-height: 54px; padding-left: 18px; padding-right: 18px; background-color: #0a215c; border: 1px solid rgba(132, 180, 255, 0.26); border-radius: 27px; font-size: 20px; color: #f5f8ff; box-sizing: border-box; }
 .clinic__btn { display: flex; flex-direction: row; align-items: center; justify-content: center; min-height: 58px; border-radius: 29px; margin-top: 16px; padding-left: 18px; padding-right: 18px; }
 .clinic__btn--primary { position: relative; overflow: hidden; background-color: #4fc3f0; }
 .clinic__btn--secondary { background-color: #102c72; border: 1px solid #4e86e0; margin-top: 0; }

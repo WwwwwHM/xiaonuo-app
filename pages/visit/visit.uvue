@@ -1,6 +1,7 @@
 <template>
   <view class="xn-page">
     <image class="xn-page-bg" src="/static/theme/app-bg.png" mode="scaleToFill" />
+    <scroll-view class="xn-scroll" scroll-y="true" show-scrollbar="false">
     <view class="xn-page-body">
     <view class="xn-topbar">
       <view class="xn-topbar__back" @click="goBack">
@@ -129,6 +130,9 @@
       <text class="xn-note">就医记录仅你本人账号可见；清单帮助整理和记录，不替代医生诊断。</text>
     </view>
 
+      </view>
+    </scroll-view>
+
     <view v-if="noteOpen" class="xn-overlay" @click="noteOpen = false">
       <view class="xn-sheet" @click.stop>
         <text class="xn-t--section">手写一条资料</text>
@@ -151,7 +155,6 @@
         </view>
       </view>
     </view>
-      </view>
 </view>
 </template>
 

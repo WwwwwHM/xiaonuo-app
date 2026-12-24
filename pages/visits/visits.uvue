@@ -1,6 +1,7 @@
 <template>
   <view class="xn-page xn-page--tab">
     <image class="xn-page-bg" src="/static/theme/app-bg.png" mode="scaleToFill" />
+    <scroll-view class="xn-scroll" scroll-y="true" show-scrollbar="false">
     <view class="xn-page-body">
     <view class="visits__head">
       <view class="xn-row--between">
@@ -113,6 +114,7 @@
 
     <text class="xn-note">问小诺是复诊准备与科普工具，不提供诊断或治疗建议；清单内容请与主管医生确认。</text>
       </view>
+    </scroll-view>
 </view>
 </template>
 
@@ -231,7 +233,7 @@ function pastSummary(visit: any) {
 .visits__hero { position: relative; overflow: hidden; }
 .visits__hero-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 .visits__hello { display: flex; flex-direction: column; }
-.visits__member { display: flex; flex-direction: row; align-items: center; padding: 8px 12px; background-color: #0e2868; border-radius: 18px; border: 1px solid rgba(132, 180, 255, 0.24); }
+.visits__member { display: flex; flex-direction: row; align-items: center; padding: 8px 14px; background-color: #0e2868; border-radius: 999px; border: 1px solid rgba(132, 180, 255, 0.24); }
 .visits__member-text { font-size: 14px; line-height: 20px; color: #f5f8ff; font-weight: 600; }
 .visits__member-arrow { font-size: 12px; line-height: 18px; color: #5cc8f2; margin-left: 6px; }
 .visits__gap { margin-top: 6px; }

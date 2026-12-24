@@ -1,6 +1,7 @@
 <template>
   <view class="xn-page pathology">
     <image class="xn-page-bg" src="/static/theme/app-bg.png" mode="scaleToFill" />
+    <scroll-view class="xn-scroll" scroll-y="true" show-scrollbar="false">
     <view class="xn-page-body">
     <view class="xn-topbar">
       <view class="xn-topbar__back" @click="goBack">
@@ -97,6 +98,7 @@
       <text class="xn-t--muted">拿到智诺分享二维码后，点「扫码识别」；或在微信里复制分享链接后回到这里粘贴。</text>
     </view>
       </view>
+    </scroll-view>
 </view>
 </template>
 
