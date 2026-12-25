@@ -1,6 +1,6 @@
 <template>
   <view class="xn-page xn-page--tab">
-    <image class="xn-page-bg" src="/static/theme/app-bg.png" mode="scaleToFill" />
+    <image class="xn-page-bg" src="/static/theme/app-bg.webp" mode="scaleToFill" />
     <scroll-view class="xn-scroll" scroll-y="true" show-scrollbar="false">
     <view class="xn-page-body xn-page-body--tab">
     <view class="profile__head">
@@ -41,7 +41,6 @@
     </view>
 
     <view class="xn-card">
-      <image class="xn-strip" src="/static/theme/spectrum.png" mode="scaleToFill" />
       <text class="xn-t--section">关于问小诺</text>
       <text class="xn-t--muted profile__about">问小诺是面向肿瘤患者与家属的复诊准备与科普工具：把报告、问题、医生答复和下次复诊放在同一张清单里。</text>
       <text class="xn-t--muted profile__about">AI 生成的回答与整理内容会明确标注，仅作科普与记录参考，不构成诊断、治疗或用药建议，不替代主管医生意见。</text>
@@ -49,7 +48,6 @@
     </view>
 
     <view class="fuxi-card">
-      <image class="xn-strip" src="/static/theme/spectrum.png" mode="scaleToFill" />
       <view class="fuxi-line">
         <image class="fuxi-logo fuxi-logo--md" src="/static/theme/fuximind-wordmark.png" mode="scaleToFill" />
         <text class="fuxi-tagline">伏羲病理 AI 推理大模型</text>
@@ -95,7 +93,7 @@
         <text class="xn-t--section">注销账号</text>
         <text class="xn-t--muted profile__about">注销后将删除该账号下的全部成员、复诊准备单、报告与文件，且无法恢复。</text>
         <text class="xn-field-label profile__about">请完整输入「注销小诺账户」以确认</text>
-        <input class="xn-input xn-input--white" v-model="confirmText" placeholder="注销小诺账户" placeholder-style="color:#8ea6dd" maxlength="20" />
+        <input class="xn-input xn-input--white" v-model="confirmText" placeholder="注销小诺账户" placeholder-style="color:#9aa0bd" maxlength="20" />
         <text v-if="deleteError !== ''" class="xn-error">{{ deleteError }}</text>
         <view class="xn-spacer"></view>
         <view class="xn-row">
@@ -214,10 +212,10 @@ async function confirmDelete() {
 <style>
 .profile__head { display: flex; flex-direction: column; padding-top: 18px; padding-bottom: 4px; }
 .profile__who { display: flex; flex-direction: column; }
-.profile__name { font-size: 20px; line-height: 28px; font-weight: 700; color: #f5f8ff; }
-.profile__entry { display: flex; flex-direction: row; align-items: center; justify-content: space-between; min-height: 52px; border-bottom: 1px solid rgba(132, 180, 255, 0.18); }
-.profile__entry-title { font-size: 16px; line-height: 24px; color: #f5f8ff; }
-.profile__entry-arrow { font-size: 22px; line-height: 24px; color: #8ea6dd; }
+.profile__name { font-size: 20px; line-height: 28px; font-weight: 700; color: #1a1d3a; }
+.profile__entry { display: flex; flex-direction: row; align-items: center; justify-content: space-between; min-height: 52px; border-bottom: 1px solid rgba(91, 91, 240, 0.09); }
+.profile__entry-title { font-size: 16px; line-height: 24px; color: #1a1d3a; }
+.profile__entry-arrow { font-size: 22px; line-height: 24px; color: #9aa0bd; }
 .profile__about { margin-top: 8px; }
 .profile__fuxi-note { margin-top: 10px; }
 .profile__fuxi-slogan { margin-top: 4px; letter-spacing: 1px; }

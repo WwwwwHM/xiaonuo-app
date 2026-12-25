@@ -1,6 +1,6 @@
 <template>
   <view class="xn-page reminders">
-    <image class="xn-page-bg" src="/static/theme/app-bg.png" mode="scaleToFill" />
+    <image class="xn-page-bg" src="/static/theme/app-bg.webp" mode="scaleToFill" />
     <scroll-view class="xn-scroll" scroll-y="true" show-scrollbar="false">
     <view class="xn-page-body">
     <view class="xn-topbar">
@@ -8,7 +8,7 @@
         <text class="xn-topbar__back-text">‹</text>
       </view>
       <text class="xn-topbar__title">定时提醒</text>
-      <view class="xn-topbar__action"></view>
+      <view class="xn-topbar__ghost"></view>
     </view>
 
     <view class="reminders__head">
@@ -74,7 +74,7 @@
     </view>
 
     <view v-if="!draftConfirmed" class="reminders__composer">
-      <textarea class="xn-textarea reminders__input" v-model="value" placeholder="例如：明天早上8点提醒我测血压" placeholder-style="color:#8ea6dd" maxlength="1000" />
+      <textarea class="xn-textarea reminders__input" v-model="value" placeholder="例如：明天早上8点提醒我测血压" placeholder-style="color:#9aa0bd" maxlength="1000" />
       <view class="xn-spacer"></view>
       <view :class="'xn-btn reminders__send ' + (canSend ? 'xn-btn--primary' : 'xn-btn--quiet')" @click="send">
         <image v-if="canSend" class="xn-btn__bg" src="/static/theme/btn-gradient.png" mode="scaleToFill" />
@@ -325,26 +325,26 @@ function openChat() { uni.switchTab({ url: '/pages/chat/chat' }) }
 .reminders__head-text { display: flex; flex-direction: column; flex: 1; }
 .reminders__subtitle { margin-top: 4px; }
 .reminders__rule { margin-top: 8px; }
-.reminders__new { display: flex; flex-direction: row; align-items: center; justify-content: center; padding-left: 14px; padding-right: 14px; height: 36px; border-radius: 18px; background-color: #102c72; border: 1px solid #4e86e0; margin-left: 10px; }
-.reminders__new-text { font-size: 14px; line-height: 20px; color: #5cc8f2; font-weight: 700; }
+.reminders__new { display: flex; flex-direction: row; align-items: center; justify-content: center; padding-left: 14px; padding-right: 14px; height: 36px; border-radius: 18px; background-color: #ffffff; border: 1px solid #d8dcf5; margin-left: 10px; }
+.reminders__new-text { font-size: 14px; line-height: 20px; color: #4b4bea; font-weight: 700; }
 .reminders__dialogue { display: flex; flex-direction: column; margin-top: 6px; }
 .reminders__msg { display: flex; flex-direction: column; padding: 10px 14px; border-radius: 20px; margin-top: 10px; max-width: 330px; box-sizing: border-box; }
-.reminders__msg--assistant { align-self: flex-start; background-color: #0e2868; border: 1px solid rgba(132, 180, 255, 0.24); }
-.reminders__msg--user { align-self: flex-end; background-color: #4fc3f0; }
+.reminders__msg--assistant { align-self: flex-start; background-color: #ffffff; border: 1px solid rgba(91, 91, 240, 0.14); }
+.reminders__msg--user { align-self: flex-end; background-color: #5b5bf0; }
 .reminders__msg--user { position: relative; overflow: hidden; }
 .reminders__msg-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 .reminders__msg-text--user { position: relative; }
-.reminders__msg-text { font-size: 15px; line-height: 24px; color: #f5f8ff; }
-.reminders__msg-text--user { color: #04143d; }
+.reminders__msg-text { font-size: 15px; line-height: 24px; color: #1a1d3a; }
+.reminders__msg-text--user { color: #ffffff; }
 .reminders__examples { margin-top: 2px; }
-.reminders__line { font-size: 14px; line-height: 22px; color: #c9d7f6; margin-top: 6px; }
-.reminders__candidate-label { font-size: 13px; line-height: 20px; color: #f7ce51; font-weight: 700; }
-.reminders__candidate-title { font-size: 19px; line-height: 27px; font-weight: 700; color: #fff6d8; margin-top: 8px; }
-.reminders__candidate { background-color: #2b271c; border-color: #6e5a24; }
-.reminders__candidate-line { color: #d9d1b5; }
-.reminders__candidate-hint { color: #b3a97f; }
-.reminders__candidate-pill { background-color: #4a3c14; }
-.reminders__candidate-pill-text { color: #ffd86b; }
+.reminders__line { font-size: 14px; line-height: 22px; color: #3f4566; margin-top: 6px; }
+.reminders__candidate-label { font-size: 13px; line-height: 20px; color: #a8630a; font-weight: 700; }
+.reminders__candidate-title { font-size: 19px; line-height: 27px; font-weight: 700; color: #7a4a08; margin-top: 8px; }
+.reminders__candidate { background-color: #fff8ec; border-color: #f0d4a0; }
+.reminders__candidate-line { color: #6b5330; }
+.reminders__candidate-hint { color: #8a7452; }
+.reminders__candidate-pill { background-color: #ffe7bd; }
+.reminders__candidate-pill-text { color: #a8630a; }
 .reminders__hint { margin-top: 10px; }
 .reminders__composer { display: flex; flex-direction: column; margin-top: 12px; }
 .reminders__input { min-height: 84px; }
@@ -353,7 +353,7 @@ function openChat() { uni.switchTab({ url: '/pages/chat/chat' }) }
 .reminders__gap { width: 10px; height: 1px; }
 .reminders__section { display: flex; flex-direction: column; margin-top: 18px; }
 .reminders__task { margin-top: 10px; }
-.reminders__task-title { flex: 1; font-size: 17px; line-height: 24px; font-weight: 700; color: #f5f8ff; margin-right: 8px; }
+.reminders__task-title { flex: 1; font-size: 17px; line-height: 24px; font-weight: 700; color: #1a1d3a; margin-right: 8px; }
 .reminders__task-actions { margin-top: 10px; }
 .reminders__task-cancel { align-self: flex-start; }
 .reminders__sheet-text { margin-top: 8px; }

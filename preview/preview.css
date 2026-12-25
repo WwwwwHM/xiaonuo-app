@@ -1,5 +1,5 @@
 /* 预览壳专用样式：只做 HTML 宿主适配（复位表单默认外观、滚动容器、层级），不改变页面自身的 uvue 样式。 */
-html, body { margin: 0; padding: 0; height: 100%; background-color: #061b52; }
+html, body { margin: 0; padding: 0; height: 100%; background-color: #f5f6fc; }
 body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; -webkit-font-smoothing: antialiased; }
 
 #shell { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
@@ -21,11 +21,11 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC"
 /* HTML 表单控件默认外观复位 */
 input, textarea { font-family: inherit; border: 0; outline: none; background: transparent; margin: 0; }
 textarea { resize: none; width: 100%; }
-input::placeholder, textarea::placeholder { color: #8ea6dd; }
+input::placeholder, textarea::placeholder { color: #9aa0bd; }
 
 img { object-fit: cover; }
 /* 主题渐变素材按 uni image mode="scaleToFill" 拉伸；预览 img 默认 cover 会裁掉色带 */
-.xn-btn__bg, .xn-rule-img, .xn-strip, .launch__bg, .launch__logo-bg, .launch__rule, .login__logo-bg, .login__guest-bg, .visits__hero-bg, .clinic__done-bg, .chat__welcome-art { object-fit: fill; }
+.xn-btn__bg, .xn-rule-img, .xn-strip, .xn-page-bg, .launch__bg, .visits__hero-bg, .clinic__done-bg { object-fit: fill; }
 .xn-md__img { width: 100%; object-fit: cover; }
 
 /* 预览壳层级：普通弹层盖住 tabBar，toast 最高 */
@@ -33,4 +33,4 @@ img { object-fit: cover; }
 #preview-tabbar { z-index: 15; }
 .xn-toast { z-index: 30; }
 
-.preview-fatal { margin: 16px; padding: 16px; border-radius: 12px; background-color: #331c2b; color: #ff9c90; font-size: 13px; line-height: 20px; white-space: pre-wrap; word-break: break-all; }
+.preview-fatal { margin: 16px; padding: 16px; border-radius: 12px; background-color: #fdf0f0; color: #c53036; font-size: 13px; line-height: 20px; white-space: pre-wrap; word-break: break-all; }

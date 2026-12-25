@@ -1,6 +1,6 @@
 <template>
   <view class="xn-page">
-    <image class="xn-page-bg" src="/static/theme/app-bg.png" mode="scaleToFill" />
+    <image class="xn-page-bg" src="/static/theme/app-bg.webp" mode="scaleToFill" />
     <scroll-view class="xn-scroll" scroll-y="true" show-scrollbar="false">
     <view class="xn-page-body">
     <view class="privacy__head">
@@ -112,7 +112,7 @@ function back() {
 
 <style>
 .privacy__head { display: flex; flex-direction: column; padding-top: 28px; padding-bottom: 8px; }
-.privacy__sub { font-size: 14px; line-height: 23px; color: #a9bdeb; margin-top: 10px; }
+.privacy__sub { font-size: 14px; line-height: 23px; color: #5f6687; margin-top: 10px; }
 .privacy__body { display: flex; flex-direction: column; margin-top: 10px; }
 .privacy__line { margin-top: 4px; }
 .privacy__actions { display: flex; flex-direction: column; margin-top: 18px; }

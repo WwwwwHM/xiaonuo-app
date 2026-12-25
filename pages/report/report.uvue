@@ -1,6 +1,6 @@
 <template>
   <view class="xn-page">
-    <image class="xn-page-bg" src="/static/theme/app-bg.png" mode="scaleToFill" />
+    <image class="xn-page-bg" src="/static/theme/app-bg.webp" mode="scaleToFill" />
     <scroll-view class="xn-scroll" scroll-y="true" show-scrollbar="false">
     <view class="xn-page-body">
     <view class="xn-topbar">
@@ -8,7 +8,7 @@
         <text class="xn-topbar__back-text">‹</text>
       </view>
       <text class="xn-topbar__title">报告详情</text>
-      <view class="xn-topbar__action"></view>
+      <view class="xn-topbar__ghost"></view>
     </view>
 
     <view v-if="loading" class="xn-card">

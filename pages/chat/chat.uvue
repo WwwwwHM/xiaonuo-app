@@ -1,6 +1,6 @@
 <template>
   <view class="xn-page xn-page--tab chat">
-    <image class="xn-page-bg" src="/static/theme/app-bg.png" mode="scaleToFill" />
+    <image class="xn-page-bg" src="/static/theme/app-bg.webp" mode="scaleToFill" />
     <view class="xn-page-body xn-page-body--fill">
     <view class="xn-topbar">
       <view class="chat__title-box">
@@ -37,16 +37,12 @@
       </view>
 
       <view v-if="state.messages.length === 0 && state.phase !== 'running' && !state.conversationLoading" class="chat__welcome">
-        <view class="chat__welcome-art">
-          <image class="chat__welcome-art-bg" src="/static/theme/aurora-banner.png" mode="scaleToFill" />
-          <view class="chat__welcome-art-body">
-            <image class="chat__welcome-art-logo" src="/static/theme/fuximind-wordmark.png" mode="scaleToFill" />
-            <text class="chat__welcome-art-slogan">洞见每一例病理 · 守护每一线生机</text>
-          </view>
-        </view>
-        <image class="xn-rule-img" src="/static/theme/spectrum.png" mode="scaleToFill" />
         <text class="chat__welcome-title">你好，我是小诺</text>
         <text class="chat__welcome-sub">可以问报告里的术语、复诊要准备什么，或者把担心的事先说清楚。我不会下诊断，也不开药。</text>
+        <view class="chat__welcome-brand">
+          <image class="fuxi-logo" src="/static/theme/fuximind-wordmark.png" mode="scaleToFill" />
+          <text class="chat__welcome-brand-text">伏羲病理大模型提供推理支持</text>
+        </view>
         <view class="chat__prompts">
           <view v-for="prompt in prompts" :key="prompt" class="chat__prompt" @click="usePrompt(prompt)">
             <text class="chat__prompt-text">{{ prompt }}</text>
@@ -109,7 +105,7 @@
     </scroll-view>
 
     <view class="chat__composer">
-      <input class="chat__input" v-model="draft" placeholder="把想确认的事写下来…" placeholder-style="color:#8ea6dd" maxlength="2000" confirm-type="send" @confirm="onSend" />
+      <input class="chat__input" v-model="draft" placeholder="把想确认的事写下来…" placeholder-style="color:#9aa0bd" maxlength="2000" confirm-type="send" @confirm="onSend" />
       <view :class="'xn-btn chat__send ' + (canSend ? 'xn-btn--primary' : 'xn-btn--quiet')" @click="onSend">
         <image v-if="canSend" class="xn-btn__bg" src="/static/theme/btn-gradient.png" mode="scaleToFill" />
         <text :class="'xn-btn__text xn-btn__text--small ' + (canSend ? 'xn-btn__text--primary' : 'xn-btn__text--quiet')">{{ state.phase === 'running' ? '生成中' : '发送' }}</text>
@@ -257,56 +253,53 @@ const clearArmed = ref(false)
 .chat__history-link { margin-right: 14px; }
 .chat__loading { display: flex; flex-direction: column; padding-top: 28px; padding-bottom: 12px; }
 .chat__reminder-head { display: flex; flex-direction: row; align-items: center; justify-content: space-between; }
-.chat__reminder-due { font-size: 12px; line-height: 18px; color: #c5b98f; margin-left: 8px; }
-.chat__reminder-title { font-size: 17px; line-height: 25px; font-weight: 700; color: #fff6d8; margin-top: 8px; }
-.chat__reminder-line { font-size: 14px; line-height: 22px; color: #d9d1b5; margin-top: 4px; }
-.chat__reminder-hint { font-size: 12px; line-height: 18px; color: #b3a97f; margin-top: 8px; }
-.chat__boundary { display: flex; flex-direction: column; padding: 8px 12px; background-color: #0a215c; border-radius: 16px; }
-.chat__boundary-text { font-size: 12px; line-height: 19px; color: #a9bdeb; }
-.chat__context { display: flex; flex-direction: row; align-items: center; justify-content: space-between; background-color: #0e2868; border: 1px solid rgba(132, 180, 255, 0.24); border-radius: 20px; padding: 10px 14px; margin-top: 10px; }
+.chat__reminder-due { font-size: 12px; line-height: 18px; color: #8a7452; margin-left: 8px; }
+.chat__reminder-title { font-size: 17px; line-height: 25px; font-weight: 700; color: #7a4a08; margin-top: 8px; }
+.chat__reminder-line { font-size: 14px; line-height: 22px; color: #6b5330; margin-top: 4px; }
+.chat__reminder-hint { font-size: 12px; line-height: 18px; color: #8a7452; margin-top: 8px; }
+.chat__boundary { display: flex; flex-direction: column; padding: 8px 12px; background-color: #f4f5fc; border-radius: 16px; }
+.chat__boundary-text { font-size: 12px; line-height: 19px; color: #5f6687; }
+.chat__context { display: flex; flex-direction: row; align-items: center; justify-content: space-between; background-color: #ffffff; border: 1px solid rgba(91, 91, 240, 0.14); border-radius: 20px; padding: 10px 14px; margin-top: 10px; }
 .chat__context-main { display: flex; flex-direction: column; flex: 1; }
-.chat__context-title { font-size: 14px; line-height: 21px; color: #f5f8ff; font-weight: 600; margin-top: 2px; }
+.chat__context-title { font-size: 14px; line-height: 21px; color: #1a1d3a; font-weight: 600; margin-top: 2px; }
 .chat__context-close { display: flex; flex-direction: row; align-items: center; padding: 6px 10px; }
-.chat__context-close-text { font-size: 13px; line-height: 18px; color: #ff8a7a; }
+.chat__context-close-text { font-size: 13px; line-height: 18px; color: #d63a40; }
 .chat__scroll { display: flex; flex-direction: column; flex: 1; margin-top: 8px; }
-.chat__welcome { display: flex; flex-direction: column; padding-top: 18px; padding-bottom: 16px; }
-.chat__welcome-art { position: relative; overflow: hidden; display: flex; flex-direction: column; width: 100%; height: 112px; border-radius: 24px; margin-bottom: 16px; background-color: #081c50; }
-.chat__welcome-art-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
-.chat__welcome-art-body { position: relative; display: flex; flex-direction: column; justify-content: flex-start; padding: 16px 18px; box-sizing: border-box; }
-.chat__welcome-art-logo { width: 172px; height: 29px; }
-.chat__welcome-art-slogan { font-size: 12px; line-height: 18px; color: #e6eeff; margin-top: 7px; letter-spacing: 1px; }
-.chat__welcome-title { font-size: 24px; line-height: 34px; font-weight: 700; color: #f5f8ff; }
-.chat__welcome-sub { font-size: 15px; line-height: 25px; color: #a9bdeb; margin-top: 8px; }
-.chat__prompts { display: flex; flex-direction: column; margin-top: 14px; }
-.chat__prompt { display: flex; flex-direction: row; align-items: center; background-color: #0e2868; border-radius: 22px; padding: 13px 16px; margin-top: 8px; border: 1px solid #2c58b0; }
-.chat__prompt-text { font-size: 15px; line-height: 22px; color: #5cc8f2; }
+.chat__welcome { display: flex; flex-direction: column; padding-top: 26px; padding-bottom: 16px; }
+.chat__welcome-title { font-size: 26px; line-height: 36px; font-weight: 700; color: #1a1d3a; }
+.chat__welcome-sub { font-size: 15px; line-height: 25px; color: #5f6687; margin-top: 10px; }
+.chat__welcome-brand { display: flex; flex-direction: row; align-items: center; margin-top: 14px; }
+.chat__welcome-brand-text { font-size: 12px; line-height: 18px; color: #6e7494; margin-left: 8px; }
+.chat__prompts { display: flex; flex-direction: column; margin-top: 18px; }
+.chat__prompt { display: flex; flex-direction: row; align-items: center; background-color: #ffffff; border-radius: 18px; padding: 14px 16px; margin-top: 10px; border: 1px solid #e2e5fb; }
+.chat__prompt-text { font-size: 15px; line-height: 22px; color: #2a2e4c; }
 .chat__row { display: flex; flex-direction: row; align-items: flex-start; margin-top: 14px; }
 .chat__row--user { display: flex; flex-direction: row; justify-content: flex-end; }
 .chat__row--ai { display: flex; flex-direction: row; justify-content: flex-start; }
-.chat__avatar { width: 30px; height: 30px; border-radius: 15px; background-color: #4fc3f0; display: flex; flex-direction: column; align-items: center; justify-content: center; margin-right: 8px; margin-top: 2px; }
-.chat__avatar-text { font-size: 14px; line-height: 18px; color: #04143d; font-weight: 700; }
+.chat__avatar { width: 30px; height: 30px; flex-shrink: 0; border-radius: 15px; background-color: #5b5bf0; display: flex; flex-direction: column; align-items: center; justify-content: center; margin-right: 8px; margin-top: 2px; }
+.chat__avatar-text { font-size: 14px; line-height: 18px; color: #ffffff; font-weight: 700; }
 .chat__bubble { display: flex; flex-direction: column; max-width: 300px; padding: 12px 15px; border-radius: 22px; }
-.chat__bubble--user { position: relative; overflow: hidden; background-color: #4fc3f0; border-top-right-radius: 8px; }
+.chat__bubble--user { position: relative; overflow: hidden; background-color: #5b5bf0; border-top-right-radius: 8px; }
 .chat__bubble-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 .chat__msg-actions { position: relative; }
-.chat__bubble--ai { background-color: #0e2868; border: 1px solid rgba(132, 180, 255, 0.24); border-top-left-radius: 8px; }
-.chat__reminder { border: 1px solid #6e5a24; background-color: #2b271c; }
-.chat__reminder-pill { background-color: #4a3c14; }
-.chat__reminder-pill-text { color: #ffd86b; }
+.chat__bubble--ai { background-color: #ffffff; border: 1px solid rgba(91, 91, 240, 0.14); border-top-left-radius: 8px; }
+.chat__reminder { border: 1px solid #f0d4a0; background-color: #fff8ec; }
+.chat__reminder-pill { background-color: #ffe7bd; }
+.chat__reminder-pill-text { color: #a8630a; }
 .chat__msg-text { font-size: 16px; line-height: 26px; white-space: pre-wrap; }
-.chat__msg-text--user { color: #04143d; position: relative; }
-.chat__msg-text--ai { color: #f5f8ff; }
+.chat__msg-text--user { color: #ffffff; position: relative; }
+.chat__msg-text--ai { color: #1a1d3a; }
 .chat__msg-actions { display: flex; flex-direction: row; justify-content: flex-end; margin-top: 6px; }
-.chat__save-link { font-size: 12px; line-height: 18px; color: #04143d; text-decoration-line: underline; }
+.chat__save-link { font-size: 12px; line-height: 18px; color: #ffffff; text-decoration-line: underline; }
 .chat__followups { display: flex; flex-direction: row; flex-wrap: wrap; margin-top: 4px; }
-.chat__hint { font-size: 13px; line-height: 20px; color: #93a9df; margin-top: 4px; }
-.chat__stop { display: flex; flex-direction: row; align-items: center; justify-content: center; align-self: flex-start; min-height: 34px; padding-left: 12px; padding-right: 12px; border-radius: 17px; background-color: #17357b; margin-top: 10px; }
-.chat__stop-text { font-size: 13px; line-height: 18px; color: #a9bdeb; }
+.chat__hint { font-size: 13px; line-height: 20px; color: #6e7494; margin-top: 4px; }
+.chat__stop { display: flex; flex-direction: row; align-items: center; justify-content: center; align-self: flex-start; min-height: 34px; padding-left: 12px; padding-right: 12px; border-radius: 17px; background-color: #eef0ff; margin-top: 10px; }
+.chat__stop-text { font-size: 13px; line-height: 18px; color: #5f6687; }
 .chat__error-card { margin-top: 12px; }
 .chat__error-q { margin-top: 4px; }
 .chat__bottom-anchor { height: 20px; }
-.chat__composer { display: flex; flex-direction: row; align-items: center; position: fixed; left: 0; right: 0; bottom: 62px; padding: 10px 14px; background-color: #071d55; border-top: 1px solid rgba(132, 180, 255, 0.18); border-top-left-radius: 26px; border-top-right-radius: 26px; }
-.chat__input { display: flex; flex-direction: row; align-items: center; flex: 1; min-height: 46px; padding-left: 14px; padding-right: 14px; background-color: #0a215c; border-radius: 23px; font-size: 16px; color: #f5f8ff; border: 1px solid rgba(132, 180, 255, 0.30); box-sizing: border-box; }
+.chat__composer { display: flex; flex-direction: row; align-items: center; position: fixed; left: 0; right: 0; bottom: 62px; padding: 10px 14px; background-color: #ffffff; border-top: 1px solid rgba(91, 91, 240, 0.09); border-top-left-radius: 26px; border-top-right-radius: 26px; }
+.chat__input { display: flex; flex-direction: row; align-items: center; flex: 1; min-height: 46px; padding-left: 14px; padding-right: 14px; background-color: #f4f5fc; border-radius: 23px; font-size: 16px; color: #1a1d3a; border: 1px solid rgba(91, 91, 240, 0.18); box-sizing: border-box; }
 .chat__send { margin-left: 8px; min-height: 46px; border-radius: 23px; padding-left: 16px; padding-right: 16px; }
-.chat__voice-note { position: fixed; left: 14px; right: 14px; bottom: 14px; font-size: 11px; line-height: 16px; color: #93a9df; background-color: #061b52; padding-top: 2px; }
+.chat__voice-note { position: fixed; left: 14px; right: 14px; bottom: 14px; font-size: 11px; line-height: 16px; color: #6e7494; background-color: #f5f6fc; padding-top: 2px; }
 </style>

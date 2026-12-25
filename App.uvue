@@ -5,10 +5,10 @@ import { installSessionHandlers } from './composables/useSession'
 onLaunch(() => {
   // 只做本地状态准备（401/额度用尽回调、token 恢复）；不在这里初始化任何第三方 SDK 或发请求。
   installSessionHandlers()
-  // 深空蓝主 KV 主题：状态栏使用浅色图标（预览壳等无此能力的环境静默跳过）。
+  // 云白浅色主题：状态栏使用深色图标（预览壳等无此能力的环境静默跳过）。
   try {
     if (typeof uni.setNavigationBarColor === 'function') {
-      uni.setNavigationBarColor({ frontColor: '#ffffff', backgroundColor: '#061b52' })
+      uni.setNavigationBarColor({ frontColor: '#000000', backgroundColor: '#f5f6fc' })
     }
   } catch (e) { /* 忽略平台差异 */ }
 })

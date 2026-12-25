@@ -18,10 +18,10 @@
     { "path": "pages/history/history", "style": { "navigationStyle": "custom" } }
   ],
   "tabBar": {
-    "color": "#8FA8E0",
-    "selectedColor": "#5CC8F2",
-    "backgroundColor": "#081F5A",
-    "borderStyle": "white",
+    "color": "#8A90AD",
+    "selectedColor": "#5B5BF0",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "black",
     "list": [
       { "pagePath": "pages/visits/visits", "text": "复诊" },
       { "pagePath": "pages/chat/chat", "text": "问小诺" },
@@ -31,8 +31,8 @@
   },
   "globalStyle": {
     "navigationStyle": "custom",
-    "backgroundColor": "#061B52",
-    "backgroundColorTop": "#061B52",
-    "backgroundColorBottom": "#061B52"
+    "backgroundColor": "#F5F6FC",
+    "backgroundColorTop": "#F5F6FC",
+    "backgroundColorBottom": "#F5F6FC"
   }
 }

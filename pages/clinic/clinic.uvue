@@ -1,6 +1,6 @@
 <template>
   <view class="clinic">
-    <image class="xn-page-bg" src="/static/theme/app-bg.png" mode="scaleToFill" />
+    <image class="xn-page-bg" src="/static/theme/app-bg.webp" mode="scaleToFill" />
     <scroll-view class="xn-scroll" scroll-y="true" show-scrollbar="false">
     <view class="xn-page-body">
     <view class="clinic__top">
@@ -77,14 +77,14 @@
           <text :class="'clinic__ask-text ' + (q.asked ? 'clinic__ask-text--on' : '')">{{ q.asked ? '已问 · 点一下可取消' : '问到了？点这里标记已问' }}</text>
         </view>
         <view class="clinic__gap"></view>
-        <textarea class="clinic__answer" v-model="q.answer" placeholder="医生答复（可离开后再补记）" placeholder-style="color:#8ea6dd" maxlength="5000" auto-height />
+        <textarea class="clinic__answer" v-model="q.answer" placeholder="医生答复（可离开后再补记）" placeholder-style="color:#9aa0bd" maxlength="5000" auto-height />
       </view>
 
       <view class="clinic__card">
         <text class="clinic__section-title">医生安排的下次复诊</text>
         <text class="clinic__text clinic__muted">日期由你确认，格式 2027-01-15；不确定可先空着。</text>
         <view class="clinic__gap"></view>
-        <input class="clinic__input" v-model="nextVisitDate" placeholder="如 2027-04-10" placeholder-style="color:#8ea6dd" maxlength="10" />
+        <input class="clinic__input" v-model="nextVisitDate" placeholder="如 2027-04-10" placeholder-style="color:#9aa0bd" maxlength="10" />
         <text v-if="dateError !== ''" class="clinic__error">{{ dateError }}</text>
       </view>
 
@@ -234,45 +234,45 @@ async function complete() {
 </script>
 
 <style>
-.clinic { display: flex; flex-direction: column; flex: 1; position: relative; background-color: #061b52; padding-top: 26px; padding-left: 16px; padding-right: 16px; box-sizing: border-box; }
+.clinic { display: flex; flex-direction: column; flex: 1; position: relative; background-color: #f5f6fc; padding-top: 26px; padding-left: 16px; padding-right: 16px; box-sizing: border-box; }
 .clinic__top { display: flex; flex-direction: row; align-items: center; justify-content: space-between; height: 56px; }
 .clinic__back { display: flex; flex-direction: row; align-items: center; height: 44px; padding-right: 10px; }
-.clinic__back-text { font-size: 16px; line-height: 22px; color: #5cc8f2; font-weight: 600; }
-.clinic__top-title { font-size: 18px; line-height: 24px; font-weight: 700; color: #f5f8ff; }
-.clinic__top-hint { font-size: 12px; line-height: 18px; color: #93a9df; }
+.clinic__back-text { font-size: 16px; line-height: 22px; color: #4b4bea; font-weight: 600; }
+.clinic__top-title { font-size: 18px; line-height: 24px; font-weight: 700; color: #1a1d3a; }
+.clinic__top-hint { font-size: 12px; line-height: 18px; color: #6e7494; }
 .clinic__body { display: flex; flex-direction: column; }
-.clinic__card { display: flex; flex-direction: column; background-color: #0e2868; border: 1px solid rgba(132, 180, 255, 0.24); border-radius: 26px; padding: 18px; margin-top: 12px; }
-.clinic__card--done { position: relative; overflow: hidden; background-color: #143a8a; border-color: #4f86e8; }
+.clinic__card { display: flex; flex-direction: column; background-color: #ffffff; border: 1px solid rgba(91, 91, 240, 0.14); border-radius: 26px; padding: 18px; margin-top: 12px; }
+.clinic__card--done { position: relative; overflow: hidden; background-color: #f3f4ff; border-color: #d8dcff; }
 .clinic__done-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
-.clinic__member { font-size: 22px; line-height: 30px; font-weight: 700; color: #f5f8ff; }
-.clinic__date { font-size: 20px; line-height: 28px; color: #f5f8ff; margin-top: 4px; }
-.clinic__section-title { font-size: 18px; line-height: 26px; font-weight: 700; color: #f5f8ff; margin-bottom: 6px; }
-.clinic__done-title { font-size: 24px; line-height: 34px; font-weight: 700; color: #7fe3c0; }
-.clinic__text { font-size: 18px; line-height: 28px; color: #f5f8ff; }
-.clinic__muted { font-size: 15px; line-height: 24px; color: #a9bdeb; margin-top: 4px; }
-.clinic__material { display: flex; flex-direction: column; padding-top: 8px; padding-bottom: 8px; border-bottom: 1px solid rgba(132, 180, 255, 0.18); }
-.clinic__material-title { font-size: 19px; line-height: 27px; color: #f5f8ff; font-weight: 600; }
-.clinic__material-status { font-size: 14px; line-height: 21px; color: #a9bdeb; margin-top: 2px; }
+.clinic__member { font-size: 22px; line-height: 30px; font-weight: 700; color: #1a1d3a; }
+.clinic__date { font-size: 20px; line-height: 28px; color: #1a1d3a; margin-top: 4px; }
+.clinic__section-title { font-size: 18px; line-height: 26px; font-weight: 700; color: #1a1d3a; margin-bottom: 6px; }
+.clinic__done-title { font-size: 24px; line-height: 34px; font-weight: 700; color: #0a7d5c; }
+.clinic__text { font-size: 18px; line-height: 28px; color: #1a1d3a; }
+.clinic__muted { font-size: 15px; line-height: 24px; color: #5f6687; margin-top: 4px; }
+.clinic__material { display: flex; flex-direction: column; padding-top: 8px; padding-bottom: 8px; border-bottom: 1px solid rgba(91, 91, 240, 0.09); }
+.clinic__material-title { font-size: 19px; line-height: 27px; color: #1a1d3a; font-weight: 600; }
+.clinic__material-status { font-size: 14px; line-height: 21px; color: #5f6687; margin-top: 2px; }
 .clinic__q-head { display: flex; flex-direction: row; align-items: center; margin-bottom: 6px; }
-.clinic__q-num { width: 28px; height: 28px; border-radius: 14px; background-color: #4fc3f0; text-align: center; font-size: 15px; line-height: 28px; color: #04143d; font-weight: 700; margin-right: 8px; }
-.clinic__key-badge { display: flex; flex-direction: row; align-items: center; padding: 3px 10px; border-radius: 999px; background-color: #3b3216; margin-right: 8px; }
-.clinic__key-text { font-size: 13px; line-height: 18px; color: #ffd86b; font-weight: 700; }
-.clinic__carry-text { font-size: 13px; line-height: 18px; color: #5cc8f2; }
-.clinic__question { font-size: 23px; line-height: 34px; font-weight: 700; color: #f5f8ff; }
-.clinic__ask { display: flex; flex-direction: row; align-items: center; justify-content: center; min-height: 54px; border-radius: 27px; background-color: #0a215c; border: 1px solid rgba(132, 180, 255, 0.26); }
-.clinic__ask--on { background-color: #4fc3f0; border-color: #4fc3f0; }
-.clinic__ask-text { font-size: 17px; line-height: 24px; color: #a9bdeb; font-weight: 600; }
-.clinic__ask-text--on { color: #04143d; }
-.clinic__answer { display: flex; flex-direction: column; min-height: 96px; padding: 12px 14px; background-color: #0a215c; border: 1px solid rgba(132, 180, 255, 0.26); border-radius: 18px; font-size: 18px; line-height: 27px; color: #f5f8ff; box-sizing: border-box; }
-.clinic__input { display: flex; flex-direction: row; align-items: center; min-height: 54px; padding-left: 18px; padding-right: 18px; background-color: #0a215c; border: 1px solid rgba(132, 180, 255, 0.26); border-radius: 27px; font-size: 20px; color: #f5f8ff; box-sizing: border-box; }
+.clinic__q-num { width: 28px; height: 28px; border-radius: 14px; background-color: #5b5bf0; text-align: center; font-size: 15px; line-height: 28px; color: #ffffff; font-weight: 700; margin-right: 8px; }
+.clinic__key-badge { display: flex; flex-direction: row; align-items: center; padding: 3px 10px; border-radius: 999px; background-color: #fff1d6; margin-right: 8px; }
+.clinic__key-text { font-size: 13px; line-height: 18px; color: #a8630a; font-weight: 700; }
+.clinic__carry-text { font-size: 13px; line-height: 18px; color: #4b4bea; }
+.clinic__question { font-size: 23px; line-height: 34px; font-weight: 700; color: #1a1d3a; }
+.clinic__ask { display: flex; flex-direction: row; align-items: center; justify-content: center; min-height: 54px; border-radius: 27px; background-color: #f4f5fc; border: 1px solid rgba(91, 91, 240, 0.16); }
+.clinic__ask--on { background-color: #5b5bf0; border-color: #5b5bf0; }
+.clinic__ask-text { font-size: 17px; line-height: 24px; color: #5f6687; font-weight: 600; }
+.clinic__ask-text--on { color: #ffffff; }
+.clinic__answer { display: flex; flex-direction: column; min-height: 96px; padding: 12px 14px; background-color: #f4f5fc; border: 1px solid rgba(91, 91, 240, 0.16); border-radius: 18px; font-size: 18px; line-height: 27px; color: #1a1d3a; box-sizing: border-box; }
+.clinic__input { display: flex; flex-direction: row; align-items: center; min-height: 54px; padding-left: 18px; padding-right: 18px; background-color: #f4f5fc; border: 1px solid rgba(91, 91, 240, 0.16); border-radius: 27px; font-size: 20px; color: #1a1d3a; box-sizing: border-box; }
 .clinic__btn { display: flex; flex-direction: row; align-items: center; justify-content: center; min-height: 58px; border-radius: 29px; margin-top: 16px; padding-left: 18px; padding-right: 18px; }
-.clinic__btn--primary { position: relative; overflow: hidden; background-color: #4fc3f0; }
-.clinic__btn--secondary { background-color: #102c72; border: 1px solid #4e86e0; margin-top: 0; }
+.clinic__btn--primary { position: relative; overflow: hidden; background-color: #5b5bf0; }
+.clinic__btn--secondary { background-color: #ffffff; border: 1px solid #d8dcf5; margin-top: 0; }
 .clinic__btn-text { position: relative; font-size: 19px; line-height: 26px; font-weight: 700; }
-.clinic__btn-text--white { color: #04143d; }
-.clinic__btn-text--brand { color: #5cc8f2; }
-.clinic__error { font-size: 14px; line-height: 21px; color: #ff8a7a; margin-top: 6px; }
+.clinic__btn-text--white { color: #ffffff; }
+.clinic__btn-text--brand { color: #4b4bea; }
+.clinic__error { font-size: 14px; line-height: 21px; color: #d63a40; margin-top: 6px; }
 .clinic__gap { height: 10px; }
-.clinic__note { font-size: 12px; line-height: 19px; color: #93a9df; margin-top: 12px; }
+.clinic__note { font-size: 12px; line-height: 19px; color: #6e7494; margin-top: 12px; }
 .clinic__confirm-text { margin-top: 8px; }
 </style>

@@ -1,6 +1,6 @@
 <template>
   <view class="xn-page xn-page--tab">
-    <image class="xn-page-bg" src="/static/theme/app-bg.png" mode="scaleToFill" />
+    <image class="xn-page-bg" src="/static/theme/app-bg.webp" mode="scaleToFill" />
     <scroll-view class="xn-scroll" scroll-y="true" show-scrollbar="false">
     <view class="xn-page-body xn-page-body--tab">
     <view class="visits__head">
@@ -14,7 +14,6 @@
           <text class="visits__member-arrow">切换 ›</text>
         </view>
       </view>
-      <image class="xn-subrule" src="/static/theme/spectrum.png" mode="scaleToFill" />
     </view>
 
     <view v-if="error !== ''" class="xn-card xn-card--warn">
@@ -32,7 +31,6 @@
     <view v-else-if="current === null && past.length === 0" class="xn-card xn-card--brand visits__hero">
       <image class="visits__hero-bg" src="/static/theme/aurora-card.png" mode="scaleToFill" />
       <view class="xn-hero-body">
-        <image class="xn-rule-img" src="/static/theme/spectrum.png" mode="scaleToFill" />
         <text class="xn-t--section">把这次复诊要问的事，先记下来</text>
         <text class="xn-t--muted visits__gap">不用先聊天。可以直接写下最想问医生的问题，再把这次要带的报告放进来，出门前核一遍。</text>
         <view class="xn-spacer"></view>
@@ -233,22 +231,22 @@ function pastSummary(visit: any) {
 .visits__hero { position: relative; overflow: hidden; }
 .visits__hero-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 .visits__hello { display: flex; flex-direction: column; }
-.visits__member { display: flex; flex-direction: row; align-items: center; padding: 8px 14px; background-color: #0e2868; border-radius: 999px; border: 1px solid rgba(132, 180, 255, 0.24); }
-.visits__member-text { font-size: 14px; line-height: 20px; color: #f5f8ff; font-weight: 600; }
-.visits__member-arrow { font-size: 12px; line-height: 18px; color: #5cc8f2; margin-left: 6px; }
+.visits__member { display: flex; flex-direction: row; align-items: center; padding: 8px 14px; background-color: #ffffff; border-radius: 999px; border: 1px solid rgba(91, 91, 240, 0.14); }
+.visits__member-text { font-size: 14px; line-height: 20px; color: #1a1d3a; font-weight: 600; }
+.visits__member-arrow { font-size: 12px; line-height: 18px; color: #4b4bea; margin-left: 6px; }
 .visits__gap { margin-top: 6px; }
 .visits__block { display: flex; flex-direction: column; margin-top: 12px; }
 .visits__block-title { margin-bottom: 4px; }
 .visits__question { display: flex; flex-direction: row; align-items: flex-start; margin-top: 6px; }
-.visits__question-num { width: 22px; height: 22px; border-radius: 11px; background-color: #4fc3f0; text-align: center; font-size: 12px; line-height: 22px; color: #04143d; font-weight: 700; margin-right: 8px; }
-.visits__question-text { flex: 1; font-size: 16px; line-height: 24px; color: #f5f8ff; }
+.visits__question-num { width: 22px; height: 22px; border-radius: 11px; background-color: #5b5bf0; text-align: center; font-size: 12px; line-height: 22px; color: #ffffff; font-weight: 700; margin-right: 8px; }
+.visits__question-text { flex: 1; font-size: 16px; line-height: 24px; color: #1a1d3a; }
 .visits__carry { align-self: flex-start; margin-top: 10px; }
 .visits__material { display: flex; flex-direction: row; align-items: center; justify-content: space-between; margin-top: 6px; }
-.visits__material-title { flex: 1; font-size: 14px; line-height: 20px; color: #f5f8ff; }
-.visits__material-status { font-size: 12px; line-height: 18px; color: #a9bdeb; margin-left: 8px; }
+.visits__material-title { flex: 1; font-size: 14px; line-height: 20px; color: #1a1d3a; }
+.visits__material-status { font-size: 12px; line-height: 18px; color: #5f6687; margin-left: 8px; }
 .visits__half { flex: 1; }
 .visits__half-gap { width: 10px; height: 1px; }
 .visits__section { display: flex; flex-direction: column; margin-top: 16px; }
 .visits__past { margin-top: 8px; }
-.visits__past-title { font-size: 16px; line-height: 22px; font-weight: 700; color: #f5f8ff; }
+.visits__past-title { font-size: 16px; line-height: 22px; font-weight: 700; color: #1a1d3a; }
 </style>

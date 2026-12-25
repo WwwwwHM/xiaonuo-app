@@ -1,6 +1,6 @@
 <template>
   <view class="xn-page">
-    <image class="xn-page-bg" src="/static/theme/app-bg.png" mode="scaleToFill" />
+    <image class="xn-page-bg" src="/static/theme/app-bg.webp" mode="scaleToFill" />
     <scroll-view class="xn-scroll" scroll-y="true" show-scrollbar="false">
     <view class="xn-page-body">
     <view class="xn-topbar">
@@ -35,15 +35,15 @@
         <text class="xn-t--section">复诊时间与地点</text>
         <view class="xn-spacer"></view>
         <text class="xn-field-label">复诊日期（格式 2027-01-10，可先空着）</text>
-        <input class="xn-input" v-model="form.appointmentDate" placeholder="如 2027-01-10" placeholder-style="color:#8ea6dd" maxlength="10" />
+        <input class="xn-input" v-model="form.appointmentDate" placeholder="如 2027-01-10" placeholder-style="color:#9aa0bd" maxlength="10" />
         <text v-if="dateLabel !== ''" class="xn-t--small edit__text-gap">{{ dateLabel }}</text>
         <text v-if="dateError !== ''" class="xn-error">{{ dateError }}</text>
         <view class="xn-spacer"></view>
         <text class="xn-field-label">医院（选填）</text>
-        <input class="xn-input" v-model="form.hospital" placeholder="如 肿瘤医院" placeholder-style="color:#8ea6dd" maxlength="80" />
+        <input class="xn-input" v-model="form.hospital" placeholder="如 肿瘤医院" placeholder-style="color:#9aa0bd" maxlength="80" />
         <view class="xn-spacer"></view>
         <text class="xn-field-label">科室（选填）</text>
-        <input class="xn-input" v-model="form.department" placeholder="如 肿瘤内科" placeholder-style="color:#8ea6dd" maxlength="80" />
+        <input class="xn-input" v-model="form.department" placeholder="如 肿瘤内科" placeholder-style="color:#9aa0bd" maxlength="80" />
       </view>
 
       <view class="xn-card">
@@ -106,7 +106,7 @@
         </view>
         <view class="xn-spacer"></view>
         <view class="edit__add-row">
-          <input class="xn-input edit__add-input" v-model="newQuestion" placeholder="例如：下次复查间隔多久？" placeholder-style="color:#8ea6dd" maxlength="500" />
+          <input class="xn-input edit__add-input" v-model="newQuestion" placeholder="例如：下次复查间隔多久？" placeholder-style="color:#9aa0bd" maxlength="500" />
           <view class="xn-btn xn-btn--primary edit__add-btn" @click="addQuestionRow">
             <image class="xn-btn__bg" src="/static/theme/btn-gradient.png" mode="scaleToFill" />
             <text class="xn-btn__text xn-btn__text--primary">添加</text>
@@ -118,7 +118,7 @@
       <view class="xn-card">
         <text class="xn-t--section">备注（选填）</text>
         <view class="xn-spacer"></view>
-        <textarea class="xn-textarea" v-model="form.notes" placeholder="比如：记得带医保卡、上次检查单" placeholder-style="color:#8ea6dd" maxlength="5000" auto-height />
+        <textarea class="xn-textarea" v-model="form.notes" placeholder="比如：记得带医保卡、上次检查单" placeholder-style="color:#9aa0bd" maxlength="5000" auto-height />
       </view>
 
       <view class="xn-spacer--lg"></view>
@@ -138,10 +138,10 @@
         <text class="xn-t--section">手写一条资料</text>
         <view class="xn-spacer"></view>
         <text class="xn-field-label">资料名称</text>
-        <input class="xn-input xn-input--white" v-model="noteTitle" placeholder="如：出院小结要点" placeholder-style="color:#8ea6dd" maxlength="80" />
+        <input class="xn-input xn-input--white" v-model="noteTitle" placeholder="如：出院小结要点" placeholder-style="color:#9aa0bd" maxlength="80" />
         <view class="xn-spacer"></view>
         <text class="xn-field-label">补充说明（选填）</text>
-        <textarea class="xn-textarea xn-input--white" v-model="noteBody" placeholder="可以写要点，例如：医生让带的证件或要问的事" placeholder-style="color:#8ea6dd" maxlength="500" />
+        <textarea class="xn-textarea xn-input--white" v-model="noteBody" placeholder="可以写要点，例如：医生让带的证件或要问的事" placeholder-style="color:#9aa0bd" maxlength="500" />
         <view class="xn-spacer"></view>
         <view class="xn-row">
           <view class="xn-btn xn-btn--quiet edit__half" @click="noteOpen = false">
@@ -332,14 +332,14 @@ async function saveAndClinic() {
 .edit__half { flex: 1; }
 .edit__material { display: flex; flex-direction: row; align-items: center; justify-content: space-between; margin-top: 10px; }
 .edit__material-main { display: flex; flex-direction: column; flex: 1; }
-.edit__material-title { font-size: 15px; line-height: 22px; color: #f5f8ff; font-weight: 600; }
-.edit__material-meta { font-size: 12px; line-height: 18px; color: #a9bdeb; margin-top: 2px; }
+.edit__material-title { font-size: 15px; line-height: 22px; color: #1a1d3a; font-weight: 600; }
+.edit__material-meta { font-size: 12px; line-height: 18px; color: #5f6687; margin-top: 2px; }
 .edit__remove { display: flex; flex-direction: row; align-items: center; padding: 6px 10px; }
-.edit__remove-text { font-size: 13px; line-height: 18px; color: #ff8a7a; }
-.edit__question { display: flex; flex-direction: column; background-color: #0a215c; border-radius: 14px; padding: 12px; margin-top: 10px; }
+.edit__remove-text { font-size: 13px; line-height: 18px; color: #d63a40; }
+.edit__question { display: flex; flex-direction: column; background-color: #f4f5fc; border-radius: 14px; padding: 12px; margin-top: 10px; }
 .edit__question-top { display: flex; flex-direction: column; }
-.edit__question-text { font-size: 16px; line-height: 24px; color: #f5f8ff; }
-.edit__question-source { font-size: 12px; line-height: 18px; color: #5cc8f2; margin-top: 3px; }
+.edit__question-text { font-size: 16px; line-height: 24px; color: #1a1d3a; }
+.edit__question-source { font-size: 12px; line-height: 18px; color: #4b4bea; margin-top: 3px; }
 .edit__question-actions { display: flex; flex-direction: row; align-items: center; flex-wrap: wrap; margin-top: 6px; }
 .edit__action { margin-right: 6px; margin-top: 4px; }
 .edit__add-row { display: flex; flex-direction: row; align-items: center; }
