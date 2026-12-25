@@ -29,6 +29,21 @@
   "app-harmony": {
     "bundleName": "cloud.xiaonuo.app"
   },
+  "app": {
+    "distribute": {
+      "icons": {
+        "android": {
+          "hdpi": "static/icons/icon-72.png",
+          "xhdpi": "static/icons/icon-96.png",
+          "xxhdpi": "static/icons/icon-144.png",
+          "xxxhdpi": "static/icons/icon-192.png"
+        },
+        "ios": {
+          "appstore": "static/icons/icon-1024.png"
+        }
+      }
+    }
+  },
   "uniStatistics": {
     "enable": false
   },
