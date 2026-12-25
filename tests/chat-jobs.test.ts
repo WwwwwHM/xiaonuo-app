@@ -101,3 +101,15 @@ test('对话任务：只保留最近一个已结束任务，不同成员互不�
   assert.equal(manager.latest('m4')!.id, second.id)
   assert.equal(manager.latest('m5')!.id, other.id)
 })
+
+test('对话任务：失败保留错误码与状态，供界面区分权限类失败', async () => {
+  const manager = createChatJobManager(() => ({
+    promise: Promise.reject(Object.assign(new Error('请先完成微信登录后使用'), { status: 403, code: 'LOGIN_REQUIRED' }))
+  }))
+  const job = manager.start({ memberId: 'm6', question: '怎么整理问题？', context: { type: 'general' } })
+  const state = await job.done
+  assert.equal(state.phase, 'failed')
+  assert.equal(state.errorCode, 'LOGIN_REQUIRED')
+  assert.equal(state.errorStatus, 403)
+  assert.equal(state.error, '请先完成微信登录后使用')
+})

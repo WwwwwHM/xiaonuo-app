@@ -28,11 +28,7 @@
     </view>
 
     <view v-if="session.loginRequired" class="xn-card xn-card--warn">
-      <text class="xn-t--body">免费体验额度已用完。登录后可继续使用，记录会保存到你的账号。</text>
-      <view class="xn-spacer"></view>
-      <view class="xn-btn xn-btn--secondary xn-btn--small" @click="goLogin">
-        <text class="xn-btn__text xn-btn__text--secondary xn-btn__text--small">去登录</text>
-      </view>
+      <text class="xn-t--body">{{ loginRequiredText }}</text>
     </view>
 
     <scroll-view class="chat__scroll" scroll-y="true" :scroll-into-view="scrollTarget">
@@ -159,6 +155,9 @@ const memberName = computed(() => {
   return m !== null && m !== undefined && m.name !== '' ? m.name : '当前成员'
 })
 const canSend = computed(() => state.phase !== 'running' && !state.syncing && draft.value.trim().length > 0)
+const loginRequiredText = computed(() => session.loginRequiredKind === 'wechat'
+  ? '当前版本暂未开放 App 内微信登录，AI 对话暂时无法使用；复诊准备单、报告与资料整理不受影响，正式登录开放后即可继续使用。'
+  : '今日免费体验额度已用完，正式登录开放后可继续使用；复诊准备单、报告与资料整理不受影响。')
 const contextFallback = computed(() => {
   if (state.context.type === 'report') return '这份报告的内容'
   if (state.context.type === 'pathology') return '智诺病理分析结果'
@@ -227,7 +226,6 @@ function usePrompt(prompt: string) {
 
 function onStop() { stopChat() }
 function onRetry() { retryFailed() }
-function goLogin() { uni.navigateTo({ url: '/pages/login/login' }) }
 function goHistory() { uni.navigateTo({ url: '/pages/history/history' }) }
 function dropContext() { clearChatContext() }
 

@@ -36,3 +36,10 @@ export function resolveBootRoute(state: BootState): BootRoute {
 export function isGuestTier(tier?: string): boolean {
   return tier === 'guest'
 }
+
+// 403 LOGIN_REQUIRED 有两种来源：游客当日体验额度用尽（可引导登录），
+// 或生产微信模式下账号没有机审所需 openid（APP 游客当前无 wx.login，属于功能未开放）。
+export type LoginRequiredKind = 'quota' | 'wechat'
+export function classifyLoginRequired(message: string): LoginRequiredKind {
+  return message.indexOf('微信登录') >= 0 ? 'wechat' : 'quota'
+}

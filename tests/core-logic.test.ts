@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { markdownBlocks, inline } from '../core/logic/markdown-blocks'
 import { mapSpeechError } from '../core/logic/speech-errors'
 import { createNdjsonReader, MAX_STREAM_CHARS } from '../core/logic/stream-events'
-import { hasPrivacyConsent, resolveBootRoute, PRIVACY_VERSION, isGuestTier } from '../core/logic/session-flow'
+import { hasPrivacyConsent, resolveBootRoute, PRIVACY_VERSION, isGuestTier, classifyLoginRequired } from '../core/logic/session-flow'
 
 test('markdown 块解析：标题、引用、列表、图片与段落', () => {
   const blocks = markdownBlocks([
@@ -65,4 +65,10 @@ test('启动路由：隐私同意门先于登录与首页', () => {
   assert.equal(resolveBootRoute({ privacyVersion: PRIVACY_VERSION, token: 't' }), 'visits')
   assert.equal(isGuestTier('guest'), true)
   assert.equal(isGuestTier('member'), false)
+})
+
+test('登录引导分类：区分微信未登录（功能未开放）与游客额度用尽', () => {
+  assert.equal(classifyLoginRequired('请先完成微信登录后使用'), 'wechat')
+  assert.equal(classifyLoginRequired('免费体验额度已用完，登录后可继续使用'), 'quota')
+  assert.equal(classifyLoginRequired(''), 'quota')
 })

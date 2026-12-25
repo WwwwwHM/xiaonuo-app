@@ -11,6 +11,8 @@ export type ChatJobState = {
   progressSteps: string[]
   progressSources: any[]
   error: string
+  errorCode: string
+  errorStatus: number
   question: string
   conversationId: string
   context?: ChatContext
@@ -109,6 +111,8 @@ export function createChatJobManager(send: ChatSender, clock: Clock = defaultClo
       progressSteps: [],
       progressSources: [],
       error: '',
+      errorCode: '',
+      errorStatus: 0,
       question: input.question,
       conversationId: pickText(input.conversationId, ''),
       context: input.context
@@ -232,11 +236,19 @@ export function createChatJobManager(send: ChatSender, clock: Clock = defaultClo
         error => finish({
           phase: 'failed',
           streamingText: '',
-          error: errorMessage(error)
+          error: errorMessage(error),
+          errorCode: pickText(error?.code, ''),
+          errorStatus: Number(error?.status ?? 0) || 0
         })
       )
     } catch (error: any) {
-      finish({ phase: 'failed', streamingText: '', error: errorMessage(error) })
+      finish({
+        phase: 'failed',
+        streamingText: '',
+        error: errorMessage(error),
+        errorCode: pickText(error?.code, ''),
+        errorStatus: Number(error?.status ?? 0) || 0
+      })
     }
 
     jobs.set(job.id, job)

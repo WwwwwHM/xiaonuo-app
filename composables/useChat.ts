@@ -252,6 +252,12 @@ function bindJob(job: ChatJob) {
       }
     } else if (state.phase === 'failed') {
       if (state.error === '本次生成已取消') { chatState.error = ''; return }
+      if (state.errorCode === 'LOGIN_REQUIRED') {
+        // 登录/权限类失败由顶部提示卡说明原因；重发不会成功，不保留可重发的失败卡片。
+        chatState.error = ''
+        chatState.failedQuestion = ''
+        return
+      }
       chatState.error = pickText(state.error, '回答生成失败，请重试')
       chatState.failedQuestion = pickText(state.question, '')
     }
@@ -270,6 +276,11 @@ async function syncConversationContext(): Promise<boolean> {
     applyConversation(updated)
     return true
   } catch (error: any) {
+    if (error?.code === 'LOGIN_REQUIRED') {
+      chatState.error = ''
+      chatState.failedQuestion = ''
+      return false
+    }
     chatState.error = pickText(error?.message, '参考内容更新失败，请重试')
     chatState.failedQuestion = ''
     if (error?.status === 404) {

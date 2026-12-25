@@ -15,10 +15,10 @@ export class ApiError extends Error {
 }
 
 let unauthorizedHandler: (() => void) | null = null
-let loginRequiredHandler: (() => void) | null = null
+let loginRequiredHandler: ((message: string) => void) | null = null
 
 export function setUnauthorizedHandler(handler: (() => void) | null) { unauthorizedHandler = handler }
-export function setLoginRequiredHandler(handler: (() => void) | null) { loginRequiredHandler = handler }
+export function setLoginRequiredHandler(handler: ((message: string) => void) | null) { loginRequiredHandler = handler }
 
 function pickText(value: any, fallback: string): string {
   if (value === null || value === undefined) return fallback
@@ -60,8 +60,9 @@ function errorFromStatus(statusCode: number, body: any, fallback: string): ApiEr
     return new ApiError(pickText(body?.message, '登录已过期，请重新登录'), 401, code !== '' ? code : 'UNAUTHORIZED')
   }
   if (statusCode === 403 && code === 'LOGIN_REQUIRED') {
-    if (loginRequiredHandler !== null && loginRequiredHandler !== undefined) loginRequiredHandler()
-    return new ApiError(pickText(body?.message, '免费体验额度已用完，登录后可继续使用'), 403, 'LOGIN_REQUIRED')
+    const message = pickText(body?.message, '免费体验额度已用完，登录后可继续使用')
+    if (loginRequiredHandler !== null && loginRequiredHandler !== undefined) loginRequiredHandler(message)
+    return new ApiError(message, 403, 'LOGIN_REQUIRED')
   }
   const fallbackText = fallback !== '' ? fallback : '请求失败，请重试'
   return new ApiError(pickText(body?.message, fallbackText), statusCode, code)

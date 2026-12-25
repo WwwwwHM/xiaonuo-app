@@ -4,7 +4,7 @@ import { api } from '../core/api/client'
 import { setLoginRequiredHandler, setUnauthorizedHandler } from '../core/api/http'
 import { readStorage, readString, removeStorage, writeStorage } from '../core/storage'
 import { makeId } from '../core/logic/visit-sheet'
-import { PRIVACY_VERSION, STORAGE_KEYS } from '../core/logic/session-flow'
+import { PRIVACY_VERSION, STORAGE_KEYS, classifyLoginRequired } from '../core/logic/session-flow'
 import type { Bootstrap, Member, UserProfile } from '../core/logic/types'
 
 export const session = reactive({
@@ -20,6 +20,7 @@ export const session = reactive({
   loading: false,
   error: '',
   loginRequired: false,
+  loginRequiredKind: '' as '' | 'quota' | 'wechat',
   expired: false
 })
 
@@ -54,6 +55,7 @@ export function clearSessionState() {
   session.bootstrap = null
   session.guest = false
   session.loginRequired = false
+  session.loginRequiredKind = ''
   removeStorage(STORAGE_KEYS.token)
   removeStorage(STORAGE_KEYS.memberId)
 }
@@ -64,7 +66,10 @@ export function installSessionHandlers() {
     session.expired = true
     try { uni.reLaunch({ url: '/pages/login/login' }) } catch { /* 预览或测试环境可忽略 */ }
   })
-  setLoginRequiredHandler(() => { session.loginRequired = true })
+  setLoginRequiredHandler((message: string) => {
+    session.loginRequired = true
+    session.loginRequiredKind = classifyLoginRequired(message)
+  })
 }
 
 export async function refresh(memberId?: string) {
@@ -81,6 +86,7 @@ export async function refresh(memberId?: string) {
     session.profile = data.profile
     writeStorage(STORAGE_KEYS.memberId, data.memberId)
     session.loginRequired = false
+    session.loginRequiredKind = ''
     return data
   } finally {
     session.loading = false
