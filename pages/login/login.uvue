@@ -1,6 +1,6 @@
 <template>
-  <view class="xn-page">
-    <image class="xn-page-bg" src="/static/theme/app-bg.webp" mode="scaleToFill" />
+  <view :class="'xn-page ' + themeClass">
+    <image class="xn-page-bg" :src="assets.bg" mode="scaleToFill" />
     <scroll-view class="xn-scroll" scroll-y="true" show-scrollbar="false">
     <view class="xn-page-body">
     <view class="login__brand">
@@ -10,7 +10,7 @@
       <text class="login__title">问小诺</text>
       <text class="login__sub">把每次复诊要带的资料、要问的问题，整理在同一张清单里</text>
       <view class="login__fuxi">
-        <image class="fuxi-logo" src="/static/theme/fuximind-wordmark.png" mode="scaleToFill" />
+        <image class="fuxi-logo" :src="assets.logo" mode="scaleToFill" />
         <text class="fuxi-tagline">伏羲病理 AI 推理大模型</text>
       </view>
     </view>
@@ -43,6 +43,7 @@
 </template>
 
 <script setup lang="ts">
+import { useTheme } from '../../composables/useTheme'
 import { ref } from 'vue'
 import { loginGuest } from '../../composables/useSession'
 import { resetVisitStore } from '../../composables/useVisitStore'
@@ -72,15 +73,16 @@ async function guest() {
 }
 
 function openPrivacy() { uni.navigateTo({ url: '/pages/privacy/privacy?mode=view' }) }
+const { themeClass, assets } = useTheme()
 </script>
 
 <style>
 .login__brand { display: flex; flex-direction: column; align-items: flex-start; padding-top: 48px; padding-bottom: 14px; }
-.login__logo { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 20px; background-color: #5b5bf0; }
+.login__logo { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 20px; background-color: var(--xn-primary); }
 .login__logo-text { font-size: 30px; line-height: 38px; font-weight: 700; color: #ffffff; }
 .login__guest { position: relative; overflow: hidden; }
-.login__title { font-size: 28px; line-height: 38px; font-weight: 700; color: #1a1d3a; margin-top: 16px; }
-.login__sub { font-size: 15px; line-height: 24px; color: #5f6687; margin-top: 6px; }
+.login__title { font-size: 28px; line-height: 38px; font-weight: 700; color: var(--xn-text-strong); margin-top: 16px; }
+.login__sub { font-size: 15px; line-height: 24px; color: var(--xn-text-muted); margin-top: 6px; }
 .login__desc { margin-top: 8px; }
 .login__fuxi { display: flex; flex-direction: row; align-items: center; margin-top: 14px; }
 .login__links { display: flex; flex-direction: row; justify-content: center; margin-top: 24px; }

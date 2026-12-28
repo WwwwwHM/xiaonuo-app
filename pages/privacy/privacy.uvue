@@ -1,6 +1,6 @@
 <template>
-  <view class="xn-page">
-    <image class="xn-page-bg" src="/static/theme/app-bg.webp" mode="scaleToFill" />
+  <view :class="'xn-page ' + themeClass">
+    <image class="xn-page-bg" :src="assets.bg" mode="scaleToFill" />
     <scroll-view class="xn-scroll" scroll-y="true" show-scrollbar="false">
     <view class="xn-page-body">
     <view class="privacy__head">
@@ -28,7 +28,7 @@
 
     <view v-if="gate && !declined" class="privacy__actions">
       <view class="xn-btn xn-btn--primary" @click="agree">
-        <image class="xn-btn__bg" src="/static/theme/btn-gradient.png" mode="scaleToFill" />
+        <image class="xn-btn__bg" :src="assets.btn" mode="scaleToFill" />
         <text class="xn-btn__text xn-btn__text--primary">同意并继续</text>
       </view>
       <view class="xn-spacer"></view>
@@ -49,6 +49,7 @@
 </template>
 
 <script setup lang="ts">
+import { useTheme } from '../../composables/useTheme'
 import { reactive, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { acceptPrivacy, hasConsent, session } from '../../composables/useSession'
@@ -108,11 +109,12 @@ function back() {
   if (session.ready || readString(STORAGE_KEYS.privacy) !== '') { uni.navigateBack(); return }
   uni.reLaunch({ url: '/pages/launch/launch' })
 }
+const { themeClass, assets } = useTheme()
 </script>
 
 <style>
 .privacy__head { display: flex; flex-direction: column; padding-top: 28px; padding-bottom: 8px; }
-.privacy__sub { font-size: 14px; line-height: 23px; color: #5f6687; margin-top: 10px; }
+.privacy__sub { font-size: 14px; line-height: 23px; color: var(--xn-text-muted); margin-top: 10px; }
 .privacy__body { display: flex; flex-direction: column; margin-top: 10px; }
 .privacy__line { margin-top: 4px; }
 .privacy__actions { display: flex; flex-direction: column; margin-top: 18px; }

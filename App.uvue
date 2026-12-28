@@ -1,16 +1,13 @@
 <script setup lang="ts">
 import { onLaunch } from '@dcloudio/uni-app'
 import { installSessionHandlers } from './composables/useSession'
+import { useTheme } from './composables/useTheme'
 
 onLaunch(() => {
   // 只做本地状态准备（401/额度用尽回调、token 恢复）；不在这里初始化任何第三方 SDK 或发请求。
   installSessionHandlers()
-  // 云白浅色主题：状态栏使用深色图标（预览壳等无此能力的环境静默跳过）。
-  try {
-    if (typeof uni.setNavigationBarColor === 'function') {
-      uni.setNavigationBarColor({ frontColor: '#000000', backgroundColor: '#f5f6fc' })
-    }
-  } catch (e) { /* 忽略平台差异 */ }
+  // 应用已保存的主题（默认 03 薄荷 · 青雾）：同步状态栏 / tabBar 颜色（预览壳等无此能力的环境静默跳过）。
+  useTheme()
 })
 </script>
 

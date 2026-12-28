@@ -1,6 +1,6 @@
 <template>
-  <view class="xn-page reminders">
-    <image class="xn-page-bg" src="/static/theme/app-bg.webp" mode="scaleToFill" />
+  <view :class="'xn-page reminders ' + themeClass">
+    <image class="xn-page-bg" :src="assets.bg" mode="scaleToFill" />
     <scroll-view class="xn-scroll" scroll-y="true" show-scrollbar="false">
     <view class="xn-page-body">
     <view class="xn-topbar">
@@ -44,7 +44,7 @@
         </view>
       </view>
       <view v-for="(message, index) in messages" :key="index" :class="'reminders__msg ' + (message.role === 'user' ? 'reminders__msg--user' : 'reminders__msg--assistant')">
-        <image v-if="message.role === 'user'" class="reminders__msg-bg" src="/static/theme/btn-gradient.png" mode="scaleToFill" />
+        <image v-if="message.role === 'user'" class="reminders__msg-bg" :src="assets.btn" mode="scaleToFill" />
         <text :class="'reminders__msg-text ' + (message.role === 'user' ? 'reminders__msg-text--user' : '')">{{ message.text }}</text>
       </view>
       <view v-if="busy" class="reminders__msg reminders__msg--assistant">
@@ -68,7 +68,7 @@
       <text class="xn-t--tiny reminders__hint reminders__candidate-hint">需要修改时，直接在下方告诉小诺。</text>
       <view class="xn-spacer"></view>
       <view :class="'xn-btn reminders__confirm ' + (canConfirm ? 'xn-btn--primary' : 'xn-btn--quiet')" @click="confirmDraft">
-        <image v-if="canConfirm" class="xn-btn__bg" src="/static/theme/btn-gradient.png" mode="scaleToFill" />
+        <image v-if="canConfirm" class="xn-btn__bg" :src="assets.btn" mode="scaleToFill" />
         <text :class="'xn-btn__text ' + (canConfirm ? 'xn-btn__text--primary' : 'xn-btn__text--quiet')">{{ busy ? '正在创建…' : '创建提醒' }}</text>
       </view>
     </view>
@@ -77,7 +77,7 @@
       <textarea class="xn-textarea reminders__input" v-model="value" placeholder="例如：明天早上8点提醒我测血压" placeholder-style="color:#9aa0bd" maxlength="1000" />
       <view class="xn-spacer"></view>
       <view :class="'xn-btn reminders__send ' + (canSend ? 'xn-btn--primary' : 'xn-btn--quiet')" @click="send">
-        <image v-if="canSend" class="xn-btn__bg" src="/static/theme/btn-gradient.png" mode="scaleToFill" />
+        <image v-if="canSend" class="xn-btn__bg" :src="assets.btn" mode="scaleToFill" />
         <text :class="'xn-btn__text ' + (canSend ? 'xn-btn__text--primary' : 'xn-btn__text--quiet')">{{ busy ? '正在整理…' : '发送' }}</text>
       </view>
     </view>
@@ -91,7 +91,7 @@
         </view>
         <view class="reminders__gap"></view>
         <view class="xn-btn xn-btn--primary reminders__half reminders__created-chat" @click="openChat">
-          <image class="xn-btn__bg" src="/static/theme/btn-gradient.png" mode="scaleToFill" />
+          <image class="xn-btn__bg" :src="assets.btn" mode="scaleToFill" />
           <text class="xn-btn__text xn-btn__text--primary">前往问小诺</text>
         </view>
       </view>
@@ -149,6 +149,7 @@
 </template>
 
 <script setup lang="ts">
+import { useTheme } from '../../composables/useTheme'
 import { computed, ref, watch } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { ensureSession } from '../../composables/useSession'
@@ -317,6 +318,7 @@ async function confirmCancel() {
 }
 
 function openChat() { uni.switchTab({ url: '/pages/chat/chat' }) }
+const { themeClass, assets } = useTheme()
 </script>
 
 <style>
@@ -325,19 +327,19 @@ function openChat() { uni.switchTab({ url: '/pages/chat/chat' }) }
 .reminders__head-text { display: flex; flex-direction: column; flex: 1; }
 .reminders__subtitle { margin-top: 4px; }
 .reminders__rule { margin-top: 8px; }
-.reminders__new { display: flex; flex-direction: row; align-items: center; justify-content: center; padding-left: 14px; padding-right: 14px; height: 36px; border-radius: 18px; background-color: #ffffff; border: 1px solid #d8dcf5; margin-left: 10px; }
-.reminders__new-text { font-size: 14px; line-height: 20px; color: #4b4bea; font-weight: 700; }
+.reminders__new { display: flex; flex-direction: row; align-items: center; justify-content: center; padding-left: 14px; padding-right: 14px; height: 36px; border-radius: 18px; background-color: #ffffff; border: 1px solid var(--xn-border-strong); margin-left: 10px; }
+.reminders__new-text { font-size: 14px; line-height: 20px; color: var(--xn-primary-deep); font-weight: 700; }
 .reminders__dialogue { display: flex; flex-direction: column; margin-top: 6px; }
 .reminders__msg { display: flex; flex-direction: column; padding: 10px 14px; border-radius: 20px; margin-top: 10px; max-width: 330px; box-sizing: border-box; }
-.reminders__msg--assistant { align-self: flex-start; background-color: #ffffff; border: 1px solid rgba(91, 91, 240, 0.14); }
-.reminders__msg--user { align-self: flex-end; background-color: #5b5bf0; }
+.reminders__msg--assistant { align-self: flex-start; background-color: #ffffff; border: 1px solid var(--xn-border); }
+.reminders__msg--user { align-self: flex-end; background-color: var(--xn-primary); }
 .reminders__msg--user { position: relative; overflow: hidden; }
 .reminders__msg-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 .reminders__msg-text--user { position: relative; }
-.reminders__msg-text { font-size: 15px; line-height: 24px; color: #1a1d3a; }
+.reminders__msg-text { font-size: 15px; line-height: 24px; color: var(--xn-text-strong); }
 .reminders__msg-text--user { color: #ffffff; }
 .reminders__examples { margin-top: 2px; }
-.reminders__line { font-size: 14px; line-height: 22px; color: #3f4566; margin-top: 6px; }
+.reminders__line { font-size: 14px; line-height: 22px; color: var(--xn-text-soft); margin-top: 6px; }
 .reminders__candidate-label { font-size: 13px; line-height: 20px; color: #a8630a; font-weight: 700; }
 .reminders__candidate-title { font-size: 19px; line-height: 27px; font-weight: 700; color: #7a4a08; margin-top: 8px; }
 .reminders__candidate { background-color: #fff8ec; border-color: #f0d4a0; }
@@ -353,7 +355,7 @@ function openChat() { uni.switchTab({ url: '/pages/chat/chat' }) }
 .reminders__gap { width: 10px; height: 1px; }
 .reminders__section { display: flex; flex-direction: column; margin-top: 18px; }
 .reminders__task { margin-top: 10px; }
-.reminders__task-title { flex: 1; font-size: 17px; line-height: 24px; font-weight: 700; color: #1a1d3a; margin-right: 8px; }
+.reminders__task-title { flex: 1; font-size: 17px; line-height: 24px; font-weight: 700; color: var(--xn-text-strong); margin-right: 8px; }
 .reminders__task-actions { margin-top: 10px; }
 .reminders__task-cancel { align-self: flex-start; }
 .reminders__sheet-text { margin-top: 8px; }

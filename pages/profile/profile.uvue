@@ -1,6 +1,6 @@
 <template>
-  <view class="xn-page xn-page--tab">
-    <image class="xn-page-bg" src="/static/theme/app-bg.webp" mode="scaleToFill" />
+  <view :class="'xn-page xn-page--tab ' + themeClass">
+    <image class="xn-page-bg" :src="assets.bg" mode="scaleToFill" />
     <scroll-view class="xn-scroll" scroll-y="true" show-scrollbar="false">
     <view class="xn-page-body xn-page-body--tab">
     <view class="profile__head">
@@ -41,6 +41,21 @@
     </view>
 
     <view class="xn-card">
+      <text class="xn-t--section">界面主题</text>
+      <text class="xn-t--small profile__theme-note">选一套喜欢的配色，立即生效并记在这台设备上。</text>
+      <view class="profile__themes">
+        <view v-for="item in themes" :key="item.id" :class="'profile__theme' + (item.id === themeId ? ' profile__theme--on' : '')" @click="pickTheme(item.id)">
+          <view class="profile__theme-head">
+            <view :class="'profile__dot profile__dot--' + item.id"></view>
+            <text class="profile__theme-name">{{ item.name }}</text>
+          </view>
+          <text class="profile__theme-tag">{{ item.tagline }} · {{ item.no }}<text v-if="item.id === defaultThemeId" class="profile__theme-default"> · 默认</text></text>
+          <text v-if="item.id === themeId" class="profile__theme-check">使用中</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="xn-card">
       <text class="xn-t--section">关于问小诺</text>
       <text class="xn-t--muted profile__about">问小诺是面向肿瘤患者与家属的复诊准备与科普工具：把报告、问题、医生答复和下次复诊放在同一张清单里。</text>
       <text class="xn-t--muted profile__about">AI 生成的回答与整理内容会明确标注，仅作科普与记录参考，不构成诊断、治疗或用药建议，不替代主管医生意见。</text>
@@ -49,7 +64,7 @@
 
     <view class="fuxi-card">
       <view class="fuxi-line">
-        <image class="fuxi-logo fuxi-logo--md" src="/static/theme/fuximind-wordmark.png" mode="scaleToFill" />
+        <image class="fuxi-logo fuxi-logo--md" :src="assets.logo" mode="scaleToFill" />
         <text class="fuxi-tagline">伏羲病理 AI 推理大模型</text>
       </view>
       <text class="xn-t--tiny profile__fuxi-note">问小诺的病理术语解读与报告梳理，由 FuxiMind 提供模型与推理支持。</text>
@@ -81,7 +96,7 @@
           </view>
           <view class="profile__gap"></view>
           <view class="xn-btn xn-btn--primary profile__half" @click="exportOpen = false">
-            <image class="xn-btn__bg" src="/static/theme/btn-gradient.png" mode="scaleToFill" />
+            <image class="xn-btn__bg" :src="assets.btn" mode="scaleToFill" />
             <text class="xn-btn__text xn-btn__text--primary">关闭</text>
           </view>
         </view>
@@ -114,6 +129,7 @@
 </template>
 
 <script setup lang="ts">
+import { useTheme } from '../../composables/useTheme'
 import { computed, reactive, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { ensureSession, session, refresh, currentMember, logout, clearSessionState } from '../../composables/useSession'
@@ -207,14 +223,37 @@ async function confirmDelete() {
     deleting.value = false
   }
 }
+const { themeId, themes, defaultThemeId, themeClass, assets, setTheme } = useTheme()
+
+function pickTheme(id: string) {
+  setTheme(id)
+  const picked = themes.find(item => item.id === id)
+  uni.showToast({ title: '已切换为' + (picked !== undefined ? picked.name : '新主题'), icon: 'none' })
+}
 </script>
 
 <style>
 .profile__head { display: flex; flex-direction: column; padding-top: 18px; padding-bottom: 4px; }
 .profile__who { display: flex; flex-direction: column; }
-.profile__name { font-size: 20px; line-height: 28px; font-weight: 700; color: #1a1d3a; }
-.profile__entry { display: flex; flex-direction: row; align-items: center; justify-content: space-between; min-height: 52px; border-bottom: 1px solid rgba(91, 91, 240, 0.09); }
-.profile__entry-title { font-size: 16px; line-height: 24px; color: #1a1d3a; }
+.profile__name { font-size: 20px; line-height: 28px; font-weight: 700; color: var(--xn-text-strong); }
+.profile__theme-note { margin-top: 6px; }
+.profile__themes { display: flex; flex-direction: row; flex-wrap: wrap; justify-content: space-between; margin-top: 8px; }
+.profile__theme { display: flex; flex-direction: column; width: 48.5%; margin-top: 10px; padding: 12px; border-radius: 16px; background-color: var(--xn-card-flat); border: 1px solid var(--xn-border-soft); box-sizing: border-box; }
+.profile__theme--on { border-color: var(--xn-primary); background-color: var(--xn-primary-soft); }
+.profile__theme-head { display: flex; flex-direction: row; align-items: center; }
+.profile__dot { width: 16px; height: 16px; border-radius: 8px; margin-right: 8px; flex-shrink: 0; }
+.profile__dot--sky { background-color: #1678c8; }
+.profile__dot--peach { background-color: #c64a2d; }
+.profile__dot--mint { background-color: #0a8279; }
+.profile__dot--aurora { background-color: #5564e8; }
+.profile__dot--sino { background-color: #2e6fd0; }
+.profile__dot--cloud { background-color: #5b5bf0; }
+.profile__theme-name { flex: 1; font-size: 14px; line-height: 20px; font-weight: 700; color: var(--xn-text-strong); }
+.profile__theme-tag { font-size: 11px; line-height: 17px; color: var(--xn-text-muted); margin-top: 5px; }
+.profile__theme-default { font-size: 11px; line-height: 17px; color: var(--xn-primary-deep); font-weight: 700; }
+.profile__theme-check { font-size: 11px; line-height: 16px; font-weight: 700; color: var(--xn-primary-deep); margin-top: 4px; }
+.profile__entry { display: flex; flex-direction: row; align-items: center; justify-content: space-between; min-height: 52px; border-bottom: 1px solid var(--xn-divider); }
+.profile__entry-title { font-size: 16px; line-height: 24px; color: var(--xn-text-strong); }
 .profile__entry-arrow { font-size: 22px; line-height: 24px; color: #9aa0bd; }
 .profile__about { margin-top: 8px; }
 .profile__fuxi-note { margin-top: 10px; }

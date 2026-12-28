@@ -1,6 +1,6 @@
 <template>
-  <view class="xn-page pathology">
-    <image class="xn-page-bg" src="/static/theme/app-bg.webp" mode="scaleToFill" />
+  <view :class="'xn-page pathology ' + themeClass">
+    <image class="xn-page-bg" :src="assets.bg" mode="scaleToFill" />
     <scroll-view class="xn-scroll" scroll-y="true" show-scrollbar="false">
     <view class="xn-page-body">
     <view class="xn-topbar">
@@ -24,7 +24,7 @@
         </view>
         <view class="path__gap"></view>
         <view class="xn-btn xn-btn--primary path__half" @click="lookup">
-          <image class="xn-btn__bg" src="/static/theme/btn-gradient.png" mode="scaleToFill" />
+          <image class="xn-btn__bg" :src="assets.btn" mode="scaleToFill" />
           <text class="xn-btn__text xn-btn__text--primary">查看结果</text>
         </view>
       </view>
@@ -84,7 +84,7 @@
 
       <view class="xn-spacer--lg"></view>
       <view class="xn-btn xn-btn--primary" @click="askFollowUp">
-        <image class="xn-btn__bg" src="/static/theme/btn-gradient.png" mode="scaleToFill" />
+        <image class="xn-btn__bg" :src="assets.btn" mode="scaleToFill" />
         <text class="xn-btn__text xn-btn__text--primary">向小诺追问这份结果</text>
       </view>
       <view class="xn-spacer"></view>
@@ -103,6 +103,7 @@
 </template>
 
 <script setup lang="ts">
+import { useTheme } from '../../composables/useTheme'
 import { computed, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { ensureSession, session } from '../../composables/useSession'
@@ -231,6 +232,7 @@ async function addToVisit() {
     uni.showToast({ title: added.added ? '已加入本次复诊资料' : '这份结果已在复诊单里', icon: 'none' })
   } catch (err: any) { uni.showToast({ title: pickText(err?.message, '加入失败，请重试'), icon: 'none' }) }
 }
+const { themeClass, assets } = useTheme()
 </script>
 
 <style>
@@ -238,7 +240,7 @@ async function addToVisit() {
 .path__gap { width: 10px; height: 1px; }
 .path__half { flex: 1; }
 .path__link { display: flex; flex-direction: column; margin-top: 10px; }
-.path__link-text { font-size: 13px; line-height: 20px; color: #7a5af8; margin-bottom: 6px; }
+.path__link-text { font-size: 13px; line-height: 20px; color: var(--xn-primary); margin-bottom: 6px; }
 .path__pre { margin-top: 8px; white-space: pre-wrap; }
 .path__block { display: flex; flex-direction: column; }
 .pathology__brand { background-color: #f1edff; border-color: #d8ceff; }

@@ -1,6 +1,6 @@
 <template>
-  <view class="xn-page history">
-    <image class="xn-page-bg" src="/static/theme/app-bg.webp" mode="scaleToFill" />
+  <view :class="'xn-page history ' + themeClass">
+    <image class="xn-page-bg" :src="assets.bg" mode="scaleToFill" />
     <scroll-view class="xn-scroll" scroll-y="true" show-scrollbar="false">
     <view class="xn-page-body">
     <view class="xn-topbar">
@@ -88,7 +88,7 @@
           </view>
           <view class="history__gap"></view>
           <view class="xn-btn xn-btn--primary history__half history__rename-save" @click="saveRename">
-            <image class="xn-btn__bg" src="/static/theme/btn-gradient.png" mode="scaleToFill" />
+            <image class="xn-btn__bg" :src="assets.btn" mode="scaleToFill" />
             <text class="xn-btn__text xn-btn__text--primary">保存</text>
           </view>
         </view>
@@ -136,6 +136,7 @@
 </template>
 
 <script setup lang="ts">
+import { useTheme } from '../../composables/useTheme'
 import { computed, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { ensureSession, session, currentMember } from '../../composables/useSession'
@@ -315,17 +316,18 @@ async function confirmClearAll() {
     busy.value = false
   }
 }
+const { themeClass, assets } = useTheme()
 </script>
 
 <style>
 .history__rule { display: flex; flex-direction: row; width: 48px; height: 4px; margin-top: 2px; margin-bottom: 10px; }
-.history__new-text { font-size: 14px; line-height: 20px; color: #4b4bea; font-weight: 600; }
+.history__new-text { font-size: 14px; line-height: 20px; color: var(--xn-primary-deep); font-weight: 600; }
 .history__empty { margin-top: 12px; }
 .history__item { margin-top: 10px; }
 .history__open { display: flex; flex-direction: column; }
-.history__title { flex: 1; font-size: 17px; line-height: 24px; font-weight: 700; color: #1a1d3a; margin-right: 8px; }
-.history__meta { font-size: 12px; line-height: 18px; color: #6e7494; margin-top: 4px; }
-.history__preview { font-size: 14px; line-height: 22px; color: #3f4566; margin-top: 6px; }
+.history__title { flex: 1; font-size: 17px; line-height: 24px; font-weight: 700; color: var(--xn-text-strong); margin-right: 8px; }
+.history__meta { font-size: 12px; line-height: 18px; color: var(--xn-text-tiny); margin-top: 4px; }
+.history__preview { font-size: 14px; line-height: 22px; color: var(--xn-text-soft); margin-top: 6px; }
 .history__actions { display: flex; flex-direction: row; align-items: center; margin-top: 10px; }
 .history__action { align-self: flex-start; }
 .history__gap { width: 10px; height: 1px; }

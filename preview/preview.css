@@ -1,5 +1,5 @@
 /* 预览壳专用样式：只做 HTML 宿主适配（复位表单默认外观、滚动容器、层级），不改变页面自身的 uvue 样式。 */
-html, body { margin: 0; padding: 0; height: 100%; background-color: #f5f6fc; }
+html, body { margin: 0; padding: 0; height: 100%; background-color: var(--xn-bg, #f5f6fc); }
 body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; -webkit-font-smoothing: antialiased; }
 
 #shell { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
@@ -21,7 +21,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC"
 /* HTML 表单控件默认外观复位 */
 input, textarea { font-family: inherit; border: 0; outline: none; background: transparent; margin: 0; }
 textarea { resize: none; width: 100%; }
-input::placeholder, textarea::placeholder { color: #9aa0bd; }
+input::placeholder, textarea::placeholder { color: var(--xn-text-placeholder, #9aa0bd); }
 
 img { object-fit: cover; }
 /* 主题渐变素材按 uni image mode="scaleToFill" 拉伸；预览 img 默认 cover 会裁掉色带 */

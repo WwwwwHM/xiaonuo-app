@@ -1,6 +1,6 @@
 <template>
-  <view class="xn-page">
-    <image class="xn-page-bg" src="/static/theme/app-bg.webp" mode="scaleToFill" />
+  <view :class="'xn-page ' + themeClass">
+    <image class="xn-page-bg" :src="assets.bg" mode="scaleToFill" />
     <scroll-view class="xn-scroll" scroll-y="true" show-scrollbar="false">
     <view class="xn-page-body">
     <view class="xn-topbar">
@@ -60,6 +60,7 @@
 </template>
 
 <script setup lang="ts">
+import { useTheme } from '../../composables/useTheme'
 import { computed, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { ensureSession, session, switchMember, refresh } from '../../composables/useSession'
@@ -134,12 +135,13 @@ async function add() {
     busy.value = false
   }
 }
+const { themeClass, assets } = useTheme()
 </script>
 
 <style>
-.members__row { display: flex; flex-direction: row; align-items: center; justify-content: space-between; padding-top: 12px; padding-bottom: 12px; border-bottom: 1px solid rgba(91, 91, 240, 0.09); }
+.members__row { display: flex; flex-direction: row; align-items: center; justify-content: space-between; padding-top: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--xn-divider); }
 .members__main { display: flex; flex-direction: column; flex: 1; }
-.members__name { font-size: 17px; line-height: 24px; font-weight: 700; color: #1a1d3a; }
+.members__name { font-size: 17px; line-height: 24px; font-weight: 700; color: var(--xn-text-strong); }
 .members__badge { margin-left: 8px; }
-.members__meta { font-size: 13px; line-height: 20px; color: #5f6687; margin-top: 2px; }
+.members__meta { font-size: 13px; line-height: 20px; color: var(--xn-text-muted); margin-top: 2px; }
 </style>

@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 // 预览壳入口：用 Vite + Vue 在浏览器里渲染真实的 .uvue 页面与 core/composables，
 // 通过 preview/mock/uni-adapter.ts 把 uni.* 接到内存 mock 后端，复刻 uni-app x 的页面栈与 tabBar 行为。
-import { createApp, h } from 'vue'
+import { createApp, h, watch } from 'vue'
 import type { App as VueApp } from 'vue'
 import pagesConfig from '../pages.json'
 import { createMockBackend } from './mock/backend'
@@ -9,6 +9,7 @@ import { createMockUni } from './mock/uni-adapter'
 import { __beginPage, __endPage, __fireLaunch } from './shims/uni-app'
 import type { PageHooks } from './shims/uni-app'
 import '../styles/app.css'
+import { useTheme } from '../composables/useTheme'
 import './preview.css'
 // 引入 App.uvue 以注册 onLaunch（installSessionHandlers）；壳层随后调用 __fireLaunch 触发。
 import '../App.uvue'
@@ -35,6 +36,8 @@ let app: VueApp | null = null
 let hooks: PageHooks | null = null
 let rendering = false
 let queuedNav: (() => void) | null = null
+
+// 注意放在路由状态声明与 mock uni 注入之后：immediate 回调里的 renderTabbar 会读取 current。
 
 function parseUrl(url: string): RouteLocation {
   const raw = String(url || '')
@@ -220,11 +223,19 @@ const mockUni = createMockUni(backend, {
   toast: showToast
 })
 ;(globalThis as any).uni = mockUni
+
+// 预览壳（演示条 / 底部 tabBar）与页面共用同一份主题状态：把主题类挂到 <html>，CSS 变量对壳层也生效。
+// 放在 mock uni 注入之后：useTheme 首次调用会读本地存储恢复上次选择的主题。
+const { themeClass: shellThemeClass } = useTheme()
+watch(shellThemeClass, () => {
+  document.documentElement.className = shellThemeClass.value
+  renderTabbar()
+}, { immediate: true })
 ;(globalThis as any).getCurrentPages = () => [...stack, current].map(location => ({ route: location.path, options: location.query }))
 
 function resetDemo(): void {
   for (const key of Object.keys(window.localStorage)) {
-    if (key.startsWith('xn.mock:')) window.localStorage.removeItem(key)
+    if (key.startsWith('xn.mock:') || key === 'xn.theme.v1') window.localStorage.removeItem(key)
   }
   window.location.reload()
 }
