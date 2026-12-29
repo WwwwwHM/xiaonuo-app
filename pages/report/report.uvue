@@ -4,7 +4,7 @@
     <scroll-view class="xn-scroll" scroll-y="true" show-scrollbar="false">
     <view class="xn-page-body">
     <view class="xn-topbar">
-      <view class="xn-topbar__back" @click="goBack">
+      <view class="xn-topbar__back" @click="goBack" hover-class="xn-pressed" :hover-start-time="20" :hover-stay-time="70">
         <text class="xn-topbar__back-text">‹</text>
       </view>
       <text class="xn-topbar__title">报告详情</text>
@@ -48,12 +48,12 @@
       </view>
 
       <view class="xn-spacer--lg"></view>
-      <view class="xn-btn xn-btn--primary" @click="askWithReport">
+      <view class="xn-btn xn-btn--primary" @click="askWithReport" hover-class="xn-pressed" :hover-start-time="20" :hover-stay-time="70">
         <image class="xn-btn__bg" :src="assets.btn" mode="scaleToFill" />
         <text class="xn-btn__text xn-btn__text--primary">用这份报告问小诺</text>
       </view>
       <view class="xn-spacer"></view>
-      <view class="xn-btn xn-btn--secondary" @click="addToVisit">
+      <view class="xn-btn xn-btn--secondary" @click="addToVisit" hover-class="xn-pressed" :hover-start-time="20" :hover-stay-time="70">
         <text class="xn-btn__text xn-btn__text--secondary">加入本次复诊资料</text>
       </view>
       <text class="xn-note">报告文字请对照原件核对；AI 回答不构成诊断或治疗建议，结论以医生解读为准。</text>

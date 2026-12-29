@@ -9,7 +9,7 @@
           <text class="xn-t--tiny">复诊准备单</text>
           <text class="xn-t--title">{{ titleText }}</text>
         </view>
-        <view class="visits__member" @click="goMembers">
+        <view class="visits__member" @click="goMembers" hover-class="xn-pressed" :hover-start-time="20" :hover-stay-time="70">
           <text class="visits__member-text">{{ memberName }}</text>
           <text class="visits__member-arrow">切换 ›</text>
         </view>
@@ -19,7 +19,7 @@
     <view v-if="error !== ''" class="xn-card xn-card--warn">
       <text class="xn-t--body">{{ error }}</text>
       <view class="xn-spacer"></view>
-      <view class="xn-btn xn-btn--secondary xn-btn--small" @click="reload">
+      <view class="xn-btn xn-btn--secondary xn-btn--small" @click="reload" hover-class="xn-pressed" :hover-start-time="20" :hover-stay-time="70">
         <text class="xn-btn__text xn-btn__text--secondary xn-btn__text--small">重新加载</text>
       </view>
     </view>
@@ -34,12 +34,12 @@
         <text class="xn-t--section">把这次复诊要问的事，先记下来</text>
         <text class="xn-t--muted visits__gap">不用先聊天。可以直接写下最想问医生的问题，再把这次要带的报告放进来，出门前核一遍。</text>
         <view class="xn-spacer"></view>
-        <view class="xn-btn xn-btn--primary" @click="startVisit">
+        <view class="xn-btn xn-btn--primary" @click="startVisit" hover-class="xn-pressed" :hover-start-time="20" :hover-stay-time="70">
           <image class="xn-btn__bg" :src="assets.btn" mode="scaleToFill" />
           <text class="xn-btn__text xn-btn__text--primary">新建本次复诊准备单</text>
         </view>
         <view class="xn-spacer"></view>
-        <view class="xn-btn xn-btn--secondary" @click="goRecords">
+        <view class="xn-btn xn-btn--secondary" @click="goRecords" hover-class="xn-pressed" :hover-start-time="20" :hover-stay-time="70">
           <text class="xn-btn__text xn-btn__text--secondary">先添加本次资料</text>
         </view>
       </view>
@@ -78,17 +78,17 @@
       </view>
 
       <view class="xn-spacer"></view>
-      <view class="xn-btn xn-btn--primary" @click="goClinic">
+      <view class="xn-btn xn-btn--primary" @click="goClinic" hover-class="xn-pressed" :hover-start-time="20" :hover-stay-time="70">
         <image class="xn-btn__bg" :src="assets.btn" mode="scaleToFill" />
         <text class="xn-btn__text xn-btn__text--primary">{{ clinicButtonText }}</text>
       </view>
       <view class="xn-spacer"></view>
       <view class="xn-row">
-        <view class="xn-btn xn-btn--secondary visits__half" @click="editVisit">
+        <view class="xn-btn xn-btn--secondary visits__half" @click="editVisit" hover-class="xn-pressed" :hover-start-time="20" :hover-stay-time="70">
           <text class="xn-btn__text xn-btn__text--secondary">编辑准备单</text>
         </view>
         <view class="xn-spacer visits__half-gap"></view>
-        <view class="xn-btn xn-btn--secondary visits__half" @click="goRecords">
+        <view class="xn-btn xn-btn--secondary visits__half" @click="goRecords" hover-class="xn-pressed" :hover-start-time="20" :hover-stay-time="70">
           <text class="xn-btn__text xn-btn__text--secondary">添加本次资料</text>
         </view>
       </view>
@@ -100,7 +100,7 @@
 
     <view v-if="ready && past.length > 0" class="visits__section">
       <text class="xn-t--section">过往复诊</text>
-      <view v-for="visit in past" :key="visit.id" class="xn-card visits__past" @click="openVisit(visit.id)">
+      <view v-for="visit in past" :key="visit.id" class="xn-card visits__past" @click="openVisit(visit.id)" hover-class="xn-pressed" :hover-start-time="20" :hover-stay-time="70">
         <view class="xn-row--between">
           <text class="visits__past-title">{{ visitTitle(visit) }}</text>
           <text class="xn-t--small">已记录</text>

@@ -9,7 +9,7 @@
     </view>
 
     <view v-for="(section, index) in sections" :key="section.key" class="xn-card">
-      <view class="xn-row--between" @click="toggle(section.key)">
+      <view class="xn-row--between" @click="toggle(section.key)" hover-class="xn-pressed" :hover-start-time="20" :hover-stay-time="70">
         <text class="xn-t--section">{{ section.title }}</text>
         <text class="xn-t--small">{{ open[section.key] ? '收起' : '展开' }}</text>
       </view>
@@ -21,25 +21,25 @@
     <view v-if="declined" class="xn-card xn-card--warn">
       <text class="xn-t--body">你选择暂不同意。我们不会收集或上传任何信息；你可以关闭应用，需要时再回来查看并同意。</text>
       <view class="xn-spacer"></view>
-      <view class="xn-btn xn-btn--secondary" @click="declined = false">
+      <view class="xn-btn xn-btn--secondary" @click="declined = false" hover-class="xn-pressed" :hover-start-time="20" :hover-stay-time="70">
         <text class="xn-btn__text xn-btn__text--secondary">重新查看协议</text>
       </view>
     </view>
 
     <view v-if="gate && !declined" class="privacy__actions">
-      <view class="xn-btn xn-btn--primary" @click="agree">
+      <view class="xn-btn xn-btn--primary" @click="agree" hover-class="xn-pressed" :hover-start-time="20" :hover-stay-time="70">
         <image class="xn-btn__bg" :src="assets.btn" mode="scaleToFill" />
         <text class="xn-btn__text xn-btn__text--primary">同意并继续</text>
       </view>
       <view class="xn-spacer"></view>
-      <view class="xn-btn xn-btn--quiet" @click="disagree">
+      <view class="xn-btn xn-btn--quiet" @click="disagree" hover-class="xn-pressed" :hover-start-time="20" :hover-stay-time="70">
         <text class="xn-btn__text xn-btn__text--quiet">暂不同意</text>
       </view>
       <text class="xn-note">同意后才会申请相机、文件等权限；权限只在你使用对应功能时申请，拒绝不影响打字与查看已有资料。</text>
     </view>
 
     <view v-if="!gate" class="privacy__actions">
-      <view class="xn-btn xn-btn--secondary" @click="back">
+      <view class="xn-btn xn-btn--secondary" @click="back" hover-class="xn-pressed" :hover-start-time="20" :hover-stay-time="70">
         <text class="xn-btn__text xn-btn__text--secondary">返回</text>
       </view>
     </view>

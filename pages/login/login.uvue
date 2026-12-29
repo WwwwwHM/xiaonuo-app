@@ -22,7 +22,7 @@
       <view v-if="busy" class="xn-btn xn-btn--quiet">
         <text class="xn-btn__text xn-btn__text--quiet">正在进入…</text>
       </view>
-      <view v-else class="xn-btn xn-btn--primary" @click="guest">
+      <view v-else class="xn-btn xn-btn--primary" @click="guest" hover-class="xn-pressed" :hover-start-time="20" :hover-stay-time="70">
         <text class="xn-btn__text xn-btn__text--primary">以游客身份继续</text>
       </view>
       <text v-if="error !== ''" class="xn-error">{{ error }}</text>

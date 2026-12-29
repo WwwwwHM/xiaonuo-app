@@ -4,7 +4,7 @@
     <scroll-view class="xn-scroll" scroll-y="true" show-scrollbar="false">
     <view class="xn-page-body">
     <view class="clinic__top">
-      <view class="clinic__back" @click="goBack">
+      <view class="clinic__back" @click="goBack" hover-class="xn-pressed" :hover-start-time="20" :hover-stay-time="70">
         <text class="clinic__back-text">‹ 退出</text>
       </view>
       <text class="clinic__top-title">诊室模式</text>
@@ -29,12 +29,12 @@
         <text class="clinic__text">{{ nextDateText }}</text>
         <text class="clinic__text clinic__muted">已带回 {{ result.nextVisit.questions.length }} 个没问完 / 没记答复的问题，以及 {{ result.nextVisit.materials.length }} 份资料。</text>
         <view class="clinic__gap"></view>
-        <view class="clinic__btn clinic__btn--primary" @click="openNext">
+        <view class="clinic__btn clinic__btn--primary" @click="openNext" hover-class="xn-pressed" :hover-start-time="20" :hover-stay-time="70">
           <image class="xn-btn__bg" :src="assets.btn" mode="scaleToFill" />
           <text class="clinic__btn-text clinic__btn-text--white">查看下次准备单</text>
         </view>
         <view class="clinic__gap"></view>
-        <view class="clinic__btn clinic__btn--secondary" @click="goHome">
+        <view class="clinic__btn clinic__btn--secondary" @click="goHome" hover-class="xn-pressed" :hover-start-time="20" :hover-stay-time="70">
           <text class="clinic__btn-text clinic__btn-text--brand">回到复诊首页</text>
         </view>
       </view>
@@ -73,7 +73,7 @@
         </view>
         <text class="clinic__question">{{ q.text }}</text>
         <view class="clinic__gap"></view>
-        <view :class="'clinic__ask ' + (q.asked ? 'clinic__ask--on' : '')" @click="toggleAsked(q.id)">
+        <view :class="'clinic__ask ' + (q.asked ? 'clinic__ask--on' : '')" @click="toggleAsked(q.id)" hover-class="xn-pressed" :hover-start-time="20" :hover-stay-time="70">
           <text :class="'clinic__ask-text ' + (q.asked ? 'clinic__ask-text--on' : '')">{{ q.asked ? '已问 · 点一下可取消' : '问到了？点这里标记已问' }}</text>
         </view>
         <view class="clinic__gap"></view>
@@ -88,7 +88,7 @@
         <text v-if="dateError !== ''" class="clinic__error">{{ dateError }}</text>
       </view>
 
-      <view class="clinic__btn clinic__btn--primary" @click="askConfirm">
+      <view class="clinic__btn clinic__btn--primary" @click="askConfirm" hover-class="xn-pressed" :hover-start-time="20" :hover-stay-time="70">
         <image class="xn-btn__bg" :src="assets.btn" mode="scaleToFill" />
         <text class="clinic__btn-text clinic__btn-text--white">完成本次就诊</text>
       </view>
@@ -98,7 +98,7 @@
     <view v-else class="clinic__card">
       <text class="clinic__text">没有找到这张准备单。</text>
       <view class="clinic__gap"></view>
-      <view class="clinic__btn clinic__btn--secondary" @click="goHome">
+      <view class="clinic__btn clinic__btn--secondary" @click="goHome" hover-class="xn-pressed" :hover-start-time="20" :hover-stay-time="70">
         <text class="clinic__btn-text clinic__btn-text--brand">回到复诊首页</text>
       </view>
     </view>
@@ -111,12 +111,12 @@
         <text class="xn-t--section">完成本次就诊？</text>
         <text class="xn-t--muted clinic__confirm-text">完成后，这次的问题和答复会留在记录里；没问到的、问了但没记答复的问题，以及本次资料会带到下一张准备单。「{{ notDoneCount }}」个问题会带到下次。</text>
         <view class="xn-spacer"></view>
-        <view class="xn-btn xn-btn--primary" @click="complete">
+        <view class="xn-btn xn-btn--primary" @click="complete" hover-class="xn-pressed" :hover-start-time="20" :hover-stay-time="70">
           <image class="xn-btn__bg" :src="assets.btn" mode="scaleToFill" />
           <text class="xn-btn__text xn-btn__text--primary">确认完成</text>
         </view>
         <view class="xn-spacer"></view>
-        <view class="xn-btn xn-btn--quiet" @click="confirmOpen = false">
+        <view class="xn-btn xn-btn--quiet" @click="confirmOpen = false" hover-class="xn-pressed" :hover-start-time="20" :hover-stay-time="70">
           <text class="xn-btn__text xn-btn__text--quiet">再检查一下</text>
         </view>
       </view>

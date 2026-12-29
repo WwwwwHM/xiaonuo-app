@@ -4,7 +4,7 @@
     <scroll-view class="xn-scroll" scroll-y="true" show-scrollbar="false">
     <view class="xn-page-body">
     <view class="xn-topbar">
-      <view class="xn-topbar__back" @click="goBack">
+      <view class="xn-topbar__back" @click="goBack" hover-class="xn-pressed" :hover-start-time="20" :hover-stay-time="70">
         <text class="xn-topbar__back-text">‹</text>
       </view>
       <text class="xn-topbar__title">粘贴报告文字</text>
@@ -22,7 +22,7 @@
       <view v-if="busy" class="xn-btn xn-btn--quiet">
         <text class="xn-btn__text xn-btn__text--quiet">正在整理报告与术语…</text>
       </view>
-      <view v-else class="xn-btn xn-btn--primary" @click="submit">
+      <view v-else class="xn-btn xn-btn--primary" @click="submit" hover-class="xn-pressed" :hover-start-time="20" :hover-stay-time="70">
         <image class="xn-btn__bg" :src="assets.btn" mode="scaleToFill" />
         <text class="xn-btn__text xn-btn__text--primary">整理成我的报告</text>
       </view>

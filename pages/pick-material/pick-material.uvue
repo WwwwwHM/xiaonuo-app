@@ -4,7 +4,7 @@
     <scroll-view class="xn-scroll" scroll-y="true" show-scrollbar="false">
     <view class="xn-page-body">
     <view class="xn-topbar">
-      <view class="xn-topbar__back" @click="goBack">
+      <view class="xn-topbar__back" @click="goBack" hover-class="xn-pressed" :hover-start-time="20" :hover-stay-time="70">
         <text class="xn-topbar__back-text">‹</text>
       </view>
       <text class="xn-topbar__title">选择本次资料</text>
@@ -24,7 +24,7 @@
           <text class="pick__row-title">{{ pickText(r.title, '报告解读') }}</text>
           <text class="pick__row-meta">{{ pickText(r.date, '日期待核对') }} · {{ reportStatus(r) }}</text>
         </view>
-        <view class="xn-btn xn-btn--secondary xn-btn--small" @click="chooseReport(r)">
+        <view class="xn-btn xn-btn--secondary xn-btn--small" @click="chooseReport(r)" hover-class="xn-pressed" :hover-start-time="20" :hover-stay-time="70">
           <text class="xn-btn__text xn-btn__text--secondary xn-btn__text--small">加入</text>
         </view>
       </view>
@@ -40,14 +40,14 @@
           <text class="pick__row-title">{{ pickText(r.title, '病历资料') }}</text>
           <text class="pick__row-meta">{{ pickText(r.date, '日期待核对') }}</text>
         </view>
-        <view class="xn-btn xn-btn--secondary xn-btn--small" @click="chooseRecord(r)">
+        <view class="xn-btn xn-btn--secondary xn-btn--small" @click="chooseRecord(r)" hover-class="xn-pressed" :hover-start-time="20" :hover-stay-time="70">
           <text class="xn-btn__text xn-btn__text--secondary xn-btn__text--small">加入</text>
         </view>
       </view>
     </view>
 
     <view class="xn-spacer--lg"></view>
-    <view class="xn-btn xn-btn--secondary" @click="goNewReport">
+    <view class="xn-btn xn-btn--secondary" @click="goNewReport" hover-class="xn-pressed" :hover-start-time="20" :hover-stay-time="70">
       <text class="xn-btn__text xn-btn__text--secondary">去新增一份报告</text>
     </view>
     <text v-if="error !== ''" class="xn-error">{{ error }}</text>

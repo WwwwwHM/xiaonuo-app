@@ -22,7 +22,7 @@
         <text class="xn-t--tiny">正在咨询</text>
         <text class="chat__context-title">{{ pickText(state.contextLabel, contextFallback) }}</text>
       </view>
-      <view class="chat__context-close" @click="dropContext">
+      <view class="chat__context-close" @click="dropContext" hover-class="xn-pressed" :hover-start-time="20" :hover-stay-time="70">
         <text class="chat__context-close-text">结束</text>
       </view>
     </view>
@@ -44,7 +44,7 @@
           <text class="chat__welcome-brand-text">伏羲病理大模型提供推理支持</text>
         </view>
         <view class="chat__prompts">
-          <view v-for="prompt in prompts" :key="prompt" class="chat__prompt" @click="usePrompt(prompt)">
+          <view v-for="prompt in prompts" :key="prompt" class="chat__prompt" @click="usePrompt(prompt)" hover-class="xn-pressed" :hover-start-time="20" :hover-stay-time="70">
             <text class="chat__prompt-text">{{ prompt }}</text>
           </view>
         </view>
@@ -73,7 +73,7 @@
             <text class="chat__save-link" @click="saveQuestion(m.text)">记到复诊单</text>
           </view>
           <view v-if="m.role === 'assistant' && hasFollowUps(m)" class="chat__followups">
-            <view v-for="f in m.followUps" :key="f" class="xn-chip" @click="usePrompt(f)">
+            <view v-for="f in m.followUps" :key="f" class="xn-chip" @click="usePrompt(f)" hover-class="xn-pressed" :hover-start-time="20" :hover-stay-time="70">
               <text class="xn-chip__text">{{ f }}</text>
             </view>
           </view>
@@ -87,7 +87,7 @@
         <view class="chat__bubble chat__bubble--ai">
           <text class="chat__msg-text chat__msg-text--ai">{{ pickText(state.streamingText, pickText(state.progressText, '小诺收到了，正在想…')) }}</text>
           <text v-if="state.progressHint !== ''" class="chat__hint">{{ state.progressHint }}</text>
-          <view class="chat__stop" @click="onStop">
+          <view class="chat__stop" @click="onStop" hover-class="xn-pressed" :hover-start-time="20" :hover-stay-time="70">
             <text class="chat__stop-text">停止生成</text>
           </view>
         </view>
@@ -97,7 +97,7 @@
         <text class="xn-t--danger">{{ state.error }}</text>
         <text v-if="state.failedQuestion !== ''" class="xn-t--small chat__error-q">原问题：{{ state.failedQuestion }}</text>
         <view class="xn-spacer"></view>
-        <view class="xn-btn xn-btn--secondary xn-btn--small" @click="onRetry">
+        <view class="xn-btn xn-btn--secondary xn-btn--small" @click="onRetry" hover-class="xn-pressed" :hover-start-time="20" :hover-stay-time="70">
           <text class="xn-btn__text xn-btn__text--secondary xn-btn__text--small">重新发送</text>
         </view>
       </view>
@@ -106,7 +106,7 @@
 
     <view class="chat__composer">
       <input class="chat__input" v-model="draft" placeholder="把想确认的事写下来…" placeholder-style="color:#9aa0bd" maxlength="2000" confirm-type="send" @confirm="onSend" />
-      <view :class="'xn-btn chat__send ' + (canSend ? 'xn-btn--primary' : 'xn-btn--quiet')" @click="onSend">
+      <view :class="'xn-btn chat__send ' + (canSend ? 'xn-btn--primary' : 'xn-btn--quiet')" @click="onSend" hover-class="xn-pressed" :hover-start-time="20" :hover-stay-time="70">
         <image v-if="canSend" class="xn-btn__bg" :src="assets.btn" mode="scaleToFill" />
         <text :class="'xn-btn__text xn-btn__text--small ' + (canSend ? 'xn-btn__text--primary' : 'xn-btn__text--quiet')">{{ state.phase === 'running' ? '生成中' : '发送' }}</text>
       </view>

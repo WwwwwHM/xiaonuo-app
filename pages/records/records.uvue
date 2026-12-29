@@ -14,22 +14,22 @@
     </view>
 
     <view class="records__actions">
-      <view class="records__action" @click="goPaste">
+      <view class="records__action" @click="goPaste" hover-class="xn-pressed" :hover-start-time="20" :hover-stay-time="70">
         <image class="records__action-strip" src="/static/theme/spectrum.png" mode="scaleToFill" />
         <text class="records__action-title">粘贴报告文字</text>
         <text class="records__action-desc">手头有文字版或想手动输入</text>
       </view>
-      <view class="records__action" @click="chooseImage">
+      <view class="records__action" @click="chooseImage" hover-class="xn-pressed" :hover-start-time="20" :hover-stay-time="70">
         <image class="records__action-strip" src="/static/theme/spectrum.png" mode="scaleToFill" />
         <text class="records__action-title">上传报告照片</text>
         <text class="records__action-desc">拍下或从相册选一张</text>
       </view>
-      <view class="records__action" @click="choosePdf">
+      <view class="records__action" @click="choosePdf" hover-class="xn-pressed" :hover-start-time="20" :hover-stay-time="70">
         <image class="records__action-strip" src="/static/theme/spectrum.png" mode="scaleToFill" />
         <text class="records__action-title">选择报告文件</text>
         <text class="records__action-desc">PDF 报告，不超过 25MB</text>
       </view>
-      <view class="records__action" @click="goPathology">
+      <view class="records__action" @click="goPathology" hover-class="xn-pressed" :hover-start-time="20" :hover-stay-time="70">
         <image class="records__action-strip" src="/static/theme/spectrum.png" mode="scaleToFill" />
         <text class="records__action-title">扫智诺二维码</text>
         <text class="records__action-desc">查看病理分析结果并追问</text>
@@ -47,17 +47,17 @@
         <text class="xn-empty__text">还没有报告。粘贴一段报告文字，或上传照片 / PDF。</text>
       </view>
       <view v-for="r in reports" :key="r.id" class="records__item">
-        <view class="records__item-main" @click="openReport(r.id)">
+        <view class="records__item-main" @click="openReport(r.id)" hover-class="xn-pressed" :hover-start-time="20" :hover-stay-time="70">
           <text class="records__item-title">{{ pickText(r.title, '报告解读') }}</text>
           <text class="records__item-meta">{{ pickText(r.date, '日期待核对') }} · {{ sourceLabel(r) }}</text>
           <text class="records__item-excerpt">{{ excerpt(r.text) }}</text>
         </view>
         <view class="records__item-actions">
-          <view class="xn-btn xn-btn--secondary xn-btn--small" @click="openReport(r.id)">
+          <view class="xn-btn xn-btn--secondary xn-btn--small" @click="openReport(r.id)" hover-class="xn-pressed" :hover-start-time="20" :hover-stay-time="70">
             <text class="xn-btn__text xn-btn__text--secondary xn-btn__text--small">查看</text>
           </view>
           <view class="xn-spacer"></view>
-          <view class="xn-btn xn-btn--secondary xn-btn--small" @click="addReportToVisit(r)">
+          <view class="xn-btn xn-btn--secondary xn-btn--small" @click="addReportToVisit(r)" hover-class="xn-pressed" :hover-start-time="20" :hover-stay-time="70">
             <text class="xn-btn__text xn-btn__text--secondary xn-btn__text--small">加入复诊单</text>
           </view>
         </view>
@@ -79,7 +79,7 @@
           <text class="records__item-excerpt">{{ excerpt(v.text) }}</text>
         </view>
         <view class="records__item-actions">
-          <view class="xn-btn xn-btn--secondary xn-btn--small" @click="addRecordToVisit(v)">
+          <view class="xn-btn xn-btn--secondary xn-btn--small" @click="addRecordToVisit(v)" hover-class="xn-pressed" :hover-start-time="20" :hover-stay-time="70">
             <text class="xn-btn__text xn-btn__text--secondary xn-btn__text--small">加入复诊单</text>
           </view>
         </view>
